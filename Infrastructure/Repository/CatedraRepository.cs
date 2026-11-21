@@ -38,4 +38,12 @@ internal class CatedraRepository : Repository<Catedra>, ICatedraRepository
 
 	public async Task<bool> ExisteCatedraAsync(Guid unaMateria, Guid unaDivision) =>
 		await _context.Catedras.AnyAsync(x => x.MateriaID == unaMateria && x.DivisionID == unaDivision);
+
+	public async Task<IReadOnlyCollection<Catedra>> CatedrasSinDocenteEnFuncionesAsync() =>
+		await Consulta()
+			.Where(x => x.SituacionEnFuncionesID == null)
+			.ToListAsync();
+
+	public async Task<int> ContarCatedrasSinDocenteEnFuncionesAsync() =>
+		await _context.Catedras.CountAsync(x => x.SituacionEnFuncionesID == null);
 }

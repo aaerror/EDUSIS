@@ -1,0 +1,119 @@
+<UserControl x:Class="WPF_Desktop.Views.Docentes.Catedras.CatedrasSinDocenteView"
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+			 xmlns:components="clr-namespace:WPF_Desktop.Components"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 mc:Ignorable="d">
+	<!--
+		CÁTEDRAS SIN DOCENTE EN FUNCIONES.
+
+		Sólo lectura: cada fila dice dónde está la cátedra, quién la ocupa y qué falta para
+		cubrirla. La acción lleva a Situación de revista de esa cátedra, que es donde se designa y
+		se pone en funciones; los permisos los exige esa pantalla.
+	-->
+	<behaviors:Interaction.Triggers>
+		<behaviors:EventTrigger EventName="Loaded">
+			<behaviors:InvokeCommandAction Command="{ Binding Path=CargarCommandAsync }"/>
+		</behaviors:EventTrigger>
+	</behaviors:Interaction.Triggers>
+
+	<Grid Margin="28 24 28 24">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="*"/>
+		</Grid.RowDefinitions>
+
+		<!--#region ENCABEZADO-->
+		<components:PaginaComponent Grid.Row="0"
+									Margin="0 0 0 20"
+									Ruta="{ Binding Path=Ruta }"
+									Titulo="Cátedras sin docente en funciones"
+									Subtitulo="Cátedras sin nadie frente al curso y qué falta para cubrir cada una"/>
+		<!--#endregion-->
+
+		<!--#region AVISO-->
+		<Border Grid.Row="1"
+				IsEnabled="{ Binding Path=SinPendientes, Mode=OneWay }"
+				Margin="0 0 0 16"
+				Style="{ StaticResource ResourceKey=Superficie.Aviso }"
+				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+			<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
+					   Text="Todas las cátedras tienen un docente en funciones."
+					   TextWrapping="Wrap"/>
+		</Border>
+		<!--#endregion-->
+
+		<!--#region LISTADO-->
+		<Border Grid.Row="2"
+				IsEnabled="{ Binding Path=SinPendientes, Mode=OneWay, Converter={ StaticResource ResourceKey=negar } }"
+				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
+				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+			<Grid Margin="20 18">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="*"/>
+					<RowDefinition Height="Auto"/>
+				</Grid.RowDefinitions>
+
+				<TextBlock Grid.Row="0"
+						   Margin="0 0 0 12"
+						   Style="{ StaticResource ResourceKey=Txt.Seccion }"
+						   Text="SIN DOCENTE FRENTE AL CURSO"/>
+
+				<DataGrid Grid.Row="1"
+						  ItemsSource="{ Binding Path=Catedras, Mode=OneWay }"
+						  SelectedItem="{ Binding Path=Seleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+						  MinHeight="160"
+						  Style="{ StaticResource ResourceKey=Grilla }"
+						  Tag="No hay cátedras sin docente en funciones."
+						  d:ItemsSource="{ d:SampleData ItemCount=5 }">
+					<DataGrid.InputBindings>
+						<MouseBinding Command="{ Binding Path=AbrirCommand }" MouseAction="LeftDoubleClick"/>
+					</DataGrid.InputBindings>
+					<DataGrid.Columns>
+						<DataGridTextColumn Binding="{ Binding Path=Division, Mode=OneWay }"
+											ElementStyle="{ StaticResource ResourceKey=Celda.Texto }"
+											Header="DIVISIÓN"
+											Width="*"/>
+						<DataGridTextColumn Binding="{ Binding Path=Materia, Mode=OneWay }"
+											ElementStyle="{ StaticResource ResourceKey=Celda.Texto }"
+											Header="MATERIA"
+											Width="2*"/>
+						<DataGridTextColumn Binding="{ Binding Path=CargaHoraria, Mode=OneWay }"
+											ElementStyle="{ StaticResource ResourceKey=Celda.Numero }"
+											Header="HORAS"
+											Width="70"/>
+						<DataGridTextColumn Binding="{ Binding Path=Ocupante, Mode=OneWay }"
+											ElementStyle="{ StaticResource ResourceKey=Celda.Texto }"
+											Header="OCUPANTE"
+											Width="2*"/>
+						<DataGridTextColumn Binding="{ Binding Path=Suplente, Mode=OneWay }"
+											ElementStyle="{ StaticResource ResourceKey=Celda.Texto }"
+											Header="SUPLENTE"
+											Width="2*"/>
+						<DataGridTextColumn Binding="{ Binding Path=QueFalta, Mode=OneWay }"
+											ElementStyle="{ StaticResource ResourceKey=Celda.Texto }"
+											Header="QUÉ FALTA"
+											Width="2*"/>
+					</DataGrid.Columns>
+				</DataGrid>
+
+				<HeaderedContentControl Grid.Row="2" Style="{ StaticResource ResourceKey=Acciones }">
+					<Button Command="{ Binding Path=AbrirCommand }"
+							Content="Ver designaciones"
+							Style="{ StaticResource ResourceKey=Btn.Primario }"
+							ToolTip="Abrir la situación de revista de la cátedra seleccionada"/>
+				</HeaderedContentControl>
+			</Grid>
+		</Border>
+		<!--#endregion-->
+
+		<components:CargandoComponent Grid.Row="0"
+									  Grid.RowSpan="3"
+									  EstaCargando="{ Binding Path=CargarCommandAsync.IsRunning }"
+									  Leyenda="CARGANDO LAS CÁTEDRAS"/>
+	</Grid>
+</UserControl>

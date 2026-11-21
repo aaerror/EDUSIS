@@ -1,3 +1,4 @@
+using Core.ServicioCatedras;
 using Core.ServicioDocentes;
 using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.DTOs.Responses;
@@ -7,6 +8,7 @@ using System.Linq;
 using WPF_Desktop.Store;
 using WPF_Desktop.UnitTests.Dobles;
 using WPF_Desktop.ViewModels.Docentes;
+using WPF_Desktop.ViewModels.Docentes.Catedras;
 using WPF_Desktop.ViewModels.Docentes.Licencias;
 using WPF_Desktop.ViewModels.Docentes.Puestos;
 using Xunit;
@@ -32,8 +34,13 @@ public class GestionDocentesViewModelTests
 				new NavegacionFalsa<PerfilDocenteViewModel>(),
 				new NavegacionFalsa<GestionPuestosViewModel>(),
 				new NavegacionFalsa<GestionLicenciasViewModel>(),
+				CatedrasSinDocente,
+				Catedras,
 				new LegajoStore(), new SesionFalsa());
 		}
+
+		public IServicioCatedra Catedras { get; } = Substitute.For<IServicioCatedra>();
+		public NavegacionFalsa<CatedrasSinDocenteViewModel> CatedrasSinDocente { get; } = new();
 
 		public async Task CargarAsync(params LegajoDocenteResponse[] legajos)
 		{
@@ -54,6 +61,32 @@ public class GestionDocentesViewModelTests
 	/// <remarks>
 	/// Regresión: el índice traía sólo activos y un desafectado no tenía cómo encontrarse.
 	/// </remarks>
+	[Fact]
+	public async Task El_indicador_de_catedras_sin_docente_aparece_solo_si_hay_alguna_y_lleva_al_listado()
+	{
+		var contexto = new Contexto();
+		contexto.Catedras.ContarCatedrasSinDocenteEnFuncionesAsync().Returns(Task.FromResult(2));
+
+		await contexto.CargarAsync();
+
+		contexto.ViewModel.HayCatedrasSinDocente.ShouldBeTrue();
+		contexto.ViewModel.LeyendaCatedrasSinDocente.ShouldBe("2 cátedras sin docente en funciones");
+		contexto.ViewModel.VerCatedrasSinDocenteCommand.Execute(null);
+		contexto.CatedrasSinDocente.Llamadas.ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task Sin_catedras_sin_docente_el_indicador_queda_oculto()
+	{
+		var contexto = new Contexto();
+		contexto.Catedras.ContarCatedrasSinDocenteEnFuncionesAsync().Returns(Task.FromResult(0));
+
+		await contexto.CargarAsync();
+
+		contexto.ViewModel.HayCatedrasSinDocente.ShouldBeFalse();
+		contexto.ViewModel.VerCatedrasSinDocenteCommand.CanExecute(null).ShouldBeFalse();
+	}
+
 	[Fact]
 	public async Task Los_desafectados_se_ocultan_por_defecto_y_aparecen_al_pedirlos()
 	{

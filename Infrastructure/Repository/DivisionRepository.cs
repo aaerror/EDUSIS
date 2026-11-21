@@ -46,4 +46,13 @@ internal class DivisionRepository : Repository<Division>, IDivisionRepository
 			.Where(x => buscadas.Contains(x.Id))
 			.ToDictionaryAsync(x => x.Id, x => x.Descripcion);
 	}
+
+	public async Task<IReadOnlyCollection<Division>> BuscarPorIDsAsync(IEnumerable<Guid> divisionesID)
+	{
+		var buscadas = divisionesID.Distinct().ToList();
+
+		return await Consulta()
+			.Where(x => buscadas.Contains(x.Id))
+			.ToListAsync();
+	}
 }

@@ -27,6 +27,9 @@ public interface IServicioCatedra
 	Task<IReadOnlyCollection<CatedraResponse>> ListarCatedrasSegunDivisionAsync(ListarCatedrasSegunDivisionRequest request);
 	Task<IReadOnlyCollection<CatedraResponse>> ListarCatedrasSegunDocenteAsync(ListarCatedrasSegunDocenteRequest request);
 
+	Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> ListarCatedrasSinDocenteEnFuncionesAsync();
+	Task<int> ContarCatedrasSinDocenteEnFuncionesAsync();
+
 	Task<IReadOnlyCollection<SituacionRevistaResponse>> ListarSituacionesRevistaAsync(ListarSituacionesRevistaRequest request);
 	Task<IReadOnlyCollection<HorarioResponse>> ListarHorariosSegunCatedraAsync(ListarHorariosRequest request);
 }

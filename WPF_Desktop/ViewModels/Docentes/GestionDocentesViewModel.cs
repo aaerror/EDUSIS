@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.DTOs.Responses;
 using Core.ServicioDocentes;
+using Core.ServicioCatedras;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -16,6 +17,7 @@ using System;
 using WPF_Desktop.Navigation;
 using WPF_Desktop.Shared;
 using WPF_Desktop.Store;
+using WPF_Desktop.ViewModels.Docentes.Catedras;
 using WPF_Desktop.ViewModels.Docentes.Licencias;
 using WPF_Desktop.ViewModels.Docentes.Puestos;
 
@@ -27,6 +29,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	#region Servicios
 	private readonly IServicioDocente _servicioDocentes;
+	private readonly IServicioCatedra _servicioCatedra;
 	private readonly IDialogService _dialogService;
 	#endregion
 
@@ -35,7 +38,24 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	private readonly INavigationService _perfilDocenteNavigationService;
 	private readonly INavigationService _gestionPuestosNavigationService;
 	private readonly INavigationService _gestionLicenciasNavigationService;
+	private readonly INavigationService _catedrasSinDocenteNavigationService;
 	#endregion
+
+	/// <summary>
+	/// Cuántas cátedras no tienen a nadie frente al curso. El indicador del índice se muestra sólo si
+	/// hay alguna y lleva al listado (CORE-40).
+	/// </summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HayCatedrasSinDocente))]
+	[NotifyPropertyChangedFor(nameof(LeyendaCatedrasSinDocente))]
+	private int _catedrasSinDocente;
+
+	public bool HayCatedrasSinDocente => CatedrasSinDocente > 0;
+
+	public string LeyendaCatedrasSinDocente =>
+		CatedrasSinDocente is 1
+			? "1 cátedra sin docente en funciones"
+			: $"{ CatedrasSinDocente } cátedras sin docente en funciones";
 
 	private LegajoStore _perfilBuscadoStore;
 
@@ -110,6 +130,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public IAsyncRelayCommand ReactivarCommand { get; }
 	public IAsyncRelayCommand EliminarCommand { get; }
 	public IRelayCommand NavigationCommand { get; }
+	public IRelayCommand VerCatedrasSinDocenteCommand { get; }
 	#endregion
 
 
@@ -119,16 +140,22 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 									INavigationService<PerfilDocenteViewModel> perfilDocenteNavigationService,
 									INavigationService<GestionPuestosViewModel> gestionPuestoNavigationService,
 									INavigationService<GestionLicenciasViewModel> gestionLicenciasNavigationService,
+									INavigationService<CatedrasSinDocenteViewModel> catedrasSinDocenteNavigationService,
+									IServicioCatedra servicioCatedra,
 									LegajoStore perfilBuscadoStore, ISesionActual sesion)
 	{
 		_sesion = sesion;
 		_servicioDocentes = servicioDocentes;
+		_servicioCatedra = servicioCatedra;
 		_dialogService = dialogService;
 		_registrarDocenteNavigationService = registrarDocenteNavigationService;
 		_perfilDocenteNavigationService = perfilDocenteNavigationService;
 		_gestionPuestosNavigationService = gestionPuestoNavigationService;
 		_gestionLicenciasNavigationService = gestionLicenciasNavigationService;
+		_catedrasSinDocenteNavigationService = catedrasSinDocenteNavigationService;
 		_perfilBuscadoStore = perfilBuscadoStore;
+
+		VerCatedrasSinDocenteCommand = new RelayCommand(_catedrasSinDocenteNavigationService.Navigate, () => HayCatedrasSinDocente);
 
 		DocentesFiltrados = CollectionViewSource.GetDefaultView(LegajosDocentes);
 		DocentesFiltrados.Filter = CoincideConFiltro;
@@ -227,6 +254,26 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			Cargando = false;
 			OnPropertyChanged(nameof(Resumen));
 		}
+
+		await CargarCatedrasSinDocenteAsync();
+	}
+
+	/// <remarks>
+	/// Aparte del listado y sin diálogo de error: el indicador es secundario, y si el conteo falla el
+	/// índice tiene que seguir siendo usable. Queda oculto, que es lo mismo que "no hay ninguna".
+	/// </remarks>
+	private async Task CargarCatedrasSinDocenteAsync()
+	{
+		try
+		{
+			CatedrasSinDocente = await _servicioCatedra.ContarCatedrasSinDocenteEnFuncionesAsync();
+		}
+		catch (Exception)
+		{
+			CatedrasSinDocente = 0;
+		}
+
+		VerCatedrasSinDocenteCommand.NotifyCanExecuteChanged();
 	}
 	#endregion
 

@@ -21,6 +21,16 @@ public interface IDivisionRepository : IRepository<Division>
 
 	/// <summary>Letra de cada división pedida. Un identificador que no existe no aparece en el resultado.</summary>
 	Task<IReadOnlyDictionary<Guid, string>> DescripcionesAsync(IEnumerable<Guid> divisionesID);
+
+	/// <summary>
+	/// Las divisiones pedidas, en una sola consulta. Un identificador que no existe no aparece en el
+	/// resultado.
+	/// </summary>
+	/// <remarks>
+	/// A diferencia de <see cref="DescripcionesAsync"/>, trae el agregado: quien rotula una cátedra
+	/// necesita también el curso de la división para escribir "1° Año A" y no sólo la letra.
+	/// </remarks>
+	Task<IReadOnlyCollection<Division>> BuscarPorIDsAsync(IEnumerable<Guid> divisionesID);
 	Task<IReadOnlyCollection<Division>> DivisionesDelCursoAsync(Guid cursoID);
 	Task<Division?> BuscarPorCursoYDescripcionAsync(Guid cursoID, string descripcion);
 }

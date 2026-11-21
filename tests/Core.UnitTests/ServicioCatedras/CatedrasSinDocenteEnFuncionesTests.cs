@@ -1,0 +1,103 @@
+using Core.ServicioCatedras;
+using Core.ServicioCatedras.DTOs.Requests;
+using Core.UnitTests.Infraestructura;
+using Domain.Catedras;
+using Domain.Catedras.SituacionesRevista;
+using Domain.Docentes;
+using EDUSIS.TestSupport;
+using EDUSIS.TestSupport.Builders;
+using Shouldly;
+using Xunit;
+
+namespace Core.UnitTests.ServicioCatedras;
+
+/// <summary>
+/// CORE-40: las cátedras sin nadie frente al curso, con lo que falta para cubrirlas (ocupante y
+/// suplente vigentes) y lo necesario para saltar a sus designaciones (curso y materia).
+/// </summary>
+[Trait("Categoria", Categorias.Unidad)]
+public class CatedrasSinDocenteEnFuncionesTests
+{
+	private readonly HostDeServicios _host = new();
+	private readonly IServicioCatedra _servicio;
+
+	public CatedrasSinDocenteEnFuncionesTests()
+	{
+		_servicio = _host.Resolver<IServicioCatedra>();
+	}
+
+	#region Sembrado
+	private Docente SembrarDocente()
+	{
+		var docente = new DocenteBuilder().ConPuesto("Profesor", "Activo", DateTime.Today).Build();
+		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
+		return docente;
+	}
+
+	private Catedra SembrarCatedra(Guid? divisionID = null)
+	{
+		var catedra = new CatedraBuilder()
+			.ConMateria(Guid.NewGuid())
+			.ConDivision(divisionID ?? Guid.NewGuid())
+			.Build();
+		_host.UnidadDeTrabajo.CatedrasFake.Sembrar(catedra);
+		return catedra;
+	}
+	#endregion
+
+	[Fact]
+	public async Task ListarCatedrasSinDocenteEnFuncionesAsync_omite_las_que_tienen_a_alguien_en_funciones()
+	{
+		var docente = SembrarDocente();
+		var cubierta = SembrarCatedra();
+		cubierta.PonerEnFunciones(cubierta.Designar(docente.Id, Cargo.Titular, DateTime.Today, null));
+		var vacia = SembrarCatedra();
+
+		var catedras = await _servicio.ListarCatedrasSinDocenteEnFuncionesAsync();
+
+		catedras.ShouldHaveSingleItem().CatedraID.ShouldBe(vacia.Id);
+		(await _servicio.ContarCatedrasSinDocenteEnFuncionesAsync()).ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task ListarCatedrasSinDocenteEnFuncionesAsync_rotula_la_division_con_su_curso_y_lleva_el_curso_para_el_salto()
+	{
+		var curso = new CursoBuilder().ConGrado("Primero").Build();
+		_host.UnidadDeTrabajo.CursosFake.Sembrar(curso);
+		var division = new DivisionBuilder().ConCurso(curso.Id).ConDescripcion("A").Build();
+		_host.UnidadDeTrabajo.DivisionesFake.Sembrar(division);
+		SembrarCatedra(division.Id);
+
+		var catedra = (await _servicio.ListarCatedrasSinDocenteEnFuncionesAsync()).ShouldHaveSingleItem();
+
+		catedra.Division.ShouldBe("1° Año A");
+		catedra.CursoID.ShouldBe(curso.Id);
+	}
+
+	[Fact]
+	public async Task ListarCatedrasSinDocenteEnFuncionesAsync_sin_designaciones_no_tiene_ocupante_ni_suplente()
+	{
+		SembrarCatedra();
+
+		var catedra = (await _servicio.ListarCatedrasSinDocenteEnFuncionesAsync()).ShouldHaveSingleItem();
+
+		catedra.Ocupante.ShouldBeNull();
+		catedra.Suplente.ShouldBeNull();
+	}
+
+	[Fact]
+	public async Task ListarCatedrasSinDocenteEnFuncionesAsync_nombra_al_ocupante_relevado_y_a_su_suplente_vigente()
+	{
+		var titular = SembrarDocente();
+		var suplente = SembrarDocente();
+		var catedra = SembrarCatedra();
+		var designacionTitular = catedra.Designar(titular.Id, Cargo.Titular, DateTime.Today, null);
+		catedra.Designar(suplente.Id, Cargo.Suplente, DateTime.Today, DateTime.Today.AddDays(30), designacionTitular);
+		var nombres = await _host.UnidadDeTrabajo.DocentesFake.NombresAsync(new[] { titular.Id, suplente.Id });
+
+		var resultado = (await _servicio.ListarCatedrasSinDocenteEnFuncionesAsync()).ShouldHaveSingleItem();
+
+		resultado.Ocupante.ShouldBe(nombres[titular.Id]);
+		resultado.Suplente.ShouldBe(nombres[suplente.Id]);
+	}
+}

@@ -29,6 +29,7 @@
 	<Grid Margin="28 24 28 24">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
@@ -60,8 +61,35 @@
 		</components:PaginaComponent>
 		<!--#endregion-->
 
+		<!--#region INDICADOR: CÁTEDRAS SIN DOCENTE EN FUNCIONES
+			Sólo aparece si hay alguna. Es una pregunta de gestión que antes exigía recorrer las
+			divisiones una por una; el enlace lleva al listado con lo que falta en cada cátedra.
+		-->
+		<Border Grid.Row="1"
+				Margin="0 0 0 16"
+				Style="{ StaticResource ResourceKey=Superficie.Aviso }"
+				Visibility="{ Binding Path=HayCatedrasSinDocente, Mode=OneWay, Converter={ StaticResource ResourceKey=visibilidad } }">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*"/>
+					<ColumnDefinition Width="Auto"/>
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0"
+						   Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
+						   Text="{ Binding Path=LeyendaCatedrasSinDocente, Mode=OneWay }"
+						   TextWrapping="Wrap"
+						   VerticalAlignment="Center"/>
+				<Button Grid.Column="1"
+						Command="{ Binding Path=VerCatedrasSinDocenteCommand }"
+						Content="Ver cátedras"
+						Style="{ StaticResource ResourceKey=Btn.Terciario }"
+						ToolTip="Ver qué cátedras no tienen a nadie frente al curso y qué falta para cubrirlas"/>
+			</Grid>
+		</Border>
+		<!--#endregion-->
+
 		<!--#region CUERPO-->
-		<Border Grid.Row="1" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
+		<Border Grid.Row="2" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
 			<Grid>
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="360"/>

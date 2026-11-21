@@ -10,6 +10,8 @@
 					xmlns:vDocentes="clr-namespace:WPF_Desktop.Views.Docentes"
 					xmlns:vmLicencias="clr-namespace:WPF_Desktop.ViewModels.Docentes.Licencias"
 					xmlns:vLicencias="clr-namespace:WPF_Desktop.Views.Docentes.Licencias"
+					xmlns:vmDocentesCatedras="clr-namespace:WPF_Desktop.ViewModels.Docentes.Catedras"
+					xmlns:vDocentesCatedras="clr-namespace:WPF_Desktop.Views.Docentes.Catedras"
 					xmlns:vmBandeja="clr-namespace:WPF_Desktop.ViewModels.Licencias"
 					xmlns:vBandeja="clr-namespace:WPF_Desktop.Views.Licencias"
 					xmlns:vmPuestos="clr-namespace:WPF_Desktop.ViewModels.Docentes.Puestos"
@@ -192,6 +194,15 @@
 	-->
 	<DataTemplate DataType="{ x:Type vmBandeja:LicenciasPendientesViewModel }">
 		<vBandeja:LicenciasPendientesView/>
+	</DataTemplate>
+	<!--#endregion-->
+
+	<!--#region CÁTEDRAS SIN DOCENTE EN FUNCIONES
+		Drill-down de Docentes (CORE-40): se abre desde el indicador del índice y cada fila salta a
+		Situación de revista de la cátedra.
+	-->
+	<DataTemplate DataType="{ x:Type vmDocentesCatedras:CatedrasSinDocenteViewModel }">
+		<vDocentesCatedras:CatedrasSinDocenteView/>
 	</DataTemplate>
 	<!--#endregion-->
 

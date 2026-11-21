@@ -61,8 +61,18 @@ public sealed class Catedra : Entity
 	private static bool EsOcupante(Cargo unCargo) =>
 		SituacionRevista.EsCargoOcupante(unCargo);
 
-	private SituacionRevista? OcupanteVigente() =>
+	/// <summary>El titular o interino vigente de la cátedra, o <c>null</c> si el puesto está libre.</summary>
+	/// <remarks>
+	/// Pública porque el listado de cátedras sin docente en funciones dice qué falta para cubrirlas
+	/// (designar, designar un suplente o ponerlo en funciones) y necesita la misma regla que usa
+	/// <see cref="Designar"/> para rechazar un segundo ocupante.
+	/// </remarks>
+	public SituacionRevista? OcupanteVigente() =>
 		_situaciones.FirstOrDefault(situacion => EsOcupante(situacion.Cargo) && situacion.EsCargoVigente());
+
+	/// <summary>El suplente vigente que cubre la designación indicada, o <c>null</c> si no tiene.</summary>
+	public SituacionRevista? SuplenteVigenteDe(Guid unaSituacionRevista) =>
+		_situaciones.FirstOrDefault(situacion => unaSituacionRevista.Equals(situacion.ReemplazaA) && situacion.EsCargoVigente());
 
 	/// <summary>
 	/// La designación indicada ya tiene un suplente vigente cubriéndola.
@@ -75,7 +85,7 @@ public sealed class Catedra : Entity
 	/// cartel de error. Reusarla es lo que garantiza que la UI y el dominio no se separen.
 	/// </remarks>
 	public bool TieneSuplenteVigente(Guid unaSituacionRevista) =>
-		_situaciones.Any(situacion => unaSituacionRevista.Equals(situacion.ReemplazaA) && situacion.EsCargoVigente());
+		SuplenteVigenteDe(unaSituacionRevista) is not null;
 
 	/// <summary>El docente de la designación indicada, o <c>null</c> si no pertenece a la cátedra.</summary>
 	public Guid? DocenteDe(Guid unaSituacionRevista) =>

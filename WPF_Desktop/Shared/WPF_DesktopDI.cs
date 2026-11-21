@@ -31,6 +31,7 @@ using WPF_Desktop.ViewModels.Cursos;
 using WPF_Desktop.ViewModels.Documentacion;
 using WPF_Desktop.ViewModels.Licencias;
 using WPF_Desktop.ViewModels.Reportes;
+using WPF_Desktop.ViewModels.Docentes.Catedras;
 using WPF_Desktop.ViewModels.Docentes.Licencias;
 using WPF_Desktop.ViewModels.Docentes.Puestos;
 using WPF_Desktop.ViewModels.Docentes;
@@ -171,7 +172,17 @@ internal static class WPF_DesktopDI
 										 Navegacion<PerfilDocenteViewModel, MainWindowNavigationStore>(provider),
 										 Navegacion<GestionPuestosViewModel, MainWindowNavigationStore>(provider),
 										 Navegacion<GestionLicenciasViewModel, MainWindowNavigationStore>(provider),
+										 Navegacion<CatedrasSinDocenteViewModel, MainWindowNavigationStore>(provider),
+										 provider.GetRequiredService<IServicioCatedra>(),
 										 provider.GetRequiredService<LegajoStore>(), provider.GetRequiredService<ISesionActual>()));
+		services.AddTransient<CatedrasSinDocenteViewModel>(provider =>
+			new CatedrasSinDocenteViewModel(provider.GetRequiredService<IServicioCatedra>(),
+											provider.GetRequiredService<IDialogService>(),
+											Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider),
+											Navegacion<GestionSituacionRevistaViewModel, MainWindowNavigationStore>(provider),
+											provider.GetRequiredService<CursoStore>(),
+											provider.GetRequiredService<MateriaStore>(),
+											provider.GetRequiredService<CatedraStore>()));
 		services.AddTransient<RegistrarDocenteViewModel>(provider =>
 			new RegistrarDocenteViewModel(provider.GetRequiredService<IServicioDocente>(),
 										  provider.GetRequiredService<IDialogService>(),

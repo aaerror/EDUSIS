@@ -161,6 +161,18 @@ public class ComposicionDelContenedorTests
 		viewModel.ShouldNotBeNull();
 	}
 
+	/// <remarks>Drill-down de Docentes que no lee stores al construirse: los escribe al saltar.</remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void CatedrasSinDocenteViewModel_se_resuelve_del_contenedor_real()
+	{
+		using var host = ConstruirHost();
+
+		var viewModel = host.Services.GetRequiredService<WPF_Desktop.ViewModels.Docentes.Catedras.CatedrasSinDocenteViewModel>();
+
+		viewModel.ShouldNotBeNull();
+	}
+
 	[Fact]
 	[Trait("Categoria", "Unidad")]
 	public void GestionAsistenciasViewModel_se_resuelve_del_contenedor_real()

@@ -44,4 +44,9 @@ public sealed class DivisionRepositorioFake : RepositorioEnMemoria<Division>, ID
 		Task.FromResult((IReadOnlyDictionary<Guid, string>)_entidades
 			.Where(x => divisionesID.Contains(x.Id))
 			.ToDictionary(x => x.Id, x => x.Descripcion));
+
+	public Task<IReadOnlyCollection<Division>> BuscarPorIDsAsync(IEnumerable<Guid> divisionesID) =>
+		Task.FromResult((IReadOnlyCollection<Division>)_entidades
+			.Where(x => divisionesID.Contains(x.Id))
+			.ToList());
 }

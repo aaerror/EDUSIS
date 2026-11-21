@@ -26,4 +26,12 @@ public sealed class CatedraRepositorioFake : RepositorioEnMemoria<Catedra>, ICat
 
 	public Task<bool> ExisteCatedraAsync(Guid unaMateria, Guid unaDivision) =>
 		Task.FromResult(_entidades.Any(x => x.MateriaID.Equals(unaMateria) && x.DivisionID.Equals(unaDivision)));
+
+	public Task<IReadOnlyCollection<Catedra>> CatedrasSinDocenteEnFuncionesAsync() =>
+		Task.FromResult((IReadOnlyCollection<Catedra>)_entidades
+			.Where(x => !x.SituacionEnFuncionesID.HasValue)
+			.ToList());
+
+	public Task<int> ContarCatedrasSinDocenteEnFuncionesAsync() =>
+		Task.FromResult(_entidades.Count(x => !x.SituacionEnFuncionesID.HasValue));
 }

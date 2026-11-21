@@ -6,6 +6,7 @@ using Core.ServicioDivisiones.Exceptions;
 using Core.ServicioDocentes.Exceptions;
 using Core.ServicioMaterias.Exceptions;
 using Core.Shared;
+using Core.Shared.Documentos;
 using Core.Shared.Seguridad;
 using Domain.Catedras;
 using Domain.Catedras.Exceptions;
@@ -81,6 +82,56 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 
 	/// <summary>Texto para una referencia a un docente cuyo legajo ya no existe.</summary>
 	private const string DOCENTE_SIN_LEGAJO = "Docente sin legajo";
+
+	/// <summary>
+	/// Proyecta cátedras sin docente en funciones con el rótulo completo de la división ("1° Año A")
+	/// y los nombres del ocupante y su suplente vigentes. Cuatro consultas para todo el listado.
+	/// </summary>
+	/// <remarks>
+	/// Los cursos se traen todos: son un catálogo de pocas filas y la división sólo guarda su
+	/// identificador. La letra sola no alcanza, porque cada curso repite "A", "B"...
+	/// </remarks>
+	private async Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> MapearCatedrasSinDocenteAsync(IEnumerable<Catedra> catedras)
+	{
+		var cubiertas = catedras
+			.Select(catedra =>
+			{
+				var ocupante = catedra.OcupanteVigente();
+				var suplente = ocupante is null ? null : catedra.SuplenteVigenteDe(ocupante.Id);
+				return (Catedra: catedra, Ocupante: ocupante, Suplente: suplente);
+			})
+			.ToList();
+
+		var materias = await _unitOfWork.Materias.DescripcionesAsync(cubiertas.Select(x => x.Catedra.MateriaID));
+		var divisiones = (await _unitOfWork.Divisiones.BuscarPorIDsAsync(cubiertas.Select(x => x.Catedra.DivisionID))).ToDictionary(x => x.Id);
+		var cursos = (await _unitOfWork.Cursos.BuscarTodosAsync()).ToDictionary(x => x.Id);
+		var nombres = await _unitOfWork.Docentes.NombresAsync(
+			cubiertas.SelectMany(x => new[] { x.Ocupante?.DocenteID, x.Suplente?.DocenteID }).OfType<Guid>());
+
+		return cubiertas
+			.Select(x =>
+			{
+				var division = divisiones.GetValueOrDefault(x.Catedra.DivisionID);
+				var curso = division is null ? null : cursos.GetValueOrDefault(division.CursoID);
+
+				return new CatedraSinDocenteEnFuncionesResponse(
+					CatedraID: x.Catedra.Id,
+					MateriaID: x.Catedra.MateriaID,
+					CursoID: division?.CursoID ?? Guid.Empty,
+				Grado: curso?.Grado.ToString() ?? string.Empty,
+				NivelEducativo: curso?.NivelEducativo.ToString() ?? string.Empty,
+					Materia: materias.GetValueOrDefault(x.Catedra.MateriaID, string.Empty),
+					Division: division is null
+						? string.Empty
+						: curso is null ? division.Descripcion : ContextoAcademico.DescribirTrayectoria(curso, division),
+					CargaHoraria: x.Catedra.CargaHoraria,
+					Ocupante: x.Ocupante is null ? null : nombres.GetValueOrDefault(x.Ocupante.DocenteID, DOCENTE_SIN_LEGAJO),
+					Suplente: x.Suplente is null ? null : nombres.GetValueOrDefault(x.Suplente.DocenteID, DOCENTE_SIN_LEGAJO));
+			})
+			.OrderBy(x => x.Division)
+			.ThenBy(x => x.Materia)
+			.ToList();
+	}
 	#endregion
 
 	#region Crear cátedra
@@ -467,6 +518,35 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		{
 			var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(request.DocenteID);
 			return await MapearCatedrasAsync(catedras);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
+	#endregion
+
+	#region Cátedras sin docente en funciones
+	public async Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> ListarCatedrasSinDocenteEnFuncionesAsync()
+	{
+		try
+		{
+			var catedras = await _unitOfWork.Catedras.CatedrasSinDocenteEnFuncionesAsync();
+			return await MapearCatedrasSinDocenteAsync(catedras);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
+
+	public async Task<int> ContarCatedrasSinDocenteEnFuncionesAsync()
+	{
+		try
+		{
+			return await _unitOfWork.Catedras.ContarCatedrasSinDocenteEnFuncionesAsync();
 		}
 		catch (Exception ex)
 		{
