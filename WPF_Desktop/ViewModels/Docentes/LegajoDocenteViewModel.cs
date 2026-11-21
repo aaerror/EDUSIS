@@ -39,7 +39,9 @@ internal partial class LegajoDocenteViewModel : ObservableValidator
 	[ObservableProperty]
 	private string _legajo = string.Empty;
 
-	public string CodigoUnicoIdentificacionLaboral => $"{ PrefijoCuil }{ DocumentoNacionalIdentidad }{ PosfijoCuil }";
+	// El cuerpo del CUIL es el DNI a ocho dígitos: un DNI de siete (anterior a 10.000.000) lleva un
+	// cero a la izquierda. Sin el relleno, el CUIL salía de diez dígitos y el dominio lo rechazaba.
+	public string CodigoUnicoIdentificacionLaboral => $"{ PrefijoCuil }{ DocumentoNacionalIdentidad?.PadLeft(8, '0') }{ PosfijoCuil }";
 
 	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el prefijo del CUIL.")]
 	[RegularExpression(@"^(\d{2})$", ErrorMessage="El prefijo del CUIL son dos dígitos.")]

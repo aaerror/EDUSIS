@@ -50,10 +50,9 @@ public sealed class Docente : Persona
 		}
 
 		ValidarLegajo(legajo);
-		ValidarCuil(cuil);
 
 		Legajo = legajo;
-		CUIL = cuil;
+		CUIL = NormalizarCuil(cuil);
 		Periodo = fechaBaja.HasValue ? RangoFechas.Create(fechaAlta, fechaBaja.Value) : RangoFechas.Create(fechaAlta);
 		Activo = Periodo.HaIniciado();
 	}
@@ -70,13 +69,23 @@ public sealed class Docente : Persona
 		}
 	}
 
-	private void ValidarCuil(string cuil)
+	/// <summary>
+	/// Valida el CUIL y lo devuelve como 11 dígitos, sin guiones.
+	/// </summary>
+	/// <remarks>
+	/// La expresión anterior no tenía anclas —aceptaba texto antes y después— y admitía cualquier
+	/// separador. Además, un CUIL con guiones (13 caracteres) pasaba el dominio y fallaba en SQL
+	/// contra la columna de 11. Ahora sólo se admite el guion como separador y se persiste sin él.
+	/// </remarks>
+	private static string NormalizarCuil(string cuil)
 	{
 		//@"^\d{2}-\d{8}-\d{1}$
-		if (!Regex.IsMatch(cuil, @"\b(20|23|24|27|30|33|34)(\D)?[0-9]{8}(\D)?[0-9]"))
+		if (cuil is null || !Regex.IsMatch(cuil, @"^(20|23|24|27|30|33|34)-?\d{8}-?\d$"))
 		{
-			throw new CuilDocenteInvalidoException(cuil);
+			throw new CuilDocenteInvalidoException(cuil ?? string.Empty);
 		}
+
+		return cuil.Replace("-", string.Empty);
 	}
 
 	#region Institucional

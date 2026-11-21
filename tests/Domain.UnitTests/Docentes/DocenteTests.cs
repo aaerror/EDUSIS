@@ -79,6 +79,33 @@ public class DocenteTests
 
 		Should.Throw<CuilDocenteInvalidoException>(() => builder.Build());
 	}
+
+	/// <remarks>
+	/// La expresión anterior no tenía anclas: aceptaba texto alrededor de un CUIL válido y
+	/// cualquier carácter como separador.
+	/// </remarks>
+	[Theory]
+	[InlineData("x20301112229")]
+	[InlineData("2030111222999")]
+	[InlineData("20/30111222/9")]
+	[InlineData("2030111222")]
+	public void Un_cuil_con_texto_de_mas_o_separador_ajeno_lanza_CuilDocenteInvalidoException(string cuil)
+	{
+		var builder = new DocenteBuilder().ConCuil(cuil);
+
+		Should.Throw<CuilDocenteInvalidoException>(() => builder.Build());
+	}
+
+	/// <remarks>
+	/// La columna admite 11 caracteres: un CUIL con guiones pasaba el dominio y fallaba en SQL.
+	/// </remarks>
+	[Fact]
+	public void Un_cuil_con_guiones_se_guarda_como_11_digitos()
+	{
+		var docente = new DocenteBuilder().ConCuil("20-30111222-9").Build();
+
+		docente.CUIL.ShouldBe("20301112229");
+	}
 	#endregion
 
 	#region Baja institucional
