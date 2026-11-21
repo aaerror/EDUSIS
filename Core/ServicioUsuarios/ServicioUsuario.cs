@@ -138,7 +138,21 @@ internal class ServicioUsuario : IServicio, IServicioUsuario
 				throw new UsuarioDeDocenteDuplicadoException();
 			}
 
+			// Sin esta guarda, un Id inexistente terminaba en NullReferenceException sobre
+			// docente.DatosPersonales, y se le podía crear una cuenta a un desafectado, que no puede
+			// ingresar al sistema. El nombre de usuario es el email del momento del alta y queda como
+			// identificador propio: un cambio posterior del email no lo toca.
 			var docente = await _unitOfWork.Docentes.BuscarPorIDAsync(request.DocenteID);
+			if (docente is null)
+			{
+				throw new DocenteNoEncontradoException(nameof(request.DocenteID));
+			}
+
+			if (!docente.Activo)
+			{
+				throw new Domain.Docentes.Exceptions.DocenteInactivoException();
+			}
+
 			var dni = docente.DatosPersonales.Documento;
 			var email = docente.Email;
 

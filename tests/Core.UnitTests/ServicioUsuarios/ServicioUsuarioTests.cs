@@ -103,6 +103,32 @@ public class ServicioUsuarioTests
 	}
 
 	/// <remarks>
+	/// Regresión: un Id inexistente terminaba en NullReferenceException sobre los datos del docente.
+	/// </remarks>
+	[Fact]
+	public async Task RegistrarUsuarioAsync_con_un_docente_inexistente_lanza_DocenteNoEncontrado()
+	{
+		await Should.ThrowAsync<Core.ServicioDocentes.Exceptions.DocenteNoEncontradoException>(
+			() => _servicio.RegistrarUsuarioAsync(new RegistrarUsuarioRequest(Guid.NewGuid(), Rol.Docente.Id)));
+	}
+
+	/// <remarks>
+	/// Un desafectado no ingresa al sistema: crearle una cuenta no tenía sentido.
+	/// </remarks>
+	[Fact]
+	public async Task RegistrarUsuarioAsync_con_un_docente_desafectado_lanza_DocenteInactivo()
+	{
+		var docente = new DocenteBuilder().Build();
+		docente.Desafectar();
+		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
+
+		await Should.ThrowAsync<Domain.Docentes.Exceptions.DocenteInactivoException>(
+			() => _servicio.RegistrarUsuarioAsync(new RegistrarUsuarioRequest(docente.Id, Rol.Docente.Id)));
+
+		_host.UnidadDeTrabajo.UsuariosFake.Elementos.ShouldBeEmpty();
+	}
+
+	/// <remarks>
 	/// <strong>Fija el rol asignado al registrar.</strong> El defecto que previene: el caso de uso recibía el
 	/// rol en el request y <strong>no lo usaba</strong>, construía el <c>Usuario</c> con el ctor sin
 	/// roles, así que toda cuenta creada nacía sin un solo rol y por lo tanto sin un solo permiso —
