@@ -179,6 +179,15 @@ public sealed class Puesto : Entity
 			throw new RescisionPuestoNoActivoException(Estado.ToString());
 		}
 
+		// Un eventual activo cuya fecha de fin ya pasó quedaba trabado: no se podía rescindir (no
+		// está vigente) y seguía ocupando su posición. Se cierra conservando su fin, que es el real;
+		// la fecha pedida se ignora porque correrla extendería o acortaría un período ya cumplido.
+		if (Periodo.HaFinalizado())
+		{
+			Estado = EstadoPuesto.Inactivo;
+			return;
+		}
+
 		if (!EstaActivo())
 		{
 			throw new PuestoDocenteInactivoException(MotivoInactivo());
@@ -187,6 +196,19 @@ public sealed class Puesto : Entity
 		Estado = EstadoPuesto.Inactivo;
 		Periodo = Periodo.ActualizarFechaFin(fechaFin ?? Reloj.Hoy);
 	}
+
+	/// <summary>
+	/// El puesto ocupa su posición: está pendiente, o activo y sin haber vencido.
+	/// </summary>
+	internal bool OcupaPosicion() =>
+		Estado == EstadoPuesto.Pendiente
+		|| (Estado == EstadoPuesto.Activo && !Periodo.HaFinalizado());
+
+	/// <summary>
+	/// El cargo está en ejercicio hoy: activo y dentro de su período.
+	/// </summary>
+	public bool EstaEnEjercicio() =>
+		Estado == EstadoPuesto.Activo && Periodo.EstaVigente();
 
 	public bool EstaActivo() =>
 		Periodo.EstaVigente();

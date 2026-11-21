@@ -183,6 +183,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 				_unitOfWork.Catedras.Modificar(catedra);
 				await _unitOfWork.GuardarCambiosAsync();
 
+				await ValidarPuedeEstarEnFuncionesAsync(catedra, request.DocenteID);
 				catedra.PonerEnFunciones(situacionRevistaID);
 				await _unitOfWork.GuardarCambiosAsync();
 
@@ -209,11 +210,15 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 	{
 		var catedra = await BuscarCatedraAsync(request.CatedraID);
 
-		var existeDocente = await _unitOfWork.Docentes.ExisteIDAsync(request.DocenteID);
-		if (!existeDocente)
+		// Antes alcanzaba con que el Id existiera: se designaba a un docente desafectado o sin cargo
+		// de profesor. La regla es del docente, otro agregado, así que se lo carga y se le pregunta.
+		var docente = await _unitOfWork.Docentes.BuscarPorIDAsync(request.DocenteID);
+		if (docente is null)
 		{
 			throw new DocenteNoEncontradoException(nameof(request.DocenteID));
 		}
+
+		docente.ValidarPuedeSerDesignadoEnCatedra();
 
 		var situacionRevistaID = catedra.Designar(request.DocenteID, request.Cargo, request.FechaInicio, request.FechaFin, request.ReemplazaA);
 
@@ -229,6 +234,13 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_sesion.Exigir(Permiso.GestionarCatedras);
 
 			var catedra = await BuscarCatedraAsync(request.CatedraID);
+
+			var docente = catedra.DocenteDe(request.SituacionRevistaID);
+			if (docente.HasValue)
+			{
+				await ValidarPuedeEstarEnFuncionesAsync(catedra, docente.Value);
+			}
+
 			catedra.PonerEnFunciones(request.SituacionRevistaID);
 
 			_unitOfWork.Catedras.Modificar(catedra);
@@ -241,6 +253,49 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
 			throw;
 		}
+	}
+
+	/// <summary>
+	/// Las dos reglas de "en funciones" que cruzan agregados: el docente no puede estar en licencia
+	/// en curso ni quedar en dos aulas a la vez con los horarios que ya tiene la cátedra.
+	/// </summary>
+	/// <remarks>
+	/// El control de dos aulas sólo corría al agregar un horario. Poner en funciones a un docente
+	/// cuyas otras cátedras chocaban con los horarios ya cargados lo dejaba en dos aulas (CU-23), y
+	/// poner en funciones a quien estaba de licencia deshacía lo que <c>LicenciaActivadaEventHandler</c>
+	/// acababa de hacer.
+	/// </remarks>
+	private async Task ValidarPuedeEstarEnFuncionesAsync(Catedra catedra, Guid docenteID)
+	{
+		var licencias = await _unitOfWork.Licencias.BuscarLicenciasDeDocenteAsync(docenteID);
+		if (licencias.Any(x => x.EstaActiva()))
+		{
+			throw new DocenteEnLicenciaException();
+		}
+
+		if (await HayColisionDeDocenteAsync(docenteID, catedra.Id, catedra.Horarios))
+		{
+			throw new DocenteEnDosAulasException();
+		}
+	}
+
+	/// <summary>
+	/// Algún horario de <paramref name="horarios"/> choca con el de otra cátedra donde el docente
+	/// tiene una designación vigente.
+	/// </summary>
+	/// <remarks>
+	/// Cuenta la designación vigente aunque el docente todavía no esté en funciones: es el aula a la
+	/// que va a volver. Una designación ya cerrada no cuenta, porque ese horario ya no es suyo.
+	/// </remarks>
+	private async Task<bool> HayColisionDeDocenteAsync(Guid docenteID, Guid catedraExcluida, IEnumerable<Horario> horarios)
+	{
+		var catedrasDelDocente = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(docenteID);
+
+		return catedrasDelDocente
+			.Where(otra => !otra.Id.Equals(catedraExcluida)
+						&& otra.SituacionesRevista.Any(s => s.DocenteID.Equals(docenteID) && s.EsCargoVigente()))
+			.SelectMany(otra => otra.Horarios)
+			.Any(otroHorario => horarios.Any(horario => otroHorario.SeSuperponeCon(horario)));
 	}
 
 	public async Task RelevarDeFuncionesAsync(RelevarDeFuncionesRequest request)
@@ -333,17 +388,9 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			}
 
 			var docenteEnFunciones = catedra.DocenteEnFunciones();
-			if (docenteEnFunciones.HasValue)
+			if (docenteEnFunciones.HasValue && await HayColisionDeDocenteAsync(docenteEnFunciones.Value, catedra.Id, new[] { horario }))
 			{
-				var catedrasDelDocente = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(docenteEnFunciones.Value);
-				var hayColisionDeDocente = catedrasDelDocente
-					.Where(otra => !otra.Id.Equals(catedra.Id))
-					.SelectMany(otra => otra.Horarios)
-					.Any(otroHorario => otroHorario.SeSuperponeCon(horario));
-				if (hayColisionDeDocente)
-				{
-					throw new DocenteEnDosAulasException();
-				}
+				throw new DocenteEnDosAulasException();
 			}
 
 			catedra.AgregarHorario(horario);

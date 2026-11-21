@@ -61,7 +61,7 @@ public sealed class DesignacionEnFuncionesTests : BaseE2E
 	{
 		var curso = await SembrarCursoAsync();
 		var division = await SembrarDivisionAsync(curso.Id);
-		var docente = await SembrarDocenteAsync();
+		var docente = await SembrarDocenteAsync(x => x.ConPuesto("Profesor", "Activo", DateTime.Today));
 
 		await using var contexto = Fixture.CrearContexto();
 		var curricula = new CurriculaBuilder().ConCurso(curso.Id).ConFechaInicio(DateTime.Today.AddDays(-30)).Build();

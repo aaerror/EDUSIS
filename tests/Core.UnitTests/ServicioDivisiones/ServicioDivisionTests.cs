@@ -48,6 +48,12 @@ public class ServicioDivisionTests
 		return curso;
 	}
 
+	/// <summary>
+	/// Docente que puede quedar a cargo de una división: Core exige un puesto de Preceptor en ejercicio.
+	/// </summary>
+	private static Domain.Docentes.Docente PreceptorEnEjercicio() =>
+		new DocenteBuilder().ConPuesto("Preceptor", "Activo", DateTime.Today).Build();
+
 	private Division SembrarDivision(Guid cursoID, string descripcion = "A")
 	{
 		var division = new DivisionBuilder().ConCurso(cursoID).ConDescripcion(descripcion).Build();
@@ -360,7 +366,7 @@ public class ServicioDivisionTests
 	{
 		var curso = SembrarCurso();
 		var division = SembrarDivision(curso.Id);
-		var docente = new DocenteBuilder().Build();
+		var docente = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
 
 		await _servicio.AsignarPreceptorAsync(new RegistrarPreceptorRequest(curso.Id, division.Id, docente.Id));
@@ -382,7 +388,7 @@ public class ServicioDivisionTests
 		var curso = SembrarCurso();
 		var divisionA = SembrarDivision(curso.Id, "A");
 		var divisionB = SembrarDivision(curso.Id, "B");
-		var docente = new DocenteBuilder().Build();
+		var docente = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
 		divisionA.AsignarPreceptor(docente.Id);
 
@@ -397,8 +403,8 @@ public class ServicioDivisionTests
 	{
 		var curso = SembrarCurso();
 		var division = SembrarDivision(curso.Id);
-		var anterior = new DocenteBuilder().Build();
-		var nuevo = new DocenteBuilder().Build();
+		var anterior = PreceptorEnEjercicio();
+		var nuevo = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(anterior);
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(nuevo);
 		division.AsignarPreceptor(anterior.Id);
@@ -422,8 +428,8 @@ public class ServicioDivisionTests
 		var curso = SembrarCurso();
 		var divisionA = SembrarDivision(curso.Id, "A");
 		var divisionB = SembrarDivision(curso.Id, "B");
-		var preceptorDeA = new DocenteBuilder().Build();
-		var preceptorDeB = new DocenteBuilder().Build();
+		var preceptorDeA = PreceptorEnEjercicio();
+		var preceptorDeB = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(preceptorDeA);
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(preceptorDeB);
 		divisionA.AsignarPreceptor(preceptorDeA.Id);
@@ -440,7 +446,7 @@ public class ServicioDivisionTests
 	{
 		var curso = SembrarCurso();
 		var division = SembrarDivision(curso.Id);
-		var docente = new DocenteBuilder().Build();
+		var docente = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
 
 		var ex = await Should.ThrowAsync<Exception>(() =>
@@ -457,7 +463,7 @@ public class ServicioDivisionTests
 		// y no PreceptorSinCambiosException. La regla del dominio se verifica en DivisionTests.
 		var curso = SembrarCurso();
 		var division = SembrarDivision(curso.Id);
-		var docente = new DocenteBuilder().Build();
+		var docente = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
 		division.AsignarPreceptor(docente.Id);
 
@@ -475,7 +481,7 @@ public class ServicioDivisionTests
 	{
 		var curso = SembrarCurso();
 		var division = SembrarDivision(curso.Id);
-		var docente = new DocenteBuilder().Build();
+		var docente = PreceptorEnEjercicio();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
 		division.AsignarPreceptor(docente.Id);
 

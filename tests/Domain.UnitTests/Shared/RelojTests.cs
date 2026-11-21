@@ -102,11 +102,12 @@ public class RelojTests
 	}
 
 	/// <remarks>
-	/// El caso que motivó la guarda de vigencia de <c>Puesto.Rescindir</c>: sin ella, rescindir
-	/// sin fecha un eventual vencido le corría la fecha de fin a hoy.
+	/// Rescindir sin fecha un eventual vencido le corría la fecha de fin a hoy. Después se lo
+	/// rechazó, y el puesto quedaba trabado como activo ocupando su posición. Ahora se cierra
+	/// conservando su fin real.
 	/// </remarks>
 	[Fact]
-	public void Rescindir_sin_fecha_un_puesto_eventual_vencido_lanza_PuestoDocenteInactivoException_y_no_lo_extiende()
+	public void Rescindir_sin_fecha_un_puesto_eventual_vencido_lo_cierra_y_no_lo_extiende()
 	{
 		var fin = _unLunes.AddDays(4);
 		Domain.Docentes.Docente docente;
@@ -120,8 +121,34 @@ public class RelojTests
 
 		using var _ = RelojFijo.En(fin.AddDays(10));
 
-		Should.Throw<PuestoDocenteInactivoException>(() => docente.RescindirCargoDocente(puesto.Id, null));
+		docente.RescindirCargoDocente(puesto.Id, null);
+
+		puesto.Estado.ShouldBe(EstadoPuesto.Inactivo);
 		puesto.Periodo.FechaFin.ShouldBe(fin);
+	}
+
+	/// <remarks>
+	/// Regresión: un eventual activo vencido seguía contando como ocupante de su posición y la
+	/// bloqueaba para siempre.
+	/// </remarks>
+	[Fact]
+	public void Un_puesto_eventual_vencido_no_ocupa_su_posicion()
+	{
+		var fin = _unLunes.AddDays(4);
+		Domain.Docentes.Docente docente;
+		using (RelojFijo.En(_unLunes))
+		{
+			docente = new DocenteBuilder()
+				.ConFechaAlta(_unLunes.AddYears(-1))
+				.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Activo), _unLunes, fin)
+				.Build();
+		}
+
+		using var _ = RelojFijo.En(fin.AddDays(10));
+
+		docente.AsignarCargoDocente(nameof(Posicion.Profesor), nameof(EstadoPuesto.Pendiente), fin.AddDays(10), null);
+
+		docente.Puestos.Count.ShouldBe(2);
 	}
 
 	[Fact]

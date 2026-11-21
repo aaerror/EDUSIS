@@ -89,7 +89,7 @@ public sealed class SuperposicionHorariaTests : BaseE2E
 		var curso = await SembrarCursoAsync();
 		var divisionA = await SembrarDivisionAsync(curso.Id, "A");
 		var divisionB = await SembrarDivisionAsync(curso.Id, "B");
-		var docente = await SembrarDocenteAsync();
+		var docente = await SembrarDocenteAsync(x => x.ConPuesto("Profesor", "Activo", DateTime.Today));
 
 		Guid materiaID;
 		Guid otraMateriaID;

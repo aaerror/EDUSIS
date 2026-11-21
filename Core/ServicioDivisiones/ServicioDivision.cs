@@ -2,6 +2,7 @@ using Core.ServicioCursos.Exceptions;
 using Core.ServicioDivisiones.DTOs.Requests;
 using Core.ServicioDivisiones.DTOs.Responses;
 using Core.ServicioDivisiones.Exceptions;
+using Core.ServicioDocentes.Exceptions;
 using Core.Shared;
 using Core.Shared.Seguridad;
 using Domain.Asistencias;
@@ -472,6 +473,24 @@ internal class ServicioDivision : IServicio, IServicioDivision
 	// que el alta y la baja de divisiones —acá arriba, con GestionarCursos— son de Secretaría
 	// Académica. Eran el mismo permiso y concedían los dos grupos juntos.
 	#region Preceptor
+	/// <summary>
+	/// El docente existe, está activo y ejerce un puesto de Preceptor.
+	/// </summary>
+	/// <remarks>
+	/// Antes no se miraba al docente: un Id inexistente caía en la clave ajena de la base, y se podía
+	/// dejar a cargo de la división a un desafectado o a alguien sin cargo de preceptor (CU-04).
+	/// </remarks>
+	private async Task ValidarDocenteParaPreceptoriaAsync(Guid docenteID)
+	{
+		var docente = await _unitOfWork.Docentes.BuscarPorIDAsync(docenteID);
+		if (docente is null)
+		{
+			throw new DocenteNoEncontradoException(nameof(docenteID));
+		}
+
+		docente.ValidarPuedeSerPreceptor();
+	}
+
 	public async Task AsignarPreceptorAsync(RegistrarPreceptorRequest request)
 	{
 		try
@@ -483,6 +502,8 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			{
 				throw new DivisionNoEncontradaException();
 			}
+
+			await ValidarDocenteParaPreceptoriaAsync(request.DocenteID);
 
 			var existePreceptor = await _unitOfWork.Divisiones.ExistePreceptorAsignadoAsync(request.DocenteID);
 			if (existePreceptor)
@@ -515,6 +536,8 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			{
 				throw new DivisionNoEncontradaException();
 			}
+
+			await ValidarDocenteParaPreceptoriaAsync(request.DocenteID);
 
 			var existePreceptor = await _unitOfWork.Divisiones.ExistePreceptorAsignadoAsync(request.DocenteID);
 			if (existePreceptor)

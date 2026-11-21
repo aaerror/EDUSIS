@@ -72,9 +72,10 @@ public class ServicioCatedraTests
 		return division;
 	}
 
+	/// <remarks>Con un puesto de Profesor en ejercicio: Core no designa a quien no lo tiene.</remarks>
 	private Docente SembrarDocente()
 	{
-		var docente = new DocenteBuilder().Build();
+		var docente = new DocenteBuilder().ConPuesto("Profesor", "Activo", DateTime.Today).Build();
 		_host.UnidadDeTrabajo.DocentesFake.Sembrar(docente);
 		return docente;
 	}

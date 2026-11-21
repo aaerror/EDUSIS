@@ -113,12 +113,58 @@ public sealed class Docente : Persona
 	/// <remarks>
 	/// Antes sólo contaba los activos: se podían cargar dos pendientes de la misma posición y el
 	/// rechazo llegaba recién al activar el segundo. <paramref name="excluido"/> deja afuera al
-	/// puesto que se está modificando, que si no se encontraría a sí mismo.
+	/// puesto que se está modificando, que si no se encontraría a sí mismo. Un activo ya vencido no
+	/// ocupa la posición: si no, la bloqueaba para siempre.
 	/// </remarks>
 	private bool EsPosicionAsignada(Posicion unaPosicion, Guid? excluido = null) =>
 		_puestos.Any(x => x.Id != excluido
 					   && x.Posicion.Equals(unaPosicion)
-					   && (x.Estado.Equals(EstadoPuesto.Activo) || x.Estado.Equals(EstadoPuesto.Pendiente)));
+					   && x.OcupaPosicion());
+
+	/// <summary>
+	/// El docente está activo y ejerce hoy un puesto de esa posición.
+	/// </summary>
+	public bool EjercePosicion(Posicion unaPosicion) =>
+		Activo && _puestos.Any(x => x.Posicion == unaPosicion && x.EstaEnEjercicio());
+
+	/// <summary>
+	/// El docente puede designarse en una cátedra: está activo y ejerce un puesto de Profesor.
+	/// Valida sin cambiar estado.
+	/// </summary>
+	/// <remarks>
+	/// La designación vive en <c>Catedra</c>, otro agregado que sólo conoce al docente por Id: la
+	/// regla es del docente y la invoca Core antes de designar. Antes bastaba con que el Id
+	/// existiera, y se designaba a desafectados o a quien no tenía cargo de profesor.
+	/// </remarks>
+	public void ValidarPuedeSerDesignadoEnCatedra()
+	{
+		if (!Activo)
+		{
+			throw new DocenteInactivoException();
+		}
+
+		if (!EjercePosicion(Posicion.Profesor))
+		{
+			throw new DocenteSinCargoDeProfesorException(Legajo);
+		}
+	}
+
+	/// <summary>
+	/// El docente puede quedar a cargo de una división: está activo y ejerce un puesto de
+	/// Preceptor. Valida sin cambiar estado.
+	/// </summary>
+	public void ValidarPuedeSerPreceptor()
+	{
+		if (!Activo)
+		{
+			throw new DocenteInactivoException();
+		}
+
+		if (!EjercePosicion(Posicion.Preceptor))
+		{
+			throw new DocenteSinCargoDePreceptorException(Legajo);
+		}
+	}
 
 	public IEnumerable<Puesto> PuestoDocentesAsignados() =>
 		_puestos.Where(x => x.Periodo.EstaVigente())
@@ -223,7 +269,8 @@ public sealed class Docente : Persona
 		// a él y taparía la regla que corresponde (no está pendiente), que valida Activar.
 		var posicionOcupada = _puestos.Any(x => x.Id != puestoDocente.Id
 											 && x.Posicion.Equals(puestoDocente.Posicion)
-											 && x.Estado.Equals(EstadoPuesto.Activo));
+											 && x.Estado.Equals(EstadoPuesto.Activo)
+											 && x.OcupaPosicion());
 		if (posicionOcupada)
 		{
 			throw new PuestoDocenteAsignadoException();
