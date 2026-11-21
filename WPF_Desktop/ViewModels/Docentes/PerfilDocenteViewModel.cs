@@ -5,6 +5,9 @@ using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.DTOs.Responses;
 using Core.ServicioDocentes;
 using Core.Shared.DTOs.Personas.Requests;
+using Core.Shared.Seguridad;
+using Domain.Usuarios;
+using WPF_Desktop.Security;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System;
@@ -73,7 +76,8 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	public PerfilDocenteViewModel(IServicioDocente servicioDocentes,
 								  IDialogService dialogService,
 								  INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService,
-								  LegajoStore perfilBuscadoStore)
+								  LegajoStore perfilBuscadoStore,
+								  ISesionActual sesion)
 	{
 		_servicioDocentes = servicioDocentes;
 		_dialogService = dialogService;
@@ -96,9 +100,11 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 			Migaja.Actual("PERFIL")
 		};
 
-		EditarCommand = new RelayCommand<string>(EditarCommandExecute, EditarCommandCanExecute);
+		// Los tres casos de uso de guardado exigen GestionarDocentes en Core. Sin la guarda acá, quien
+		// entra al perfil sólo para consultar abría el bloque, editaba y recién al guardar se enteraba.
+		EditarCommand = new RelayCommand<string>(EditarCommandExecute, sesion.Permite<string>(Permiso.GestionarDocentes, EditarCommandCanExecute));
 		CancelarCommand = new AsyncRelayCommand<string>(CancelarCommandExecute, CancelarCommandCanExecute);
-		GuardarCommand = new AsyncRelayCommand<string>(GuardarCommandExecute, GuardarCommandCanExecute);
+		GuardarCommand = new AsyncRelayCommand<string>(GuardarCommandExecute, sesion.Permite<string>(Permiso.GestionarDocentes, GuardarCommandCanExecute));
 
 		HabilitarEditarSexo = false;
 		HabilitarEditarDomicilio = false;
@@ -114,12 +120,32 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 		Docente = _docenteTemporal;
 	}
 
-	public async Task CargarPerfilCommandAsyncExecute()
+	public async Task CargarPerfilCommandAsyncExecute() =>
+		await IntentarCargarPerfilAsync();
+
+	/// <summary>
+	/// Carga el perfil desde Core y avisa si falla. Devuelve si pudo cargarlo.
+	/// </summary>
+	/// <remarks>
+	/// Sin el try, una falla de la base al entrar o al cancelar subía al manejador global. Cancelar
+	/// usa el resultado: si la recarga falla, el bloque queda abierto, porque cerrarlo mostraría
+	/// como guardado lo que se tipeó y no se guardó.
+	/// </remarks>
+	private async Task<bool> IntentarCargarPerfilAsync()
 	{
-		// .Value es seguro: el constructor ya rechaza un store sin persona elegida.
-		var request = new DocenteIDRequest(_perfilBuscadoStore.PersonaID.Value);
-		_docenteTemporal = await _servicioDocentes.VerPerfilDocenteAsync(request);
-		Docente = _docenteTemporal;
+		try
+		{
+			// .Value es seguro: el constructor ya rechaza un store sin persona elegida.
+			var request = new DocenteIDRequest(_perfilBuscadoStore.PersonaID.Value);
+			_docenteTemporal = await _servicioDocentes.VerPerfilDocenteAsync(request);
+			Docente = _docenteTemporal;
+			return true;
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "No se pudo cargar el perfil del docente");
+			return false;
+		}
 	}
 
 	/// <summary>Hay un bloque con la edición abierta.</summary>
@@ -176,7 +202,10 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 
 	private async Task CancelarCommandExecute(object? obj)
 	{
-		await CargarPerfilCommandAsyncExecute();
+		if (!await IntentarCargarPerfilAsync())
+		{
+			return;
+		}
 
 		switch (obj as string)
 		{

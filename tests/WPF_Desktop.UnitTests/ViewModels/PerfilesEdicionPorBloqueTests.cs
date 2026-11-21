@@ -33,13 +33,30 @@ public class PerfilesEdicionPorBloqueTests
 		if (pantalla == "Docente")
 		{
 			var docente = new PerfilDocenteViewModel(Substitute.For<IServicioDocente>(), new DialogServiceFalso(),
-													 new NavegacionFalsa<GestionDocentesViewModel>(), Legajo());
+													 new NavegacionFalsa<GestionDocentesViewModel>(), Legajo(), new SesionFalsa());
 			return (docente.EditarCommand, docente.CancelarCommand);
 		}
 
 		var alumno = new PerfilAlumnoViewModel(Substitute.For<IServicioAlumno>(), new DialogServiceFalso(),
 											   new NavegacionFalsa<GestionAlumnosViewModel>(), Legajo());
 		return (alumno.EditarCommand, alumno.CancelarCommand);
+	}
+
+	/// <remarks>
+	/// Regresión: los guardados del perfil exigen GestionarDocentes en Core, pero el botón Editar se
+	/// habilitaba igual y el rechazo llegaba recién al guardar.
+	/// </remarks>
+	[Theory]
+	[InlineData("Sexo")]
+	[InlineData("Contacto")]
+	[InlineData("Domicilio")]
+	public void Sin_GestionarDocentes_el_perfil_docente_no_abre_ningun_bloque(string bloque)
+	{
+		var docente = new PerfilDocenteViewModel(Substitute.For<IServicioDocente>(), new DialogServiceFalso(),
+												 new NavegacionFalsa<GestionDocentesViewModel>(), Legajo(),
+												 new SesionFalsa(Domain.Usuarios.Permiso.ResolverLicencias));
+
+		docente.EditarCommand.CanExecute(bloque).ShouldBeFalse();
 	}
 
 	public static TheoryData<string, string> PantallasYBloques()

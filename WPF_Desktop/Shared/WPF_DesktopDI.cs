@@ -180,7 +180,8 @@ internal static class WPF_DesktopDI
 			new PerfilDocenteViewModel(provider.GetRequiredService<IServicioDocente>(),
 									   provider.GetRequiredService<IDialogService>(),
 									   Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider),
-									   provider.GetRequiredService<LegajoStore>()));
+									   provider.GetRequiredService<LegajoStore>(),
+									   provider.GetRequiredService<ISesionActual>()));
 		// Las dos se registran con fábrica y no por reflexión: reciben un
 		// INavigationService<GestionDocentesViewModel>, que no está registrado en el contenedor —cada
 		// destino se arma con Navegacion<,>—, así que la resolución automática fallaría al navegar.
