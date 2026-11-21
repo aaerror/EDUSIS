@@ -179,7 +179,9 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 			Domicilio = new DomicilioViewModel(null);
 			Contacto = new ContactoViewModel(null);
 			LegajoDocente = new LegajoDocenteViewModel(null);
-			PuestoDocente = new PuestoDocenteViewModel(null);
+			// El constructor sin parámetros es el del alta (Pendiente, inicio hoy). El de respuesta con
+			// null dejaba estado vacío y fecha 01/01/0001: la segunda alta seguida no podía validar.
+			PuestoDocente = new PuestoDocenteViewModel();
 
 			Tab = 0;
 

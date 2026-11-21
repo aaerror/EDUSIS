@@ -77,7 +77,7 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 
 	[Required(ErrorMessage="Se debe ingresar la fecha de inicio del puesto docente.")]
 	[DataType(DataType.Date, ErrorMessage="Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
-	[DateAfterThanToday]
+	[FechaInicioSegunEstado(nameof(Estado))]
 	public DateTime FechaInicio
 	{
 		get
@@ -124,6 +124,21 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 			FechaFin = EsEventual ? FechaInicio : null;
 		}
 	}
+
+	/// <summary>
+	/// Estados con los que puede nacer un puesto: el dominio rechaza cualquier otro en el alta.
+	/// </summary>
+	public string[] EstadosDeAlta { get; } = { nameof(EstadoPuesto.Pendiente), nameof(EstadoPuesto.Activo) };
+
+	/// <summary>
+	/// El estado sólo se elige en el alta: un puesto existente cambia de estado con Activar o Revocar.
+	/// </summary>
+	public bool PuedeElegirEstado =>
+		PuestoID == Guid.Empty;
+
+	// La regla de la fecha de inicio depende del estado: cambiarlo revalida la fecha ya cargada.
+	partial void OnEstadoChanged(string value) =>
+		ValidateProperty(FechaInicio, nameof(FechaInicio));
 
 	/// <inheritdoc cref="WPF_Desktop.ViewModels.Shared.InformacionPersonalViewModel.Validar"/>
 	public void Validar() =>

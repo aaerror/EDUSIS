@@ -19,17 +19,11 @@
 	-->
 	<UserControl.Resources>
 		<BooleanToVisibilityConverter x:Key="booleanToVisibility"/>
-		<converters:EstadoPuestoConverter x:Key="estadoConverter"/>
 		<converters:PosicionConverter x:Key="posicionConverter"/>
 
 		<ObjectDataProvider x:Key="posiciones" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
 			<ObjectDataProvider.MethodParameters>
 				<x:Type TypeName="domain:Posicion"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
-		<ObjectDataProvider x:Key="estados" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domain:EstadoPuesto"/>
 			</ObjectDataProvider.MethodParameters>
 		</ObjectDataProvider>
 	</UserControl.Resources>
@@ -57,9 +51,13 @@
 			<HeaderedContentControl Grid.Column="1" Grid.Row="0"
 								   Header="Estado"
 								   Style="{ StaticResource ResourceKey=Campo.Derecha }">
-				<ComboBox IsEnabled="False"
-						  ItemsSource="{ Binding Source={ StaticResource ResourceKey=estados } }"
-						  SelectedItem="{ Binding Path=Estado, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=estadoConverter } }"
+				<!--
+					Pendiente o Activo, y sólo en el alta. Activo es el camino para cargar un cargo que
+					el docente ya ejerce, con inicio pasado; Pendiente, el de uno que empieza hoy o después.
+				-->
+				<ComboBox IsEnabled="{ Binding Path=PuedeElegirEstado, Mode=OneWay }"
+						  ItemsSource="{ Binding Path=EstadosDeAlta, Mode=OneTime }"
+						  SelectedItem="{ Binding Path=Estado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
 						  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
 			</HeaderedContentControl>
 
@@ -81,7 +79,6 @@
 								   Style="{ StaticResource ResourceKey=Campo.Izquierda }">
 				<DatePicker x:Name="fechaInicio"
 							DisplayDate="{ Binding Path=FechaInicio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
-							DisplayDateStart="{ Binding Path=FechaInicio, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 							SelectedDate="{ Binding Path=FechaInicio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
 							Style="{ StaticResource ResourceKey=Dtp.Campo }"/>
 			</HeaderedContentControl>
