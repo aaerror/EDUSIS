@@ -37,7 +37,7 @@
 									Margin="0 0 0 20"
 									Ruta="{ Binding Path=Ruta }"
 									Titulo="Perfil del docente"
-									Subtitulo="Identificación, datos personales, contacto y domicilio. Cada bloque se edita por separado."/>
+									Subtitulo="Identificación, datos personales, contacto y domicilio, cada bloque editable por separado, y la situación laboral en sólo lectura."/>
 
 		<Border Grid.Row="1" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
 			<Grid>
@@ -62,8 +62,19 @@
 								   VerticalAlignment="Stretch"
 								   Width="3"/>
 						<StackPanel>
-							<TextBlock Style="{ StaticResource ResourceKey=Txt.Identificador }"
-									   Text="{ Binding Path=Docente.InformacionPersonalDTO.DNI, StringFormat='DNI {0}', TargetNullValue='SIN DOCUMENTO' }"/>
+							<!--
+								El legajo es el identificador del docente en la escuela, no el DNI. Sale de la
+								situación laboral y no de Docente.Legajo, que está atado al campo editable de
+								Identificación: la cabecera cambiaría mientras se tipea la corrección.
+							-->
+							<TextBlock Style="{ StaticResource ResourceKey=Txt.Identificador }">
+								<TextBlock.Text>
+									<MultiBinding StringFormat="{}LEGAJO {0} · DNI {1}">
+										<Binding Path="SituacionLaboral.Legajo" FallbackValue="—" TargetNullValue="—"/>
+										<Binding Path="Docente.InformacionPersonalDTO.DNI" FallbackValue="—" TargetNullValue="—"/>
+									</MultiBinding>
+								</TextBlock.Text>
+							</TextBlock>
 							<TextBlock Margin="0 2 0 0" Style="{ StaticResource ResourceKey=Txt.Titulo }">
 								<TextBlock.Text>
 									<MultiBinding StringFormat="{}{0}, {1}">
@@ -282,6 +293,77 @@
 										Content="Guardar cambios"
 										Style="{ StaticResource ResourceKey=Btn.Primario }"/>
 							</StackPanel>
+						</StackPanel>
+					</GroupBox>
+					<!--#endregion-->
+
+					<!--#region SITUACIÓN LABORAL
+						Sólo lectura: puestos, licencias en curso, carga horaria y cuenta. Antes cada dato
+						estaba en otra pantalla, y las cátedras a seis o siete saltos por Cursos. Cada uno
+						se corrige en su pantalla; acá no hay "Editar".
+					-->
+					<GroupBox DataContext="{ Binding Path=SituacionLaboral }"
+							  Header="SITUACIÓN LABORAL"
+							  Style="{ StaticResource ResourceKey=Seccion }"
+							  Visibility="{ Binding Converter={ StaticResource ResourceKey=visibleSiHay } }">
+						<StackPanel>
+							<Grid Margin="0 0 0 16">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="*"/>
+								</Grid.ColumnDefinitions>
+
+								<HeaderedContentControl Grid.Column="0" Header="Estado" Style="{ StaticResource ResourceKey=Campo.Izquierda }">
+									<TextBlock Style="{ StaticResource ResourceKey=Txt.Dato }" Text="{ Binding Path=Estado, Mode=OneWay }"/>
+								</HeaderedContentControl>
+								<HeaderedContentControl Grid.Column="1" Header="Cuenta de usuario" Style="{ StaticResource ResourceKey=Campo.Centro }">
+									<TextBlock Style="{ StaticResource ResourceKey=Txt.Dato }" Text="{ Binding Path=Cuenta, Mode=OneWay }" TextWrapping="Wrap"/>
+								</HeaderedContentControl>
+								<HeaderedContentControl Grid.Column="2" Header="Carga horaria" Style="{ StaticResource ResourceKey=Campo.Derecha }">
+									<TextBlock Style="{ StaticResource ResourceKey=Txt.Dato }" Text="{ Binding Path=CargaHoraria, Mode=OneWay }" TextWrapping="Wrap"/>
+								</HeaderedContentControl>
+							</Grid>
+
+							<TextBlock Margin="0 0 0 8" Style="{ StaticResource ResourceKey=Txt.Seccion }" Text="PUESTOS"/>
+							<DataGrid ItemsSource="{ Binding Path=Puestos, Mode=OneWay }"
+									  Margin="0 0 0 16"
+									  Style="{ StaticResource ResourceKey=Grilla }"
+									  Tag="Sin puestos registrados.">
+								<DataGrid.Columns>
+									<DataGridTextColumn Binding="{ Binding Path=Posicion, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="POSICIÓN" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Estado, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="ESTADO" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Periodo, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="PERÍODO" Width="2*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Eventual, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="" Width="*"/>
+								</DataGrid.Columns>
+							</DataGrid>
+
+							<TextBlock Margin="0 0 0 8" Style="{ StaticResource ResourceKey=Txt.Seccion }" Text="LICENCIAS PENDIENTES Y EN CURSO"/>
+							<DataGrid ItemsSource="{ Binding Path=Licencias, Mode=OneWay }"
+									  Margin="0 0 0 16"
+									  Style="{ StaticResource ResourceKey=Grilla }"
+									  Tag="Sin licencias pendientes ni en curso.">
+								<DataGrid.Columns>
+									<DataGridTextColumn Binding="{ Binding Path=Denominacion, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="ARTÍCULO" Width="2*"/>
+									<DataGridTextColumn Binding="{ Binding Path=EtiquetaEstado, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="ESTADO" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=FechaInicio, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy} }" ElementStyle="{ StaticResource ResourceKey=Celda.Numero }" Header="DESDE" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=FechaFin, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}, TargetNullValue='Indefinida' }" ElementStyle="{ StaticResource ResourceKey=Celda.Numero }" Header="HASTA" Width="*"/>
+								</DataGrid.Columns>
+							</DataGrid>
+
+							<TextBlock Margin="0 0 0 8" Style="{ StaticResource ResourceKey=Txt.Seccion }" Text="CÁTEDRAS"/>
+							<DataGrid ItemsSource="{ Binding Path=Designaciones, Mode=OneWay }"
+									  Style="{ StaticResource ResourceKey=Grilla }"
+									  Tag="Sin designaciones vigentes.">
+								<DataGrid.Columns>
+									<DataGridTextColumn Binding="{ Binding Path=Division, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="DIVISIÓN" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Materia, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="MATERIA" Width="2*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Cargo, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="CARGO" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Funciones, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="ESTADO" Width="*"/>
+									<DataGridTextColumn Binding="{ Binding Path=Horas, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Numero }" Header="HORAS" Width="60"/>
+									<DataGridTextColumn Binding="{ Binding Path=Horarios, Mode=OneWay }" ElementStyle="{ StaticResource ResourceKey=Celda.Texto }" Header="HORARIOS" Width="3*"/>
+								</DataGrid.Columns>
+							</DataGrid>
 						</StackPanel>
 					</GroupBox>
 					<!--#endregion-->

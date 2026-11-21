@@ -4,6 +4,9 @@ using Core.ServicioDocentes.DTOs.Responses;
 using Core.Shared.DTOs.Personas.Requests;
 using Core.Shared.DTOs.Personas.Responses;
 using Core.Shared;
+using Core.Shared.Documentos;
+using Core.ServicioCatedras.DTOs.Responses;
+using Core.ServicioLicencias.DTOs.Responses;
 using Domain.Docentes.Puestos;
 using Domain.Docentes;
 using Domain.Docentes.Exceptions;
@@ -95,6 +98,116 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
+	}
+
+	/// <summary>
+	/// La situación laboral del docente (UI-72): puestos, licencias en curso, designaciones vigentes
+	/// con horarios y la cuenta. Consulta sin guarda.
+	/// </summary>
+	/// <remarks>
+	/// Cruza agregados por sus repositorios, sin tocar ninguno: los rótulos de materia y división se
+	/// resuelven en una consulta por catálogo para todas las designaciones, como el listado de
+	/// cátedras. Una designación cerrada no aparece: es historial de la cátedra, no carga del docente.
+	/// </remarks>
+	public async Task<ResumenDocenteResponse> VerResumenDocenteAsync(DocenteIDRequest request)
+	{
+		try
+		{
+			var docente = await BuscarDocentePorIDAsync(request.DocenteID);
+
+			var puestos = docente.Puestos
+				.OrderBy(x => x.Estado)
+				.ThenByDescending(x => x.Periodo.FechaInicio)
+				.Select(x => new PuestoResponse(
+					PuestoID: x.Id,
+					Estado: x.Estado.ToString(),
+					Posicion: x.Posicion.ToString(),
+					EsEventual: x.EsEventual,
+					FechaInicio: x.Periodo.FechaInicio,
+					FechaFin: x.Periodo.FechaFin,
+					Activo: x.EstaActivo()))
+				.ToList();
+
+			var licencias = (await _unitOfWork.Licencias.BuscarLicenciasDeDocenteAsync(docente.Id))
+				.Where(x => x.Estado.Equals(EstadoLicencia.Pendiente) || x.Estado.Equals(EstadoLicencia.Activa))
+				.OrderBy(x => x.Periodo.FechaInicio)
+				.Select(x => new LicenciaResponse(
+					LicenciaID: x.Id,
+					DocenteID: x.DocenteID,
+					Articulo: x.Articulo,
+					Estado: x.Estado.ToString(),
+					Dias: x.Dias,
+					FechaInicio: x.Periodo.FechaInicio.Date,
+					FechaFin: x.Periodo.FechaFin,
+					Observacion: x.Observacion,
+					Vencida: x.EstaVencida()))
+				.ToList();
+
+			var designaciones = await DesignacionesVigentesAsync(docente.Id);
+
+			var usuario = await _unitOfWork.Usuarios.BuscarPorDocenteAsync(docente.Id);
+			var cuenta = usuario is null
+				? null
+				: new CuentaDelDocenteResponse(usuario.Username, usuario.Roles.Select(x => x.Descripcion).ToList());
+
+			return new ResumenDocenteResponse(
+				DocenteID: docente.Id,
+				Legajo: docente.Legajo,
+				Activo: docente.Activo,
+				Puestos: puestos,
+				Licencias: licencias,
+				Designaciones: designaciones,
+				Cuenta: cuenta);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			throw;
+		}
+	}
+
+	private async Task<IReadOnlyCollection<DesignacionDelDocenteResponse>> DesignacionesVigentesAsync(Guid docenteID)
+	{
+		var vigentes = (await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(docenteID))
+			.SelectMany(catedra => catedra.SituacionesRevista
+				.Where(s => s.DocenteID.Equals(docenteID) && s.EsCargoVigente())
+				.Select(situacion => (Catedra: catedra, Situacion: situacion)))
+			.ToList();
+
+		var materias = await _unitOfWork.Materias.DescripcionesAsync(vigentes.Select(x => x.Catedra.MateriaID));
+		var divisiones = (await _unitOfWork.Divisiones.BuscarPorIDsAsync(vigentes.Select(x => x.Catedra.DivisionID))).ToDictionary(x => x.Id);
+		var cursos = (await _unitOfWork.Cursos.BuscarTodosAsync()).ToDictionary(x => x.Id);
+
+		return vigentes
+			.Select(x =>
+			{
+				var division = divisiones.GetValueOrDefault(x.Catedra.DivisionID);
+				var curso = division is null ? null : cursos.GetValueOrDefault(division.CursoID);
+
+				return new DesignacionDelDocenteResponse(
+					CatedraID: x.Catedra.Id,
+					Materia: materias.GetValueOrDefault(x.Catedra.MateriaID, string.Empty),
+					Division: division is null
+						? string.Empty
+						: curso is null ? division.Descripcion : ContextoAcademico.DescribirTrayectoria(curso, division),
+					Cargo: x.Situacion.Cargo.ToString(),
+					EnFunciones: x.Situacion.Id.Equals(x.Catedra.SituacionEnFuncionesID),
+					FechaInicio: x.Situacion.Periodo.FechaInicio,
+					FechaFin: x.Situacion.Periodo.FechaFin,
+					CargaHoraria: x.Catedra.CargaHoraria,
+					Horarios: x.Catedra.Horarios
+						.OrderBy(h => h.DiaSemana)
+						.ThenBy(h => h.HoraInicio)
+						.Select(h => new HorarioResponse(
+							Turno: h.Turno.ToString(),
+							Dia: h.DiaSemana.ToString(),
+							HoraInicio: h.HoraInicio,
+							HoraFin: h.HoraFin))
+						.ToList());
+			})
+			.OrderBy(x => x.Division)
+			.ThenBy(x => x.Materia)
+			.ToList();
 	}
 
 	/// <summary>

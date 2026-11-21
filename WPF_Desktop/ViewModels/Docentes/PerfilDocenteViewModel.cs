@@ -40,6 +40,17 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	private PerfilDocenteResponse _docente;
 	#endregion
 
+	/// <summary>
+	/// Puestos, licencias en curso, carga horaria y cuenta, en sólo lectura (UI-72). <c>null</c>
+	/// mientras no cargó o si la consulta falló: el resto del perfil sigue usable.
+	/// </summary>
+	/// <remarks>
+	/// Da también el legajo de la cabecera: el de <see cref="Docente"/> está atado al campo editable
+	/// de Identificación y la cabecera cambiaría mientras se lo tipea.
+	/// </remarks>
+	[ObservableProperty]
+	private SituacionLaboralViewModel? _situacionLaboral;
+
 	#region Request
 	private CambiarSexoRequest _cambiarSexoRequest = null;
 	private CambiarContactoRequest _cambiarContactoRequest = null;
@@ -136,12 +147,32 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 			var request = new DocenteIDRequest(_perfilBuscadoStore.PersonaID.Value);
 			_docenteTemporal = await _servicioDocentes.VerPerfilDocenteAsync(request);
 			Docente = _docenteTemporal;
-			return true;
 		}
 		catch (Exception ex)
 		{
 			_dialogService.MostrarError(ex.Message, "No se pudo cargar el perfil del docente");
 			return false;
+		}
+
+		await CargarSituacionLaboralAsync();
+		return true;
+	}
+
+	/// <remarks>
+	/// Aparte del perfil: si falla, se avisa con su propio título y el perfil queda editable. Se
+	/// recarga junto con él, así una corrección de legajo se ve también en la cabecera.
+	/// </remarks>
+	private async Task CargarSituacionLaboralAsync()
+	{
+		try
+		{
+			var resumen = await _servicioDocentes.VerResumenDocenteAsync(new DocenteIDRequest(_perfilBuscadoStore.PersonaID!.Value));
+			SituacionLaboral = resumen is null ? null : new SituacionLaboralViewModel(resumen);
+		}
+		catch (Exception ex)
+		{
+			SituacionLaboral = null;
+			_dialogService.MostrarError(ex.Message, "No se pudo cargar la situación laboral del docente");
 		}
 	}
 

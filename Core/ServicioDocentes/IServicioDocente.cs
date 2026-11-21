@@ -7,6 +7,7 @@ namespace Core.ServicioDocentes;
 public interface IServicioDocente
 {
 	Task<PerfilDocenteResponse> VerPerfilDocenteAsync(DocenteIDRequest request);
+	Task<ResumenDocenteResponse> VerResumenDocenteAsync(DocenteIDRequest request);
 
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesAsync();
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesActivosAsync();
