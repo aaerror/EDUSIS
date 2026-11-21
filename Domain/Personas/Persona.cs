@@ -93,7 +93,10 @@ public abstract class Persona : Entity
 		 * Usamos regular expression para validar el formato del email.
 		 * https://mailtrap.io/blog/validate-email-address-c/
 		 */
-		Regex re = new Regex(@"^[^@\s]+@[^@\s]+\.(com|net|org|gov)$");
+		// Antes sólo admitía .com, .net, .org y .gov: rechazaba .ar y .edu.ar, los dominios más
+		// comunes de una escuela argentina. Ahora pide dominio con al menos un punto y un TLD
+		// alfabético de dos o más letras, sin fijar cuáles.
+		Regex re = new Regex(@"^[^@\s]+@(?:[^@\s.]+\.)+[A-Za-z]{2,}$");
 		if (re.IsMatch(unEmail))
 		{
 			esValido = true;

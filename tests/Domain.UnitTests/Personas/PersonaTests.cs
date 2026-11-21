@@ -139,13 +139,30 @@ public class PersonaTests
 	[Theory]
 	[InlineData("sin-arroba")]
 	[InlineData("mal@dominio.")]
-	[InlineData("mal@dominio.xyz")]
+	[InlineData("mal@dominio")]
+	[InlineData("con espacio@dominio.com")]
+	[InlineData("mal@dominio.c0m")]
 	public void El_constructor_con_email_de_formato_invalido_lanza_FormatoEmailInvalidoException(string email)
 	{
 		var ex = Should.Throw<Exception>(() =>
 			new PersonaDePrueba(new DatosPersonalesBuilder().Build(), new DomicilioBuilder().Build(), email, "3814123456"));
 
 		ex.GetType().Name.ShouldBe("FormatoEmailInvalidoException");
+	}
+
+	/// <remarks>
+	/// La regla anterior fijaba los TLD (.com, .net, .org, .gov) y rechazaba los dominios
+	/// argentinos, incluido el .edu.ar de las escuelas.
+	/// </remarks>
+	[Theory]
+	[InlineData("preceptoria@escuela.edu.ar")]
+	[InlineData("docente@correo.com.ar")]
+	[InlineData("docente@dominio.xyz")]
+	public void El_constructor_acepta_emails_con_cualquier_TLD_alfabetico(string email)
+	{
+		var persona = new PersonaDePrueba(new DatosPersonalesBuilder().Build(), new DomicilioBuilder().Build(), email, "3814123456");
+
+		persona.Email.ShouldBe(email);
 	}
 
 	[Theory]
