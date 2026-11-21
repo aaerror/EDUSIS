@@ -10,8 +10,16 @@ public interface IDocenteRepository : IPersonaRepository<Docente>
 	Task<IReadOnlyCollection<Docente>> BuscarActivosAsync();
 	Task<IReadOnlyCollection<Docente>> BuscarSegunPosicionAsync(Posicion posicion);
 	Task<bool> ExisteDocenteConLegajoAsync(Guid docenteID, string legajo);
-	Task<bool> ExisteCuilAsync(string cuil);
-	Task<bool> ExisteLegajoAsync(string legajo);
+	/// <summary>Otro docente ya tiene ese CUIL. <paramref name="excluido"/> deja afuera al que se corrige.</summary>
+	Task<bool> ExisteCuilAsync(string cuil, Guid? excluido = null);
+
+	/// <summary>Otro docente ya tiene ese legajo. <paramref name="excluido"/> deja afuera al que se corrige.</summary>
+	Task<bool> ExisteLegajoAsync(string legajo, Guid? excluido = null);
+
+	/// <summary>
+	/// Otra persona —docente o alumno— ya tiene ese documento: el índice único es de la tabla persona.
+	/// </summary>
+	Task<bool> ExisteDocumentoDeOtraPersonaAsync(string documento, Guid excluido);
 
 	/// <summary>
 	/// Nombre completo de cada docente pedido, activo o dado de baja: los listados históricos (las

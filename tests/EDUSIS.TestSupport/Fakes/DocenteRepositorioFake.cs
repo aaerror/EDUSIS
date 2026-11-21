@@ -44,11 +44,21 @@ public sealed class DocenteRepositorioFake : RepositorioDePersonasEnMemoria<Doce
 	public Task<bool> ExisteDocenteConLegajoAsync(Guid docenteID, string legajo) =>
 		Task.FromResult(_entidades.Any(x => x.Id.Equals(docenteID) && x.Legajo == legajo));
 
-	public Task<bool> ExisteCuilAsync(string cuil) =>
-		Task.FromResult(CuilsInvalidos.Contains(cuil) || _entidades.Any(x => x.CUIL == cuil));
+	public Task<bool> ExisteCuilAsync(string cuil, Guid? excluido = null) =>
+		Task.FromResult(CuilsInvalidos.Contains(cuil) || _entidades.Any(x => x.CUIL == cuil && x.Id != excluido));
 
-	public Task<bool> ExisteLegajoAsync(string legajo) =>
-		Task.FromResult(LegajosInvalidos.Contains(legajo) || _entidades.Any(x => x.Legajo == legajo));
+	public Task<bool> ExisteLegajoAsync(string legajo, Guid? excluido = null) =>
+		Task.FromResult(LegajosInvalidos.Contains(legajo) || _entidades.Any(x => x.Legajo == legajo && x.Id != excluido));
+
+	/// <summary>
+	/// Documentos que la prueba fuerza como tomados por otra persona —un alumno, que este repo no
+	/// ve—, además de los de los docentes presentes.
+	/// </summary>
+	public HashSet<string> DocumentosDeOtrasPersonas { get; } = new();
+
+	public Task<bool> ExisteDocumentoDeOtraPersonaAsync(string documento, Guid excluido) =>
+		Task.FromResult(DocumentosDeOtrasPersonas.Contains(documento)
+			|| _entidades.Any(x => x.DatosPersonales.Documento == documento && x.Id != excluido));
 
 	public Task<IReadOnlyDictionary<Guid, string>> NombresAsync(IEnumerable<Guid> docentesID) =>
 		Task.FromResult((IReadOnlyDictionary<Guid, string>)_entidades

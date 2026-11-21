@@ -739,6 +739,16 @@ namespace Infrastructure.Migrations
                         .HasColumnType("varchar(6)")
                         .HasColumnName("legajo");
 
+                    b.HasIndex("CUIL")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DOCENTE_CUIL")
+                        .HasFilter("[cuil] IS NOT NULL");
+
+                    b.HasIndex("Legajo")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DOCENTE_LEGAJO")
+                        .HasFilter("[legajo] IS NOT NULL");
+
                     b.ToTable("docente", (string)null);
                 });
 

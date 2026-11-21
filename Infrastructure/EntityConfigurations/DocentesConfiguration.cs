@@ -7,6 +7,9 @@ namespace Infrastructure.EntityConfigurations;
 
 internal class DocentesConfiguration : IEntityTypeConfiguration<Docente>
 {
+	internal const string IX_DOCENTE_LEGAJO = "IX_DOCENTE_LEGAJO";
+	internal const string IX_DOCENTE_CUIL = "IX_DOCENTE_CUIL";
+
 	public void Configure(EntityTypeBuilder<Docente> builder)
 	{
 		ConfigureTableDocentes(builder);
@@ -37,6 +40,17 @@ internal class DocentesConfiguration : IEntityTypeConfiguration<Docente>
 			   .HasMaxLength(11)
 			   .IsUnicode(false)
 			   .IsRequired();
+
+		// ÍNDICES ÚNICOS: la unicidad de legajo y CUIL era sólo un Existe* en Core, con carrera entre
+		// la consulta y el guardado. Los nombres son los que UnitOfWork traduce a la excepción de
+		// negocio: cambiarlos acá exige cambiarlos allá.
+		builder.HasIndex(x => x.Legajo)
+			   .IsUnique()
+			   .HasDatabaseName(IX_DOCENTE_LEGAJO);
+
+		builder.HasIndex(x => x.CUIL)
+			   .IsUnique()
+			   .HasDatabaseName(IX_DOCENTE_CUIL);
 
 		builder.OwnsOne(x => x.Periodo, periodoBuilder => periodoBuilder.ConfigurarPeriodo());
 

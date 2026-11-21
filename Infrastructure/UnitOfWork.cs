@@ -159,6 +159,37 @@ public class UnitOfWork : IUnitOfWork
 			var agregados = string.Join(", ", ex.Entries.Select(x => x.Metadata.ClrType.Name).Distinct());
 			throw new ConflictoDeConcurrenciaException(agregados, ex);
 		}
+		catch (DbUpdateException ex) when (TraducirIndiceUnico(ex) is { } traducida)
+		{
+			throw traducida;
+		}
+	}
+
+	/// <summary>
+	/// Índices únicos cuya violación tiene una excepción de negocio. La consulta previa de Core
+	/// rechaza el caso común; esto cubre la carrera entre esa consulta y el guardado, que antes
+	/// llegaba a la UI como una DbUpdateException en inglés.
+	/// </summary>
+	private static readonly IReadOnlyDictionary<string, Func<Exception>> EXCEPCIONES_POR_INDICE_UNICO =
+		new Dictionary<string, Func<Exception>>
+		{
+			[DocentesConfiguration.IX_DOCENTE_LEGAJO] = () => new Core.ServicioDocentes.Exceptions.LegajoDocenteDuplicadoException(),
+			[DocentesConfiguration.IX_DOCENTE_CUIL] = () => new Core.ServicioDocentes.Exceptions.CuilDocenteDuplicadoException()
+		};
+
+	// 2601: clave duplicada en un índice único; 2627: en una restricción UNIQUE o de clave primaria.
+	// SQL Server nombra el índice en el mensaje, que es lo único que distingue cuál se violó.
+	private static Exception? TraducirIndiceUnico(DbUpdateException ex)
+	{
+		if (ex.InnerException is not Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } sql)
+		{
+			return null;
+		}
+
+		return EXCEPCIONES_POR_INDICE_UNICO
+			.Where(x => sql.Message.Contains(x.Key, StringComparison.Ordinal))
+			.Select(x => x.Value())
+			.FirstOrDefault();
 	}
 
 	#region Concurrencia del agregado
