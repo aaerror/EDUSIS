@@ -206,14 +206,26 @@ internal static class WPF_DesktopDI
 										  provider.GetRequiredService<IDialogService>(),
 										  Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider),
 										  provider.GetRequiredService<LegajoStore>(),
-										  provider.GetRequiredService<ISesionActual>()));
+										  provider.GetRequiredService<ISesionActual>(),
+										  provider.GetRequiredService<CatedrasSinCubrirViewModel>()));
+		// ViewModel hijo de las dos pantallas que aprueban licencias. Se resuelve en el scope de la
+		// pantalla que lo monta, así comparte su IServicioCatedra (y su DbContext).
+		services.AddTransient<CatedrasSinCubrirViewModel>(provider =>
+			new CatedrasSinCubrirViewModel(provider.GetRequiredService<IServicioCatedra>(),
+										   Navegacion<GestionSituacionRevistaViewModel, MainWindowNavigationStore>(provider),
+										   provider.GetRequiredService<CursoStore>(),
+										   provider.GetRequiredService<MateriaStore>(),
+										   provider.GetRequiredService<CatedraStore>()));
 		#endregion
 
 		#region Licencias pendientes
 		services.AddTransient<LicenciasPendientesViewModel>(provider =>
 			new LicenciasPendientesViewModel(provider.GetRequiredService<IServicioLicencia>(),
 											 provider.GetRequiredService<IDialogService>(),
-											 provider.GetRequiredService<ISesionActual>()));
+											 provider.GetRequiredService<ISesionActual>(),
+											 Navegacion<GestionLicenciasViewModel, MainWindowNavigationStore>(provider),
+											 provider.GetRequiredService<LegajoStore>(),
+											 provider.GetRequiredService<CatedrasSinCubrirViewModel>()));
 		#endregion
 
 		#region Alumnos

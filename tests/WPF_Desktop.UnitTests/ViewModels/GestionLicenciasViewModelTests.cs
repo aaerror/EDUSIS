@@ -1,3 +1,6 @@
+using Core.ServicioCatedras;
+using Core.ServicioCatedras.DTOs.Requests;
+using Core.ServicioCatedras.DTOs.Responses;
 using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioLicencias;
 using Core.ServicioLicencias.DTOs.Requests;
@@ -12,7 +15,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using WPF_Desktop.Store;
 using WPF_Desktop.UnitTests.Dobles;
+using WPF_Desktop.ViewModels.Cursos.Curriculas.Materias.SituacionRevista;
 using WPF_Desktop.ViewModels.Docentes;
+using WPF_Desktop.ViewModels.Docentes.Catedras;
 using WPF_Desktop.ViewModels.Docentes.Licencias;
 using Xunit;
 
@@ -27,6 +32,7 @@ public class GestionLicenciasViewModelTests
 	private sealed class Contexto
 	{
 		public IServicioLicencia Servicio { get; } = Substitute.For<IServicioLicencia>();
+		public IServicioCatedra Catedras { get; } = Substitute.For<IServicioCatedra>();
 		public DialogServiceFalso Dialogos { get; } = new();
 		public Guid DocenteID { get; } = Guid.NewGuid();
 		public GestionLicenciasViewModel ViewModel { get; }
@@ -34,10 +40,18 @@ public class GestionLicenciasViewModelTests
 		public Contexto(params Permiso[] permisos)
 		{
 			Devolver();
+			DevolverCatedrasSinCubrir();
 			var legajo = new LegajoStore { PersonaID = DocenteID };
+			var catedrasSinCubrir = new CatedrasSinCubrirViewModel(Catedras, new NavegacionFalsa<GestionSituacionRevistaViewModel>(),
+																   new CursoStore(), new MateriaStore(), new CatedraStore());
 			ViewModel = new GestionLicenciasViewModel(Servicio, Dialogos, new NavegacionFalsa<GestionDocentesViewModel>(), legajo,
-													  permisos.Length == 0 ? new SesionFalsa() : new SesionFalsa(permisos));
+													  permisos.Length == 0 ? new SesionFalsa() : new SesionFalsa(permisos),
+													  catedrasSinCubrir);
 		}
+
+		public void DevolverCatedrasSinCubrir(params CatedraSinDocenteEnFuncionesResponse[] catedras) =>
+			Catedras.ListarCatedrasSinDocenteSegunDocenteAsync(Arg.Any<ListarCatedrasSegunDocenteRequest>())
+					.Returns(Task.FromResult<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>>(catedras.ToList()));
 
 		public void Devolver(params LicenciaResponse[] licencias) =>
 			Servicio.BuscarLicenciasSegunDocenteAsync(Arg.Any<DocenteIDRequest>())
@@ -53,6 +67,42 @@ public class GestionLicenciasViewModelTests
 
 	private static LicenciaResponse Licencia(string estado, DateTime? fin, Articulo articulo = Articulo.AccidenteDeTrabajo, bool vencida = false) =>
 		new(Guid.NewGuid(), Guid.NewGuid(), articulo, estado, fin.HasValue ? 5 : 0, DateTime.Today.AddDays(-4), fin, "obs", vencida);
+
+	/// <summary>
+	/// UI-81: aprobar releva al docente sin que la pantalla lo dijera. Ahora el aviso cuenta las
+	/// cátedras que quedaron sin nadie frente al curso y el panel las lista para ir a cada una.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Aprobar_lista_las_catedras_que_quedaron_sin_docente_en_funciones()
+	{
+		var contexto = new Contexto(Permiso.ResolverLicencias);
+		contexto.DevolverCatedrasSinCubrir(
+			new CatedraSinDocenteEnFuncionesResponse(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Primero", "Secundario",
+				"Matemática", "1° Año A", 4, Ocupante: "Soto, Ana", Suplente: null),
+			new CatedraSinDocenteEnFuncionesResponse(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Segundo", "Secundario",
+				"Física", "2° Año B", 3, Ocupante: "Soto, Ana", Suplente: "Ríos, Juan"));
+		await contexto.ElegirAsync(Licencia(nameof(Estado.Pendiente), DateTime.Today.AddDays(1)));
+
+		await contexto.ViewModel.GuardarCommandAsync.ExecuteAsync("Aprobar");
+
+		contexto.ViewModel.CatedrasSinCubrir.Catedras.Count.ShouldBe(2);
+		contexto.Dialogos.Informaciones.ShouldHaveSingleItem().Mensaje.ShouldContain("Quedaron 2 cátedras sin docente en funciones");
+		await contexto.Catedras.Received(1).ListarCatedrasSinDocenteSegunDocenteAsync(new ListarCatedrasSegunDocenteRequest(contexto.DocenteID));
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Aprobar_sin_catedras_afectadas_no_muestra_el_panel()
+	{
+		var contexto = new Contexto(Permiso.ResolverLicencias);
+		await contexto.ElegirAsync(Licencia(nameof(Estado.Pendiente), DateTime.Today.AddDays(1)));
+
+		await contexto.ViewModel.GuardarCommandAsync.ExecuteAsync("Aprobar");
+
+		contexto.ViewModel.CatedrasSinCubrir.HayCatedras.ShouldBeFalse();
+		contexto.Dialogos.Informaciones.ShouldHaveSingleItem().Mensaje.ShouldNotContain("cátedra");
+	}
 
 	[Fact]
 	[Trait("Categoria", "Unidad")]

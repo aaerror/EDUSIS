@@ -17,6 +17,7 @@ using WPF_Desktop.Shared;
 using WPF_Desktop.Store;
 using Microsoft.IdentityModel.Tokens;
 using WPF_Desktop.ViewModels.Docentes;
+using WPF_Desktop.ViewModels.Docentes.Catedras;
 
 namespace WPF_Desktop.ViewModels.Docentes.Licencias;
 
@@ -100,16 +101,21 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 	public IReadOnlyList<Migaja> Ruta { get; }
 
+	/// <summary>Las cátedras que la última aprobación dejó sin docente en funciones (UI-81).</summary>
+	public CatedrasSinCubrirViewModel CatedrasSinCubrir { get; }
+
 
 	public GestionLicenciasViewModel(IServicioLicencia servicioLicencia,
 									 IDialogService dialogService,
 									 INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService,
 									 LegajoStore perfilBuscadoStore,
-									 ISesionActual sesion)
+									 ISesionActual sesion,
+									 CatedrasSinCubrirViewModel catedrasSinCubrir)
 	{
 		_servicioLicencia = servicioLicencia;
 		_dialogService = dialogService;
 		_sesion = sesion;
+		CatedrasSinCubrir = catedrasSinCubrir;
 		_docenteID = perfilBuscadoStore.PersonaID
 			?? throw new ArgumentNullException(nameof(perfilBuscadoStore), "Error al gestionar las licencias. Primero debe buscar un docente antes de continuar.");
 
@@ -328,7 +334,10 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 																	  Observacion: LicenciaSeleccionada.Observacion);
 					await _servicioLicencia.AprobarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{ LicenciaSeleccionada.Denominacion }, { LicenciaSeleccionada.Dias } días desde el { LicenciaSeleccionada.FechaInicio:dd/MM/yyyy}.", "Licencia aprobada");
+					var aprobada = $"{ LicenciaSeleccionada.Denominacion }, { LicenciaSeleccionada.Dias } días desde el { LicenciaSeleccionada.FechaInicio:dd/MM/yyyy}.";
+					var impacto = await DescribirCatedrasSinCubrirAsync();
+
+					_dialogService.MostrarInformacion(aprobada + impacto, "Licencia aprobada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -473,6 +482,27 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				}
 
 				break;
+		}
+	}
+
+	/// <summary>
+	/// Carga el panel de cátedras que quedaron sin docente en funciones y devuelve el texto que se
+	/// suma al aviso de la aprobación.
+	/// </summary>
+	/// <remarks>
+	/// La licencia ya quedó aprobada cuando esto corre: si la consulta falla, el aviso lo dice aparte
+	/// en lugar de caer al <c>catch</c> de la aprobación, que la haría pasar por no aprobada.
+	/// </remarks>
+	private async Task<string> DescribirCatedrasSinCubrirAsync()
+	{
+		try
+		{
+			return CatedrasSinCubrirViewModel.DescribirImpacto(await CatedrasSinCubrir.CargarAsync(_docenteID));
+		}
+		catch (Exception)
+		{
+			CatedrasSinCubrir.Ocultar();
+			return " No se pudo consultar qué cátedras quedaron sin docente en funciones: revisalo en Docentes.";
 		}
 	}
 

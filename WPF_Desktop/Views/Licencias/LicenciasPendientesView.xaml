@@ -4,6 +4,7 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Licencias"
 			 xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
+			 xmlns:vDocentesCatedras="clr-namespace:WPF_Desktop.Views.Docentes.Catedras"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 mc:Ignorable="d">
@@ -28,6 +29,7 @@
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
@@ -50,8 +52,17 @@
 		</Border>
 		<!--#endregion-->
 
+		<!--#region CÁTEDRAS SIN CUBRIR: lo que dejó la última aprobación
+			Va fuera de la tarjeta del listado: aprobar la última pendiente vacía la bandeja y esa
+			tarjeta se oculta, pero el aviso de qué quedó sin cubrir tiene que seguir a la vista.
+		-->
+		<vDocentesCatedras:CatedrasSinCubrirView Grid.Row="2"
+												 DataContext="{ Binding Path=CatedrasSinCubrir }"
+												 Margin="0 0 0 16"/>
+		<!--#endregion-->
+
 		<!--#region LISTADO Y DECISIÓN-->
-		<Border Grid.Row="2"
+		<Border Grid.Row="3"
 				IsEnabled="{ Binding Path=BandejaVacia, Mode=OneWay, Converter={ StaticResource ResourceKey=negar } }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
 				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
@@ -114,6 +125,12 @@
 
 				<HeaderedContentControl Grid.Row="3" Style="{ StaticResource ResourceKey=Acciones }">
 					<StackPanel Orientation="Horizontal">
+						<Button Command="{ Binding Path=VerDocenteCommand }"
+								Content="Ver licencias del docente"
+								Margin="0 0 8 0"
+								Style="{ StaticResource ResourceKey=Btn.Terciario }"
+								ToolTip="Abrir todas las licencias del docente de la fila seleccionada"
+								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
 						<Button Command="{ Binding Path=RechazarCommandAsync, IsAsync=True }"
 								Content="Rechazar"
 								Margin="0 0 8 0"
@@ -132,7 +149,7 @@
 		<!--#endregion-->
 
 		<components:CargandoComponent Grid.Row="0"
-									  Grid.RowSpan="3"
+									  Grid.RowSpan="4"
 									  EstaCargando="{ Binding Path=CargarCommandAsync.IsRunning }"
 									  Leyenda="CARGANDO LAS LICENCIAS PENDIENTES"/>
 	</Grid>

@@ -554,6 +554,28 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			throw;
 		}
 	}
+
+	/// <remarks>
+	/// Filtra por designación VIGENTE del docente: una cátedra donde sólo tuvo una designación ya
+	/// cerrada no es una que él haya dejado sin cubrir, aunque hoy esté vacía.
+	/// </remarks>
+	public async Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> ListarCatedrasSinDocenteSegunDocenteAsync(ListarCatedrasSegunDocenteRequest request)
+	{
+		try
+		{
+			var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(request.DocenteID);
+			var sinCubrir = catedras.Where(catedra =>
+				catedra.DocenteEnFunciones() is null
+				&& catedra.SituacionesRevista.Any(s => s.DocenteID.Equals(request.DocenteID) && s.EsCargoVigente()));
+
+			return await MapearCatedrasSinDocenteAsync(sinCubrir);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
 	#endregion
 
 	#region Listar situaciones de revista / horarios

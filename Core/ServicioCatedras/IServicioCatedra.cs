@@ -29,6 +29,11 @@ public interface IServicioCatedra
 
 	Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> ListarCatedrasSinDocenteEnFuncionesAsync();
 	Task<int> ContarCatedrasSinDocenteEnFuncionesAsync();
+	/// <summary>
+	/// Las cátedras donde el docente tiene una designación vigente y nadie está en funciones: las que
+	/// dejó sin cubrir al entrar en licencia.
+	/// </summary>
+	Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> ListarCatedrasSinDocenteSegunDocenteAsync(ListarCatedrasSegunDocenteRequest request);
 
 	Task<IReadOnlyCollection<SituacionRevistaResponse>> ListarSituacionesRevistaAsync(ListarSituacionesRevistaRequest request);
 	Task<IReadOnlyCollection<HorarioResponse>> ListarHorariosSegunCatedraAsync(ListarHorariosRequest request);

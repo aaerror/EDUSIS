@@ -3,6 +3,7 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Docentes.Licencias"
 			 xmlns:vLicencias="clr-namespace:WPF_Desktop.Views.Docentes.Licencias"
+			 xmlns:vDocentesCatedras="clr-namespace:WPF_Desktop.Views.Docentes.Catedras"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
 			 xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
@@ -46,6 +47,7 @@
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
@@ -85,8 +87,14 @@
 		</Border>
 		<!--#endregion-->
 
+		<!--#region CÁTEDRAS SIN CUBRIR: lo que dejó la última aprobación-->
+		<vDocentesCatedras:CatedrasSinCubrirView Grid.Row="2"
+												 DataContext="{ Binding Path=CatedrasSinCubrir }"
+												 Margin="0 0 0 16"/>
+		<!--#endregion-->
+
 		<!--#region LISTADO-->
-		<Border Grid.Row="2"
+		<Border Grid.Row="3"
 				IsEnabled="{ Binding Path=HabilitarDetalleLicencias, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
 				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
@@ -280,7 +288,7 @@
 		<!--#endregion-->
 
 		<!--#region ALTA Y EDICIÓN-->
-		<Border Grid.Row="2"
+		<Border Grid.Row="3"
 				IsEnabled="{ Binding Path=HabilitarUpsert, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
 				VerticalAlignment="Top"
@@ -338,7 +346,7 @@
 		<!--#endregion-->
 
 		<components:CargandoComponent Grid.Row="0"
-									  Grid.RowSpan="3"
+									  Grid.RowSpan="4"
 									  EstaCargando="{ Binding Path=CargarLicenciasCommandAsync.IsRunning }"
 									  Leyenda="CARGANDO LAS LICENCIAS"/>
 	</Grid>

@@ -100,4 +100,29 @@ public class CatedrasSinDocenteEnFuncionesTests
 		resultado.Ocupante.ShouldBe(nombres[titular.Id]);
 		resultado.Suplente.ShouldBe(nombres[suplente.Id]);
 	}
+
+	/// <summary>
+	/// Lo que muestra Licencias al aprobar: las cátedras que el docente dejó sin cubrir, no las vacías
+	/// de otros ni aquellas donde su designación ya se cerró.
+	/// </summary>
+	[Fact]
+	public async Task ListarCatedrasSinDocenteSegunDocenteAsync_trae_solo_las_que_el_docente_dejo_sin_cubrir()
+	{
+		var docente = SembrarDocente();
+		var otro = SembrarDocente();
+
+		var relevada = SembrarCatedra();
+		relevada.PonerEnFunciones(relevada.Designar(docente.Id, Cargo.Titular, DateTime.Today, null));
+		relevada.RelevarDeFunciones();
+
+		var cubiertaPorOtro = SembrarCatedra();
+		cubiertaPorOtro.Designar(docente.Id, Cargo.Titular, DateTime.Today, null);
+		cubiertaPorOtro.PonerEnFunciones(cubiertaPorOtro.Designar(otro.Id, Cargo.Suplente, DateTime.Today, DateTime.Today.AddDays(10), cubiertaPorOtro.OcupanteVigente()!.Id));
+
+		SembrarCatedra();
+
+		var catedras = await _servicio.ListarCatedrasSinDocenteSegunDocenteAsync(new ListarCatedrasSegunDocenteRequest(docente.Id));
+
+		catedras.ShouldHaveSingleItem().CatedraID.ShouldBe(relevada.Id);
+	}
 }

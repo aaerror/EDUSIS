@@ -8,7 +8,11 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using WPF_Desktop.Navigation;
 using WPF_Desktop.Shared;
+using WPF_Desktop.Store;
+using WPF_Desktop.ViewModels.Docentes.Catedras;
+using WPF_Desktop.ViewModels.Docentes.Licencias;
 
 namespace WPF_Desktop.ViewModels.Licencias;
 
@@ -37,9 +41,13 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 	[ObservableProperty]
 	private ObservableCollection<LicenciaPendienteViewModel> _pendientes = new();
 
+	private readonly INavigationService _licenciasDelDocenteNavigationService;
+	private readonly LegajoStore _legajoStore;
+
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(AprobarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(RechazarCommandAsync))]
+	[NotifyCanExecuteChangedFor(nameof(VerDocenteCommand))]
 	[NotifyPropertyChangedFor(nameof(HaySeleccion))]
 	private LicenciaPendienteViewModel? _seleccionada;
 
@@ -56,20 +64,45 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 	public IAsyncRelayCommand CargarCommandAsync { get; }
 	public IAsyncRelayCommand AprobarCommandAsync { get; }
 	public IAsyncRelayCommand RechazarCommandAsync { get; }
+	public IRelayCommand VerDocenteCommand { get; }
 	#endregion
+
+	/// <summary>Las cátedras que la última aprobación dejó sin docente en funciones (UI-81).</summary>
+	public CatedrasSinCubrirViewModel CatedrasSinCubrir { get; }
 
 
 	public LicenciasPendientesViewModel(IServicioLicencia servicioLicencia,
 										IDialogService dialogService,
-										ISesionActual sesion)
+										ISesionActual sesion,
+										INavigationService<GestionLicenciasViewModel> licenciasDelDocenteNavigationService,
+										LegajoStore legajoStore,
+										CatedrasSinCubrirViewModel catedrasSinCubrir)
 	{
 		_servicioLicencia = servicioLicencia;
 		_dialogService = dialogService;
 		_sesion = sesion;
+		_licenciasDelDocenteNavigationService = licenciasDelDocenteNavigationService;
+		_legajoStore = legajoStore;
+		CatedrasSinCubrir = catedrasSinCubrir;
 
 		CargarCommandAsync = new AsyncRelayCommand(ExecuteCargarCommandAsync);
 		AprobarCommandAsync = new AsyncRelayCommand(ExecuteAprobarCommandAsync, PuedeResolver);
 		RechazarCommandAsync = new AsyncRelayCommand(ExecuteRechazarCommandAsync, PuedeResolver);
+		VerDocenteCommand = new RelayCommand(ExecuteVerDocenteCommand, () => Seleccionada is not null);
+	}
+
+	/// <summary>
+	/// Abre las licencias del docente de la fila: el historial que hace falta para decidir (si ya
+	/// tuvo otras en el año, si se superponen) sin volver al menú y buscarlo.
+	/// </summary>
+	/// <remarks>
+	/// Es una consulta: no lleva guarda. Adentro, cargar y editar exigen <c>GestionarDocentes</c> y
+	/// resolver, el permiso del artículo, igual que si se llegara desde Docentes.
+	/// </remarks>
+	private void ExecuteVerDocenteCommand()
+	{
+		_legajoStore.PersonaID = Seleccionada!.DocenteID; // CanExecute ya descartó el null
+		_licenciasDelDocenteNavigationService.Navigate();
 	}
 
 	/// <summary>
@@ -113,9 +146,31 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 			return;
 		}
 
-		await DecidirAsync(licencia,
-			() => _servicioLicencia.AprobarLicencia(new ActualizarEstadoLicenciaRequest(licencia.LicenciaID, licencia.DocenteID, Observacion)),
-			"Licencia aprobada", "No se pudo aprobar la licencia");
+		try
+		{
+			await _servicioLicencia.AprobarLicencia(new ActualizarEstadoLicenciaRequest(licencia.LicenciaID, licencia.DocenteID, Observacion));
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "No se pudo aprobar la licencia");
+			return;
+		}
+
+		// La licencia ya quedó aprobada: si la consulta del impacto falla, se avisa aparte y no
+		// como si la aprobación hubiera fallado.
+		string impacto;
+		try
+		{
+			impacto = CatedrasSinCubrirViewModel.DescribirImpacto(await CatedrasSinCubrir.CargarAsync(licencia.DocenteID, licencia.Docente));
+		}
+		catch (Exception)
+		{
+			CatedrasSinCubrir.Ocultar();
+			impacto = " No se pudo consultar qué cátedras quedaron sin docente en funciones: revisalo en Docentes.";
+		}
+
+		_dialogService.MostrarInformacion($"{ licencia.Docente }: { licencia.Denominacion }." + impacto, "Licencia aprobada");
+		await ExecuteCargarCommandAsync();
 	}
 
 	private async Task ExecuteRechazarCommandAsync()
