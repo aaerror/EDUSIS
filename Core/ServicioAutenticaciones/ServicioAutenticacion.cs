@@ -53,6 +53,14 @@ internal class ServicioAutenticacion : IServicio, IServicioAutenticacion
 				throw new CredencialesInvalidasException();
 			}
 
+			// Desafectar no toca el agregado Usuario: el corte de acceso se decide acá, con la
+			// contraseña ya validada para no exponer qué usuarios existen.
+			var docente = await _unitOfWork.Docentes.BuscarPorIDAsync(usuario.DocenteID);
+			if (docente is not null && !docente.Activo)
+			{
+				throw new AccesoDeDocenteInactivoException();
+			}
+
 			var response = await _servicioUsuario.BuscarUsuarioPorIDAsync(new UsuarioIDRequest(usuario.Id));
 
 			return response;

@@ -26,9 +26,13 @@ public class ServicioAutenticacionTests
 		_servicio = _host.Resolver<IServicioAutenticacion>();
 	}
 
-	private Domain.Usuarios.Usuario SembrarUsuarioConClave(string username, string clave)
+	private Domain.Usuarios.Usuario SembrarUsuarioConClave(string username, string clave, bool desafectado = false)
 	{
 		var docente = new DocenteBuilder().Build();
+		if (desafectado)
+		{
+			docente.Desafectar();
+		}
 		var credenciales = _host.Seguridad.HashPassword(clave);
 
 		var usuario = new UsuarioBuilder()
@@ -70,6 +74,31 @@ public class ServicioAutenticacionTests
 
 		await Should.ThrowAsync<CredencialesInvalidasException>(
 			() => _servicio.Login(new LoginRequest("maria.gonzalez", ClaveDePrueba.De("clave-incorrecta"))));
+	}
+
+	/// <remarks>
+	/// Regresión: desafectar al docente no tocaba su usuario y el acceso seguía abierto.
+	/// </remarks>
+	[Fact]
+	public async Task Login_de_un_docente_desafectado_lanza_AccesoDeDocenteInactivo()
+	{
+		SembrarUsuarioConClave("maria.gonzalez", "Secreta-123", desafectado: true);
+
+		await Should.ThrowAsync<AccesoDeDocenteInactivoException>(
+			() => _servicio.Login(new LoginRequest("maria.gonzalez", ClaveDePrueba.De("Secreta-123"))));
+	}
+
+	/// <remarks>
+	/// La baja sólo se revela a quien ya probó la contraseña correcta: con una incorrecta, la
+	/// respuesta es la misma que para cualquier otro usuario, y no sirve para enumerar cuentas.
+	/// </remarks>
+	[Fact]
+	public async Task Login_de_un_docente_desafectado_con_clave_incorrecta_lanza_CredencialesInvalidas()
+	{
+		SembrarUsuarioConClave("maria.gonzalez", "Secreta-123", desafectado: true);
+
+		await Should.ThrowAsync<CredencialesInvalidasException>(
+			() => _servicio.Login(new LoginRequest("maria.gonzalez", ClaveDePrueba.De("otra-clave"))));
 	}
 	#endregion
 }
