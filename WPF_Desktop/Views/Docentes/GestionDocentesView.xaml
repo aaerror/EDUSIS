@@ -224,11 +224,23 @@
 										   Margin="0 0 24 0"
 										   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 										   Text="ESTADO"/>
+								<!--
+									El estado sale del legajo: era un "EN ACTIVIDAD" fijo, verdadero sólo
+									porque el listado trae activos. Listar desafectados lo habría vuelto falso.
+								-->
 								<Border Grid.Column="1" Grid.Row="3"
 										HorizontalAlignment="Left"
-										Style="{ StaticResource ResourceKey=Insignia.Activa }">
+										Style="{ StaticResource ResourceKey=Insignia.Activa }"
+										Visibility="{ Binding Path=LegajoDocenteSeleccionado.EstaActivo, Converter={ StaticResource ResourceKey=visibilidad }, FallbackValue=Collapsed }">
 									<TextBlock Style="{ StaticResource ResourceKey=Txt.Insignia }"
 											   Text="EN ACTIVIDAD"/>
+								</Border>
+								<Border Grid.Column="1" Grid.Row="3"
+										HorizontalAlignment="Left"
+										Style="{ StaticResource ResourceKey=Insignia.Alerta }"
+										Visibility="{ Binding Path=LegajoDocenteSeleccionado.EstaActivo, Converter={ StaticResource ResourceKey=visibilidadInversa }, FallbackValue=Collapsed }">
+									<TextBlock Style="{ StaticResource ResourceKey=Txt.Insignia }"
+											   Text="DESAFECTADO"/>
 								</Border>
 							</Grid>
 						</Border>
