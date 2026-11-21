@@ -267,6 +267,37 @@ public class DocenteTests
 		Should.Throw<PuestoDocenteNoEncontradoException>(() =>
 			docente.ModificarCargoDocente(Guid.NewGuid(), nameof(Posicion.Preceptor), DateTime.Today, null));
 	}
+
+	/// <remarks>
+	/// Regresión: era el único mutador de puestos que no miraba si el docente estaba activo.
+	/// </remarks>
+	[Fact]
+	public void ModificarCargoDocente_de_un_docente_desafectado_lanza_DocenteInactivoException()
+	{
+		var docente = new DocenteBuilder().ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Pendiente)).Build();
+		var puestoID = docente.Puestos.ShouldHaveSingleItem().Id;
+		docente.Desafectar();
+
+		Should.Throw<DocenteInactivoException>(() =>
+			docente.ModificarCargoDocente(puestoID, nameof(Posicion.Profesor), DateTime.Today, null));
+	}
+
+	/// <remarks>
+	/// Regresión: el alta controlaba que el puesto no empezara antes que el docente; la
+	/// modificación no. Para llegar a la guarda (y no a la de "inicio pasado" del puesto) el alta
+	/// del docente se fija en el futuro por reflexión, como lo rehidrataría EF.
+	/// </remarks>
+	[Fact]
+	public void ModificarCargoDocente_con_inicio_anterior_al_alta_lanza_InicioPuestoAnteriorAlAltaDocenteException()
+	{
+		var docente = new DocenteBuilder().ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Pendiente)).Build();
+		var puestoID = docente.Puestos.ShouldHaveSingleItem().Id;
+		typeof(Domain.Docentes.Docente).GetProperty(nameof(Domain.Docentes.Docente.Periodo))!
+			.SetValue(docente, Domain.Shared.RangoFechas.Create(DateTime.Today.AddDays(10)));
+
+		Should.Throw<InicioPuestoAnteriorAlAltaDocenteException>(() =>
+			docente.ModificarCargoDocente(puestoID, nameof(Posicion.Profesor), DateTime.Today.AddDays(5), null));
+	}
 	#endregion
 
 	#region Confirmación en el cargo
@@ -291,9 +322,10 @@ public class DocenteTests
 	/// <remarks>
 	/// <para>
 	/// <strong>El puesto no activo es el que todavía no arrancó, no el que terminó</strong>, y es
-	/// la única forma de alcanzar esta guarda. `Puesto.EstablecerPeriodo` rechaza toda fecha de
-	/// inicio anterior a hoy y `RangoFechas` exige fin >= inicio, así que `FechaFin` nunca queda
-	/// antes de hoy y un puesto recién construido no puede estar finalizado. Rescindir tampoco
+	/// la única forma de alcanzar esta guarda. Un alta pendiente no puede empezar antes de hoy
+	/// (`Puesto.EstablecerPeriodo`, con `RangoFechas` exigiendo fin >= inicio) y una activa no puede
+	/// nacer vencida (`AltaActivaFinalizadaException`), así que un puesto recién construido no puede
+	/// estar finalizado. Rescindir tampoco
 	/// sirve: `Rescindir(fechaFin)` pasa por el mismo `RangoFechas`.
 	/// </para>
 	/// </remarks>

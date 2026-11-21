@@ -175,8 +175,10 @@ public class PuestoTests
 	}
 
 	/// <remarks>
-	/// El alta impide dos puestos activos de la misma posición, pero no un pendiente junto a un
-	/// activo: la guarda tiene que volver a mirar al activar.
+	/// El alta ya impide que una posición tenga dos puestos pendientes o activos, pero la base puede
+	/// traer datos cargados antes de esa regla: la guarda vuelve a mirar al activar. El estado
+	/// heredado se fabrica por reflexión sobre el setter privado de <c>Posicion</c>, como lo
+	/// rehidrataría EF.
 	/// </remarks>
 	[Fact]
 	public void Activar_un_puesto_cuya_posicion_ya_tiene_un_activo_lanza_PuestoDocenteAsignadoException()
@@ -185,11 +187,72 @@ public class PuestoTests
 			.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Pendiente))
 			.Build();
 		var pendiente = docente.Puestos.Single();
-		docente.AsignarCargoDocente(nameof(Posicion.Profesor), nameof(EstadoPuesto.Activo), DateTime.Today, null);
+		docente.AsignarCargoDocente(nameof(Posicion.Auxiliar), nameof(EstadoPuesto.Activo), DateTime.Today, null);
+		var activo = docente.Puestos.Single(x => x.Id != pendiente.Id);
+		typeof(Puesto).GetProperty(nameof(Puesto.Posicion))!.SetValue(activo, Posicion.Profesor);
 
 		Should.Throw<PuestoDocenteAsignadoException>(() => docente.ActivarCargoDocente(pendiente.Id));
 
 		pendiente.Estado.ShouldBe(EstadoPuesto.Pendiente);
+	}
+
+	/// <remarks>
+	/// Regresión: la unicidad de posición sólo contaba los activos, así que dos pendientes de la
+	/// misma posición se cargaban sin aviso y el rechazo llegaba al activar el segundo.
+	/// </remarks>
+	[Fact]
+	public void Asignar_un_puesto_cuya_posicion_ya_tiene_un_pendiente_lanza_PuestoDocenteAsignadoException()
+	{
+		var docente = new DocenteBuilder()
+			.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Pendiente))
+			.Build();
+
+		Should.Throw<PuestoDocenteAsignadoException>(() =>
+			docente.AsignarCargoDocente(nameof(Posicion.Profesor), nameof(EstadoPuesto.Pendiente), DateTime.Today.AddDays(7), null));
+	}
+
+	/// <remarks>
+	/// Un puesto que se modifica sin cambiar de posición no choca consigo mismo.
+	/// </remarks>
+	[Fact]
+	public void Modificar_un_puesto_pendiente_sin_cambiar_la_posicion_conserva_la_posicion()
+	{
+		var docente = new PuestoBuilder().ConPosicion(nameof(Posicion.Profesor)).BuildDocente();
+		var puesto = docente.Puestos.Single();
+
+		docente.ModificarCargoDocente(puesto.Id, nameof(Posicion.Profesor), DateTime.Today.AddDays(3), null);
+
+		puesto.Posicion.ShouldBe(Posicion.Profesor);
+		puesto.Periodo.FechaInicio.ShouldBe(DateTime.Today.AddDays(3));
+	}
+
+	/// <remarks>
+	/// Regresión: el alta activa no podía tener inicio pasado, así que un docente con antigüedad
+	/// sólo se registraba con un puesto que "empezaba" el día de la carga.
+	/// </remarks>
+	[Fact]
+	public void Un_alta_activa_admite_un_inicio_anterior_a_hoy()
+	{
+		var inicio = DateTime.Today.AddYears(-3);
+		var docente = new DocenteBuilder()
+			.ConFechaAlta(inicio)
+			.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Activo), inicio)
+			.Build();
+
+		var puesto = docente.Puestos.Single();
+		puesto.Estado.ShouldBe(EstadoPuesto.Activo);
+		puesto.Periodo.FechaInicio.ShouldBe(inicio);
+	}
+
+	[Fact]
+	public void Un_alta_activa_ya_vencida_lanza_AltaActivaFinalizadaException()
+	{
+		var inicio = DateTime.Today.AddYears(-1);
+		var builder = new DocenteBuilder()
+			.ConFechaAlta(inicio)
+			.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Activo), inicio, DateTime.Today.AddDays(-1));
+
+		Should.Throw<AltaActivaFinalizadaException>(() => builder.Build());
 	}
 
 	[Fact]

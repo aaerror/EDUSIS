@@ -33,13 +33,32 @@ public sealed class Puesto : Entity
 		Estado = estadoPuesto;
 
 		EstablecerPosicion(posicion);
-		EstablecerPeriodo(desde, hasta);
+
+		// Un alta activa registra un cargo que el docente ya ejerce: su inicio es, casi siempre,
+		// anterior a hoy (docente con antigüedad). Exigirle "no empezó todavía" junto con "ya inició"
+		// dejaba como único inicio posible el día de la carga. El piso es el alta del docente, que
+		// controla Docente.AsignarCargoDocente.
+		if (Estado == EstadoPuesto.Activo)
+		{
+			AsignarPeriodo(desde, hasta);
+		}
+		else
+		{
+			EstablecerPeriodo(desde, hasta);
+		}
 
 		// Un alta activa con inicio futuro quedaba trabada: no se podía rescindir (no inició) ni
 		// eliminar (no está pendiente). Lo que empieza después de hoy pasa por Activar.
 		if (Estado == EstadoPuesto.Activo && !Periodo.HaIniciado())
 		{
 			throw new AltaActivaConInicioFuturoException();
+		}
+
+		// Con inicio pasado admitido, un eventual podía nacer activo y ya vencido: quedaba trabado,
+		// sin poder rescindirse (no está vigente) y ocupando la posición.
+		if (Estado == EstadoPuesto.Activo && Periodo.HaFinalizado())
+		{
+			throw new AltaActivaFinalizadaException();
 		}
 	}
 
@@ -68,7 +87,7 @@ public sealed class Puesto : Entity
 	}
 
 	/// <summary>
-	/// Regla de alta y de modificación de un puesto pendiente: no se carga un período que ya empezó.
+	/// Regla de alta y de modificación de un puesto <strong>pendiente</strong>: no se carga un período que ya empezó.
 	/// </summary>
 	private void EstablecerPeriodo(DateTime desde, DateTime? hasta)
 	{

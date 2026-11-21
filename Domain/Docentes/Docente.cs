@@ -107,8 +107,18 @@ public sealed class Docente : Persona
 		_puestos.Where(x => x.Id.Equals(puestoID))
 				.FirstOrDefault();
 
-	private bool EsPosicionAsignada(Posicion unaPosicion) =>
-		_puestos.Any(x => x.Posicion.Equals(unaPosicion) && x.Estado.Equals(EstadoPuesto.Activo));
+	/// <summary>
+	/// La posición ya está tomada por otro puesto pendiente o activo del docente.
+	/// </summary>
+	/// <remarks>
+	/// Antes sólo contaba los activos: se podían cargar dos pendientes de la misma posición y el
+	/// rechazo llegaba recién al activar el segundo. <paramref name="excluido"/> deja afuera al
+	/// puesto que se está modificando, que si no se encontraría a sí mismo.
+	/// </remarks>
+	private bool EsPosicionAsignada(Posicion unaPosicion, Guid? excluido = null) =>
+		_puestos.Any(x => x.Id != excluido
+					   && x.Posicion.Equals(unaPosicion)
+					   && (x.Estado.Equals(EstadoPuesto.Activo) || x.Estado.Equals(EstadoPuesto.Pendiente)));
 
 	public IEnumerable<Puesto> PuestoDocentesAsignados() =>
 		_puestos.Where(x => x.Periodo.EstaVigente())
@@ -140,6 +150,13 @@ public sealed class Docente : Persona
 
 	public void ModificarCargoDocente(Guid puestoID, string unaPosicion, DateTime fechaInicio, DateTime? fechaFin)
 	{
+		// Mismas guardas que el alta: sin ellas se editaba el puesto de un docente desafectado y se
+		// podía correr el inicio a una fecha anterior a su alta.
+		if (!Activo)
+		{
+			throw new DocenteInactivoException();
+		}
+
 		var puesto = BuscarPuestoDocente(puestoID);
 		if (puesto is null)
 		{
@@ -154,10 +171,15 @@ public sealed class Docente : Persona
 
 		var posicion = Puesto.ConvertirPosicion(unaPosicion);
 
-		var asignada = EsPosicionAsignada(posicion);
+		var asignada = EsPosicionAsignada(posicion, puesto.Id);
 		if (asignada)
 		{
 			throw new PuestoDocenteAsignadoException(nameof(posicion));
+		}
+
+		if (Periodo.FechaInicio > fechaInicio.Date)
+		{
+			throw new InicioPuestoAnteriorAlAltaDocenteException(nameof(fechaInicio));
 		}
 
 		puesto.ActualizarPuestoDocente(unaPosicion, fechaInicio, fechaFin);
