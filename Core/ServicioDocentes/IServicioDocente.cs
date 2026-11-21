@@ -8,7 +8,6 @@ public interface IServicioDocente
 {
 	Task<PerfilDocenteResponse> VerPerfilDocenteAsync(DocenteIDRequest request);
 
-	//LegajoDocenteResponse BuscarLegajoDocentePorDNI(string documento);
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesAsync();
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesActivosAsync();
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> BuscarDocenteSegunNombreCompletoAsync(NombreCompletoRequest request);
@@ -25,14 +24,6 @@ public interface IServicioDocente
 	Task ReactivarDocenteAsync(DocenteIDRequest request);
 	Task EliminarDocenteAsync(DocenteIDRequest request);
 	Task<ImpactoEliminacionDocenteResponse> ConsultarImpactoEliminacionDocenteAsync(DocenteIDRequest request);
-
-	/*
-	IReadOnlyCollection<LicenciaResponse> BuscarLicencias(DocenteIDRequest request);
-	LicenciaResponse RegistrarLicencia(RegistrarLicenciaDocenteRequest request);
-	LicenciaResponse ModificarLicencia(EditarLicenciaRequest request);
-	void AprobarLicencia(EditarEstadoLicenciaRequest request);
-	void CancelarLicencia(EditarEstadoLicenciaRequest request);
-	*/
 
 	#region Puesto
 	Task<IReadOnlyCollection<PuestoResponse>> ListarPuestosDocentesAsync(DocenteIDRequest request);

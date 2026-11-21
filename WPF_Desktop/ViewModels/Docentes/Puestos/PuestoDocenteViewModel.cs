@@ -9,16 +9,6 @@ namespace WPF_Desktop.ViewModels.Docentes.Puestos;
 
 internal partial class PuestoDocenteViewModel : ObservableValidator
 {
-	private readonly PuestoResponse _puestoDocenteResponse;
-
-	private enum UpsertType
-	{
-		Insert=1,
-		Update=0
-	}
-
-	private readonly string _upsert = string.Empty;
-
 	[ObservableProperty]
 	private Guid _puestoID = Guid.Empty;
 
@@ -53,9 +43,7 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 
 	public PuestoDocenteViewModel()
 	{
-		_upsert = UpsertType.Insert.ToString();
-
-		Estado = "Pendiente";
+		Estado = nameof(EstadoPuesto.Pendiente);
 		FechaInicio = DateTime.Today;
 	}
 
@@ -63,15 +51,12 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 	{
 		if (puestoDocenteResponse is not null)
 		{
-			_puestoDocenteResponse = puestoDocenteResponse;
-			_upsert = UpsertType.Update.ToString();
-
-			PuestoID = _puestoDocenteResponse.PuestoID;
-			Estado = _puestoDocenteResponse.Estado;
-			Posicion = _puestoDocenteResponse.Posicion;
-			FechaInicio = _puestoDocenteResponse.FechaInicio;
-			FechaFin = _puestoDocenteResponse.FechaFin;
-			EsEventual = _puestoDocenteResponse.EsEventual;
+			PuestoID = puestoDocenteResponse.PuestoID;
+			Estado = puestoDocenteResponse.Estado;
+			Posicion = puestoDocenteResponse.Posicion;
+			FechaInicio = puestoDocenteResponse.FechaInicio;
+			FechaFin = puestoDocenteResponse.FechaFin;
+			EsEventual = puestoDocenteResponse.EsEventual;
 		}
 	}
 

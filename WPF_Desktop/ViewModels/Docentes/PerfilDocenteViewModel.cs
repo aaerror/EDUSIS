@@ -117,15 +117,6 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 		HabilitarEditarContacto = false;
 	}
 
-	public async Task CargarPerfilDocenteAsync()
-	{
-		//var request = new DocenteIDRequest(DocenteID: _docenteID);
-		// .Value es seguro: el constructor ya rechaza un store sin persona elegida.
-		var request = new DocenteIDRequest(_perfilBuscadoStore.PersonaID.Value);
-		_docenteTemporal = await _servicioDocentes.VerPerfilDocenteAsync(request);
-		Docente = _docenteTemporal;
-	}
-
 	public async Task CargarPerfilCommandAsyncExecute() =>
 		await IntentarCargarPerfilAsync();
 

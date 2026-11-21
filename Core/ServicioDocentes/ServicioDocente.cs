@@ -97,38 +97,6 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 	}
 
-	/*public LegajoDocenteResponse BuscarLegajoDocentePorDNI(string documento)
-	{
-		try
-		{
-			var docente = _unitOfWork.Docentes.Buscar(x => x.DatosPersonales.Documento == documento)
-											  .FirstOrDefault();
-			if (docente is null)
-			{
-				throw new DocenteNoEncontradoException(documento);
-			}
-
-			return new LegajoDocenteResponse(DocenteID: docente.Id,
-											 NombreCompleto: docente.DatosPersonales.NombreCompleto(),
-				Legajo: docente.Legajo,
-				FechaAlta: docente.FechaAlta,
-				FechaBaja: docente.FechaBaja,
-				CUIL: docente.CUIL,
-				EstaActivo: docente.EstaActivo,
-				Puestos: docente.Puestos.Select(x =>
-					new PuestoResponse(
-						Posicion: x.Posicion,
-						FechaInicio: x.FechaInicio,
-						FechaFin: x.FechaFin))
-				.ToList());
-		}
-		catch (Exception ex)
-		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
-			throw;
-		}
-	}*/
-
 	/// <summary>
 	/// Todos los legajos, activos y desafectados: el índice de docentes filtra en memoria. Sin él, un
 	/// desafectado desaparecía de la pantalla y no había cómo consultarlo ni reactivarlo.
@@ -179,7 +147,6 @@ internal class ServicioDocente : IServicio, IServicioDocente
 						FechaFin: x.Periodo.FechaFin,
 						Activo: x.Activo))
 				.ToList();
-				// Puestos: _unitOfWork.Docentes.PuestosPorDocente(x.Id)));
 		}
 		catch (Exception ex)
 		{
@@ -786,98 +753,6 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	}
 	#endregion
 
-	/*
-	#region Licencias
-
-	public LicenciaResponse RegistrarLicencia(RegistrarLicenciaDocenteRequest request)
-	{
-		try
-		{
-			Docente docente = BuscarDocentePorID(request.DocenteID);
-
-			var licenciaRegistrada = docente.RegistrarLicencia(request.Articulo, request.Dias, request.FechaInicio, request.Observacion);
-
-			_unitOfWork.Docentes.Modificar(docente);
-			_unitOfWork.GuardarCambiosAsync();
-
-			return new LicenciaResponse((int) licenciaRegistrada.Articulo,
-										(int) licenciaRegistrada.Estado,
-										licenciaRegistrada.Dias,
-										licenciaRegistrada.FechaInicio,
-										licenciaRegistrada.FechaFin,
-										licenciaRegistrada.Observacion);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
-			throw;
-		}
-		
-	}
-
-	public void AprobarLicencia(EditarEstadoLicenciaRequest request)
-	{
-		try
-		{
-			Docente docente = BuscarDocentePorID(request.DocenteID);
-
-			docente.AprobarLicencia(request.Articulo, request.Dias, request.FechaInicio);
-
-			_unitOfWork.Docentes.Modificar(docente);
-			_unitOfWork.GuardarCambiosAsync();
-		}
-		catch (Exception ex)
-		{
-			throw;
-		}
-	}
-
-	public void CancelarLicencia(EditarEstadoLicenciaRequest request)
-	{
-		try
-		{
-			Docente docente = BuscarDocentePorID(request.DocenteID);
-
-			docente.CancelarLicencia(request.Articulo, request.Dias, request.FechaInicio, request.Observacion);
-
-			_unitOfWork.Docentes.Modificar(docente);
-			_unitOfWork.GuardarCambiosAsync();
-		}
-		catch (Exception ex)
-		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
-			throw;
-		}
-	}
-
-	public LicenciaResponse ModificarLicencia(EditarLicenciaRequest request)
-	{
-		try
-		{
-			Docente docente = BuscarDocentePorID(request.DocenteID);
-
-			Licencia unaLicencia = Licencia.Crear((Articulo) request.Licencia.Articulo, request.Licencia.Dias, request.Licencia.FechaInicio, request.Licencia.Observacion);
-			unaLicencia = docente.ActualizarLicencia(unaLicencia, request.Articulo, request.Dias, request.FechaInicio, request.Observacion);
-
-			_unitOfWork.Docentes.Modificar(docente);
-			_unitOfWork.GuardarCambiosAsync();
-
-			return new LicenciaResponse((int) unaLicencia.Articulo,
-										(int) unaLicencia.Estado,
-										unaLicencia.Dias,
-										unaLicencia.FechaInicio,
-										unaLicencia.FechaFin,
-										unaLicencia.Observacion);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
-			throw;
-		}
-	}
-	#endregion
-	*/
-
 	#region Puestos
 	public async Task<IReadOnlyCollection<PuestoResponse>> ListarPuestosDocentesAsync(DocenteIDRequest request)
 	{
@@ -951,27 +826,6 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			throw;
 		}
 	}
-
-	/*public PuestoResponse CambiarPuestoDocente(NuevoPuestoDocenteRequest request)
-	{
-		try
-		{
-			Docente docente = BuscarDocentePorID(request.DocenteID);
-			var puestoModificado = docente.ModificarCargoDocente((Posicion) request.Posicion, request.FechaInicio);
-
-			_unitOfWork.Docentes.Modificar(docente);
-			_unitOfWork.GuardarCambiosAsync();
-
-			return new PuestoResponse(puestoModificado.Posicion,
-									  puestoModificado.FechaInicio,
-									  puestoModificado.FechaFin);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
-			throw;
-		}
-	}*/
 
 	public async Task ActivarPuestoDocenteAsync(ActivarPuestoDocenteRequest request)
 	{

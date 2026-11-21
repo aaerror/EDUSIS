@@ -165,9 +165,6 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		string filtro = SearchedText.Trim();
 
-		// Ojo con los nombres: en LegajoDocenteViewModel la región "Properties" escrita a mano
-		// —con DNI, CUIL y compañía— está dentro de un /* */, así que las propiedades reales
-		// son las que genera [ObservableProperty] a partir de los campos.
 		return docente.NombreCompleto.Contains(filtro, StringComparison.OrdinalIgnoreCase)
 			|| docente.Legajo.Contains(filtro, StringComparison.OrdinalIgnoreCase)
 			|| docente.DocumentoNacionalIdentidad.Contains(filtro, StringComparison.OrdinalIgnoreCase);
