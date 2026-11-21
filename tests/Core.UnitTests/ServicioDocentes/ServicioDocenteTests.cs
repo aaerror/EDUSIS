@@ -127,9 +127,9 @@ public class ServicioDocenteTests
 	}
 
 	[Fact]
-	public async Task MostrarLegajoDocenteAsync_con_un_Id_inexistente_lanza_NullReferenceException()
+	public async Task MostrarLegajoDocenteAsync_con_un_Id_inexistente_lanza_DocenteNoEncontrado()
 	{
-		await Should.ThrowAsync<NullReferenceException>(
+		await Should.ThrowAsync<DocenteNoEncontradoException>(
 			() => _servicio.MostrarLegajoDocenteAsync(new DocenteIDRequest(Guid.NewGuid())));
 	}
 
@@ -439,9 +439,9 @@ public class ServicioDocenteTests
 	}
 
 	[Fact]
-	public async Task ListarPuestosDocentesAsync_con_un_Id_inexistente_lanza_NullReferenceException()
+	public async Task ListarPuestosDocentesAsync_con_un_Id_inexistente_lanza_DocenteNoEncontrado()
 	{
-		await Should.ThrowAsync<NullReferenceException>(
+		await Should.ThrowAsync<DocenteNoEncontradoException>(
 			() => _servicio.ListarPuestosDocentesAsync(new DocenteIDRequest(Guid.NewGuid())));
 	}
 
@@ -458,9 +458,9 @@ public class ServicioDocenteTests
 	}
 
 	[Fact]
-	public async Task AgregarPuestoDocenteAsync_con_un_Id_inexistente_lanza_NullReferenceException()
+	public async Task AgregarPuestoDocenteAsync_con_un_Id_inexistente_lanza_DocenteNoEncontrado()
 	{
-		await Should.ThrowAsync<NullReferenceException>(() => _servicio.AgregarPuestoDocenteAsync(
+		await Should.ThrowAsync<DocenteNoEncontradoException>(() => _servicio.AgregarPuestoDocenteAsync(
 			new RegistrarPuestoDocenteRequest(Guid.NewGuid(), "Preceptor", "Pendiente", DateTime.Today, null)));
 	}
 
@@ -478,9 +478,9 @@ public class ServicioDocenteTests
 	}
 
 	[Fact]
-	public async Task EditarPuestoDocenteAsync_con_un_Id_inexistente_lanza_NullReferenceException()
+	public async Task EditarPuestoDocenteAsync_con_un_Id_inexistente_lanza_DocenteNoEncontrado()
 	{
-		await Should.ThrowAsync<NullReferenceException>(() => _servicio.EditarPuestoDocenteAsync(
+		await Should.ThrowAsync<DocenteNoEncontradoException>(() => _servicio.EditarPuestoDocenteAsync(
 			new EditarPuestoDocenteRequest(Guid.NewGuid(), Guid.NewGuid(), "Preceptor", DateTime.Today, null)));
 	}
 
@@ -533,9 +533,9 @@ public class ServicioDocenteTests
 	}
 
 	[Fact]
-	public async Task RevocarPuestoDocenteAsync_con_un_Id_inexistente_lanza_NullReferenceException()
+	public async Task RevocarPuestoDocenteAsync_con_un_Id_inexistente_lanza_DocenteNoEncontrado()
 	{
-		await Should.ThrowAsync<NullReferenceException>(() => _servicio.RevocarPuestoDocenteAsync(
+		await Should.ThrowAsync<DocenteNoEncontradoException>(() => _servicio.RevocarPuestoDocenteAsync(
 			new RevocarPuestoDocenteRequest(Guid.NewGuid(), Guid.NewGuid(), DateTime.Today)));
 	}
 
@@ -552,9 +552,9 @@ public class ServicioDocenteTests
 	}
 
 	[Fact]
-	public async Task EliminarPuestoDocenteAsync_con_un_Id_inexistente_lanza_NullReferenceException()
+	public async Task EliminarPuestoDocenteAsync_con_un_Id_inexistente_lanza_DocenteNoEncontrado()
 	{
-		await Should.ThrowAsync<NullReferenceException>(() => _servicio.EliminarPuestoDocenteAsync(
+		await Should.ThrowAsync<DocenteNoEncontradoException>(() => _servicio.EliminarPuestoDocenteAsync(
 			new EliminarPuestoDocenteRequest(Guid.NewGuid(), Guid.NewGuid())));
 	}
 	#endregion

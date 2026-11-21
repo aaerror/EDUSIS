@@ -216,8 +216,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	{
 		try
 		{
-			var docente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var docente = await BuscarDocentePorIDAsync(request.DocenteID);
 
 			return new LegajoDocenteResponse(
 				DocenteID: docente.Id,
@@ -687,8 +686,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	{
 		try
 		{
-			var unDocente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
 
 			return unDocente.Puestos
 				.Select(x =>
@@ -715,8 +713,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
-			var unDocente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
 			unDocente.AsignarCargoDocente(
 				request.Posicion,
 				request.Estado,
@@ -740,8 +737,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
-			var unDocente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
 			unDocente.ModificarCargoDocente(
 				request.PuestoID,
 				request.Posicion,
@@ -786,8 +782,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
-			var unDocente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
 			unDocente.ActivarCargoDocente(request.PuestoID);
 
 			_logger.LogInformation($"\nActivando puesto docente...\nPuestoID: {request.PuestoID}");
@@ -810,8 +805,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
-			var unDocente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
 			unDocente.RescindirCargoDocente(request.PuestoID, request.FechaFin);
 
 			_logger.LogInformation($"\nRevocando puesto docente...\nPuestoID: {request.PuestoID}");
@@ -834,8 +828,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
-			var unDocente = await _unitOfWork.Docentes
-				.BuscarPorIDAsync(request.DocenteID);
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
 			unDocente.EliminarCargoDocente(request.PuestoID);
 
 			var log = $"\nEliminando puesto docente...\nPuestoID: {request.PuestoID}";
