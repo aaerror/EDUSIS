@@ -55,8 +55,16 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	[ObservableProperty]
 	private bool _cargando;
 
+	/// <summary>
+	/// Incluye en el índice a los desafectados. Se cargan siempre y se filtran en memoria, como el
+	/// texto: antes el listado traía sólo activos y un desafectado no tenía cómo encontrarse.
+	/// </summary>
+	[ObservableProperty]
+	private bool _mostrarDesafectados;
+
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(DesafectarCommand))]
+	[NotifyCanExecuteChangedFor(nameof(ReactivarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(NavigationCommand))]
 	private LegajoDocenteViewModel? _legajoDocenteSeleccionado;
@@ -75,10 +83,12 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	{
 		get
 		{
-			int total = LegajosDocentes.Count;
+			// El total es el del alcance elegido: con los desafectados ocultos, contarlos haría leer
+			// "3 de 30" sin ningún filtro de texto escrito.
+			int total = LegajosDocentes.Count(x => MostrarDesafectados || x.EstaActivo);
 			if (total is 0)
 			{
-				return Cargando ? "Cargando…" : "Sin docentes activos";
+				return Cargando ? "Cargando…" : (MostrarDesafectados ? "Sin docentes" : "Sin docentes activos");
 			}
 
 			int visibles = 0;
@@ -97,6 +107,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public IRelayCommand RegistrarCommand { get; }
 	public IAsyncRelayCommand CargarCommandAsync { get; }
 	public IAsyncRelayCommand DesafectarCommand { get; }
+	public IAsyncRelayCommand ReactivarCommand { get; }
 	public IAsyncRelayCommand EliminarCommand { get; }
 	public IRelayCommand NavigationCommand { get; }
 	#endregion
@@ -125,6 +136,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		RegistrarCommand = new RelayCommand<string>(_ => _registrarDocenteNavigationService.Navigate(), _sesion.Permite<string>(Permiso.GestionarDocentes));
 		CargarCommandAsync = new AsyncRelayCommand(ExecuteCargarCommandAsync);
 		DesafectarCommand = new AsyncRelayCommand(ExecuteDesafectarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteDesafectarCommand));
+		ReactivarCommand = new AsyncRelayCommand(ExecuteReactivarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteReactivarCommand));
 		EliminarCommand = new AsyncRelayCommand(ExecuteEliminarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteEliminarCommand));
 		NavigationCommand = new RelayCommand<string>(ExecuteNavigationCommand, CanExecuteNavigationCommand);
 	}
@@ -136,14 +148,19 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	/// </summary>
 	private bool CoincideConFiltro(object item)
 	{
-		if (string.IsNullOrWhiteSpace(SearchedText))
-		{
-			return true;
-		}
-
 		if (item is not LegajoDocenteViewModel docente)
 		{
 			return false;
+		}
+
+		if (!MostrarDesafectados && !docente.EstaActivo)
+		{
+			return false;
+		}
+
+		if (string.IsNullOrWhiteSpace(SearchedText))
+		{
+			return true;
 		}
 
 		string filtro = SearchedText.Trim();
@@ -164,6 +181,18 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	partial void OnCargandoChanged(bool value) =>
 		OnPropertyChanged(nameof(Resumen));
+
+	partial void OnMostrarDesafectadosChanged(bool value)
+	{
+		// Un desafectado elegido que se oculta no puede seguir siendo el sujeto de la ficha.
+		if (!value && LegajoDocenteSeleccionado is { EstaActivo: false })
+		{
+			LegajoDocenteSeleccionado = null;
+		}
+
+		DocentesFiltrados.Refresh();
+		OnPropertyChanged(nameof(Resumen));
+	}
 	#endregion
 
 	#region CargarCommand
@@ -182,7 +211,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		try
 		{
-			var response = await _servicioDocentes.ListarDocentesActivosAsync();
+			var response = await _servicioDocentes.ListarDocentesAsync();
 
 			LegajosDocentes.Clear();
 			foreach (var legajoDocente in response)
@@ -211,8 +240,12 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	/// un borrado.
 	/// </remarks>
 	private bool CanExecuteDesafectarCommand() =>
-		LegajoDocenteSeleccionado is not null;
+		LegajoDocenteSeleccionado is { EstaActivo: true };
 
+	/// <remarks>
+	/// Pregunta primero a Core qué cerraría la baja. Si la va a rechazar, no se ofrece una
+	/// confirmación condenada a fallar: se explica qué hay que resolver antes, como en Eliminar.
+	/// </remarks>
 	private async Task ExecuteDesafectarCommandAsync()
 	{
 		if (LegajoDocenteSeleccionado is null)
@@ -222,13 +255,28 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		string nombre = LegajoDocenteSeleccionado.NombreCompleto;
 		string legajo = LegajoDocenteSeleccionado.Legajo;
+		var request = new DocenteIDRequest(LegajoDocenteSeleccionado.DocenteID);
+
+		ImpactoDesafectacionDocenteResponse impacto;
+		try
+		{
+			impacto = await _servicioDocentes.ConsultarImpactoDesafectacionDocenteAsync(request);
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "No se pudo averiguar qué cerraría la baja");
+			return;
+		}
+
+		if (impacto.EstaBloqueado)
+		{
+			_dialogService.MostrarAdvertencia(DescribirBloqueoDeDesafectacion(impacto, nombre), "No se puede desafectar");
+			return;
+		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
 				titulo: $"Desafectar a { nombre } del personal docente",
-				consecuencia: $"El legajo { legajo } se cierra con la fecha de hoy y queda inactivo. "
-							+ "No se borra nada: sus licencias, sus puestos y sus designaciones se "
-							+ "conservan, y el legajo sigue consultable. Para borrarlo del sistema "
-							+ "está la acción Eliminar.",
+				consecuencia: DescribirConsecuenciaDeDesafectacion(impacto, legajo),
 				verbo: "Desafectar")))
 		{
 			return;
@@ -236,7 +284,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		try
 		{
-			await _servicioDocentes.DesafectarDocenteAsync(new DocenteIDRequest(LegajoDocenteSeleccionado.DocenteID));
+			await _servicioDocentes.DesafectarDocenteAsync(request);
 			LegajoDocenteSeleccionado = null;
 
 			await ExecuteCargarCommandAsync();
@@ -246,6 +294,124 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		catch (Exception ex)
 		{
 			_dialogService.MostrarError(ex.Message, "No se pudo desafectar el docente");
+		}
+	}
+
+	/// <summary>Por qué <c>Core</c> va a rechazar la baja, y qué resolver antes. Un motivo por renglón.</summary>
+	internal static string DescribirBloqueoDeDesafectacion(ImpactoDesafectacionDocenteResponse impacto, string nombre)
+	{
+		var motivos = new List<string>();
+
+		if (impacto.DesignacionesVigentes > 0)
+		{
+			motivos.Add($"Tiene { Contar(impacto.DesignacionesVigentes, "designación vigente", "designaciones vigentes") } en cátedras: "
+					  + "hay que finalizarlas o reemplazarlas, porque la cátedra quedaría sin ocupante.");
+		}
+
+		if (impacto.DivisionesACargo > 0)
+		{
+			motivos.Add($"Es preceptor de { Contar(impacto.DivisionesACargo, "división", "divisiones") }: "
+					  + "hay que asignarles otro preceptor antes.");
+		}
+
+		if (impacto.EsElUltimoAdministrador)
+		{
+			motivos.Add("Tiene la única cuenta con rol Administrador, y un docente desafectado no ingresa al sistema: "
+					  + "hay que darle ese rol a otra cuenta antes.");
+		}
+
+		if (impacto.LicenciasAprobadasSinIniciar > 0)
+		{
+			motivos.Add($"Tiene { Contar(impacto.LicenciasAprobadasSinIniciar, "licencia aprobada", "licencias aprobadas") } que todavía no empezó: "
+					  + "una licencia aprobada se cierra con el reintegro, y antes de su inicio no hay reintegro que registrar.");
+		}
+
+		return $"{ nombre } no se puede desafectar todavía.\n\n• { string.Join("\n• ", motivos) }";
+	}
+
+	/// <summary>Qué cierra la baja, con las cifras exactas.</summary>
+	internal static string DescribirConsecuenciaDeDesafectacion(ImpactoDesafectacionDocenteResponse impacto, string legajo)
+	{
+		string cierre = $"El legajo { legajo } se cierra con la fecha de hoy y queda inactivo.";
+
+		var partes = new List<string>();
+
+		if (impacto.PuestosActivos > 0)
+		{
+			partes.Add($"{ Verbo(impacto.PuestosActivos, "se rescinde", "se rescinden") } { Contar(impacto.PuestosActivos, "puesto activo", "puestos activos") }");
+		}
+
+		if (impacto.PuestosPendientes > 0)
+		{
+			partes.Add($"{ Verbo(impacto.PuestosPendientes, "se elimina", "se eliminan") } { Contar(impacto.PuestosPendientes, "puesto pendiente", "puestos pendientes") }");
+		}
+
+		if (impacto.LicenciasPendientes > 0)
+		{
+			partes.Add($"{ Verbo(impacto.LicenciasPendientes, "se rechaza", "se rechazan") } { Contar(impacto.LicenciasPendientes, "licencia pendiente", "licencias pendientes") }");
+		}
+
+		if (impacto.LicenciasEnCurso > 0)
+		{
+			partes.Add($"{ Verbo(impacto.LicenciasEnCurso, "se finaliza", "se finalizan") } { Contar(impacto.LicenciasEnCurso, "licencia en curso", "licencias en curso") }, con hoy como reintegro");
+		}
+
+		string efectos = partes.Count switch
+		{
+			0 => string.Empty,
+			1 => $" Además, { partes[0] }.",
+			_ => $" Además, { string.Join(", ", partes.Take(partes.Count - 1)) } y { partes.Last() }."
+		};
+
+		return $"{ cierre }{ efectos } No se borra nada: el legajo sigue consultable y se puede reactivar. "
+			 + "Para borrarlo del sistema está la acción Eliminar.";
+	}
+
+	private static string Contar(int cantidad, string singular, string plural) =>
+		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+
+	private static string Verbo(int cantidad, string singular, string plural) =>
+		cantidad is 1 ? singular : plural;
+	#endregion
+
+	#region ReactivarCommand
+	private bool CanExecuteReactivarCommand() =>
+		LegajoDocenteSeleccionado is { EstaActivo: false };
+
+	/// <remarks>
+	/// Se confirma porque cambia el legajo a la vista de todos, aunque no destruye nada. Los
+	/// cargos no vuelven solos, y el diálogo lo dice para que nadie espere encontrarlos.
+	/// </remarks>
+	private async Task ExecuteReactivarCommandAsync()
+	{
+		if (LegajoDocenteSeleccionado is null)
+		{
+			return;
+		}
+
+		string nombre = LegajoDocenteSeleccionado.NombreCompleto;
+
+		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
+				titulo: $"Reactivar a { nombre }",
+				mensaje: $"El legajo { LegajoDocenteSeleccionado.Legajo } vuelve a estar abierto, con su alta original y sin fecha de baja. "
+					   + "Sus puestos anteriores no se reactivan: hay que cargarle los que ejerza ahora desde Puestos.",
+				verbo: "Reactivar")))
+		{
+			return;
+		}
+
+		try
+		{
+			await _servicioDocentes.ReactivarDocenteAsync(new DocenteIDRequest(LegajoDocenteSeleccionado.DocenteID));
+			LegajoDocenteSeleccionado = null;
+
+			await ExecuteCargarCommandAsync();
+
+			_dialogService.MostrarInformacion($"{ nombre } volvió al personal docente.", "Docente reactivado");
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "No se pudo reactivar el docente");
 		}
 	}
 	#endregion

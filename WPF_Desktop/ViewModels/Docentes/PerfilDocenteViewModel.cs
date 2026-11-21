@@ -64,6 +64,12 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
 	private bool _habilitarEditarDomicilio;
 
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(EditarCommand))]
+	[NotifyCanExecuteChangedFor(nameof(CancelarCommand))]
+	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
+	private bool _habilitarEditarIdentificacion;
+
 	#region Commands
 	public IAsyncRelayCommand CargarPerfilCommandAsync { get; }
 	public IAsyncRelayCommand CancelarCommand { get; }
@@ -149,7 +155,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	}
 
 	/// <summary>Hay un bloque con la edición abierta.</summary>
-	private bool HayBloqueAbierto => HabilitarEditarContacto || HabilitarEditarDomicilio || HabilitarEditarSexo;
+	private bool HayBloqueAbierto => HabilitarEditarContacto || HabilitarEditarDomicilio || HabilitarEditarSexo || HabilitarEditarIdentificacion;
 
 	#region EditarCommand
 	/// <summary>
@@ -160,7 +166,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	/// </summary>
 	private bool EditarCommandCanExecute(object? obj) => obj switch
 	{
-		"Contacto" or "Domicilio" or "Sexo" => !HayBloqueAbierto,
+		"Contacto" or "Domicilio" or "Sexo" or "Identificacion" => !HayBloqueAbierto,
 		_ => false
 	};
 
@@ -176,6 +182,9 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				break;
 			case "Sexo":
 				HabilitarEditarSexo = true;
+				break;
+			case "Identificacion":
+				HabilitarEditarIdentificacion = true;
 				break;
 			default:
 				_dialogService.MostrarError("El bloque pedido no existe en esta pantalla.", "No se pudo abrir la edición");
@@ -195,6 +204,8 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				return HabilitarEditarDomicilio;
 			case "Sexo":
 				return HabilitarEditarSexo;
+			case "Identificacion":
+				return HabilitarEditarIdentificacion;
 			default:
 				return false;
 		}
@@ -221,6 +232,10 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				HabilitarEditarSexo = false;
 
 				break;
+			case "Identificacion":
+				HabilitarEditarIdentificacion = false;
+
+				break;
 			default: return;
 		}
 	}
@@ -237,6 +252,8 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				return HabilitarEditarDomicilio;
 			case "Sexo":
 				return HabilitarEditarSexo;
+			case "Identificacion":
+				return HabilitarEditarIdentificacion;
 			default:
 				return false;
 		}
@@ -316,6 +333,25 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				catch (Exception ex)
 				{
 					_dialogService.MostrarError(ex.Message, "No se pudo guardar los datos personales");
+				}
+				break;
+
+			case "Identificacion":
+				try
+				{
+					// Legajo, CUIL y documento van juntos: el cuerpo del CUIL es el documento.
+					await _servicioDocentes.CorregirIdentificacionDocenteAsync(new CorregirIdentificacionDocenteRequest(
+						DocenteID: Docente.DocenteID,
+						Legajo: Docente.Legajo,
+						CUIL: Docente.CUIL,
+						Documento: Docente.InformacionPersonalDTO.DNI));
+
+					HabilitarEditarIdentificacion = false;
+					_dialogService.MostrarInformacion($"Legajo { Docente.Legajo }, CUIL { Docente.CUIL } y DNI { Docente.InformacionPersonalDTO.DNI }.", "Identificación guardada");
+				}
+				catch (Exception ex)
+				{
+					_dialogService.MostrarError(ex.Message, "No se pudo guardar la identificación");
 				}
 				break;
 		}

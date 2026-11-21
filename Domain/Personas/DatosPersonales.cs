@@ -112,6 +112,18 @@ public class DatosPersonales : ValueObject
 		return new(apellido, nombre, Documento, nuevoSexo, FechaNacimiento, Nacionalidad);
 	}
 
+	/// <summary>
+	/// Corrección de apellido, nombre y sexo en un solo paso. A diferencia de <see cref="CambiarSexo"/>,
+	/// no exige que el sexo cambie: el bloque de datos personales del perfil corrige un apellido mal
+	/// tipeado sin tocar el sexo, y con <c>CambiarSexo</c> eso lanzaba <c>SexoSinCambiosException</c>.
+	/// </summary>
+	internal DatosPersonales CorregirNombreYSexo(string apellido, string nombre, string sexo) =>
+		new(apellido, nombre, Documento, ConvertirSexo(sexo), FechaNacimiento, Nacionalidad);
+
+	/// <summary>Corrección del documento, con las mismas validaciones que el alta.</summary>
+	internal DatosPersonales CorregirDocumento(string documento) =>
+		new(Apellido, Nombre, documento, Sexo, FechaNacimiento, Nacionalidad);
+
 	public string NombreCompleto() => $"{Apellido}, {Nombre}";
 	
 	/// <summary>

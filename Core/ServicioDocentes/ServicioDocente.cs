@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Core.Shared.Seguridad;
 using Domain.Usuarios;
 using Domain.Usuarios.Exceptions;
+using EstadoLicencia = Domain.Licencias.Estado;
 
 namespace Core.ServicioDocentes;
 
@@ -83,7 +84,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 				DocenteID: docente.Id,
 				InformacionPersonalDTO: informacionPersonal,
 				DomicilioDTO: domicilio,
-				ContactoDTO: contacto);
+				ContactoDTO: contacto)
+			{
+				Legajo = docente.Legajo,
+				CUIL = docente.CUIL
+			};
 		}
 		catch (Exception ex)
 		{
@@ -123,6 +128,36 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			throw;
 		}
 	}*/
+
+	/// <summary>
+	/// Todos los legajos, activos y desafectados: el índice de docentes filtra en memoria. Sin él, un
+	/// desafectado desaparecía de la pantalla y no había cómo consultarlo ni reactivarlo.
+	/// </summary>
+	public async Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesAsync()
+	{
+		try
+		{
+			var docentes = await _unitOfWork.Docentes.BuscarTodosAsync();
+
+			return docentes
+				.Select(x =>
+					new LegajoDocenteResponse(
+						DocenteID: x.Id,
+						NombreCompleto: x.DatosPersonales.NombreCompleto(),
+						DNI: x.DatosPersonales.Documento,
+						CUIL: x.CUIL,
+						Legajo: x.Legajo,
+						FechaInicio: x.Periodo.FechaInicio,
+						FechaFin: x.Periodo.FechaFin,
+						Activo: x.Activo))
+				.ToList();
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"Excepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
 
 	public async Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesActivosAsync()
 	{
@@ -377,7 +412,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_logger.LogInformation($"Actualizando datos de sexo del docente...");
 
 			var unDocente = await BuscarDocentePorIDAsync(request.PersonaID);
-			unDocente.CambiarSexo(request.Apellido, request.Nombre, request.Sexo);
+
+			// CorregirNombreYSexo y no CambiarSexo: el bloque edita apellido, nombre y sexo juntos, y
+			// CambiarSexo rechazaba el guardado si el sexo no cambiaba, así que corregir sólo el
+			// nombre era imposible.
+			unDocente.CorregirNombreYSexo(request.Apellido, request.Nombre, request.Sexo);
 
 			_unitOfWork.Docentes.Modificar(unDocente);
 			await _unitOfWork.GuardarCambiosAsync();
@@ -392,10 +431,56 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	}
 
 	/// <summary>
-	/// Da de baja al docente conservando su legajo: cierra su período y lo marca inactivo. No borra
-	/// nada.
+	/// Corrige legajo, CUIL y documento de un docente ya registrado.
 	/// </summary>
 	/// <remarks>
+	/// La unicidad se controla contra los demás: el propio docente queda excluido, así que guardar sin
+	/// cambios no choca consigo mismo. El documento se compara contra todas las personas porque el
+	/// índice único es de la tabla persona, compartida con alumnos.
+	/// </remarks>
+	public async Task CorregirIdentificacionDocenteAsync(CorregirIdentificacionDocenteRequest request)
+	{
+		try
+		{
+			_sesion.Exigir(Permiso.GestionarDocentes);
+
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
+
+			if (await _unitOfWork.Docentes.ExisteLegajoAsync(request.Legajo, unDocente.Id))
+			{
+				throw new LegajoDocenteDuplicadoException();
+			}
+
+			if (await _unitOfWork.Docentes.ExisteCuilAsync(request.CUIL, unDocente.Id))
+			{
+				throw new CuilDocenteDuplicadoException();
+			}
+
+			if (await _unitOfWork.Docentes.ExisteDocumentoDeOtraPersonaAsync(request.Documento, unDocente.Id))
+			{
+				throw new DocumentoDocenteDuplicadoException();
+			}
+
+			unDocente.CorregirIdentificacion(request.Legajo, request.CUIL, request.Documento);
+
+			_unitOfWork.Docentes.Modificar(unDocente);
+			await _unitOfWork.GuardarCambiosAsync();
+
+			_logger.LogInformation($"Identificación del docente { unDocente.Id } corregida.");
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// Da de baja al docente conservando su legajo: cierra su período, sus puestos y sus licencias
+	/// abiertas, y lo marca inactivo. No borra nada que tenga historia.
+	/// </summary>
+	/// <remarks>
+	/// <para>
 	/// Es exactamente lo que hacía <c>QuitarDocenteAsync</c>, con el nombre que le corresponde. Ese
 	/// método decía "quitar" y tenía el borrado real comentado en la línea de al lado
 	/// (<c>// _unitOfWork.Docentes.Eliminar(docenteID);</c>): un soft delete con nombre de borrado,
@@ -403,6 +488,18 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	/// <em>eliminar</em> sea siempre borrado físico y que el soft delete lleve una palabra de negocio
 	/// propia — acá, <em>desafectar</em>, que es la que ya usaba el dominio
 	/// (<c>Docente.Desafectar()</c>, con su <c>DocenteDesafectadoDomainEvent</c>).
+	/// </para>
+	/// <para>
+	/// <strong>Rechaza lo que cruza a otros agregados y no se puede cerrar solo</strong>, con el mismo
+	/// criterio que el borrado: designaciones vigentes (la cátedra quedaría sin ocupante sin pasar por
+	/// sus reglas), divisiones a cargo como preceptor, la única cuenta de administrador (el desafectado
+	/// ya no ingresa) y una licencia aprobada que todavía no empezó (no tiene reintegro que registrar).
+	/// Antes no tenía ninguna guarda y era más permisiva que el borrado físico.
+	/// </para>
+	/// <para>
+	/// Lo que sí se cierra solo: los puestos, dentro de <c>Docente.Desafectar()</c>, y las licencias
+	/// pendientes o en curso, en el handler de <c>DocenteDesafectadoDomainEvent</c>, en el mismo guardado.
+	/// </para>
 	/// </remarks>
 	public async Task DesafectarDocenteAsync(DocenteIDRequest request)
 	{
@@ -411,12 +508,112 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
 			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
+
+			var impacto = await EvaluarDesafectacionAsync(unDocente);
+			if (impacto.DesignacionesVigentes > 0)
+			{
+				throw new DesafectacionConDesignacionesVigentesException();
+			}
+
+			if (impacto.DivisionesACargo > 0)
+			{
+				throw new DesafectacionDePreceptorException();
+			}
+
+			if (impacto.EsElUltimoAdministrador)
+			{
+				throw new DesafectacionDelUltimoAdministradorException();
+			}
+
+			if (impacto.LicenciasAprobadasSinIniciar > 0)
+			{
+				throw new DesafectacionConLicenciaAprobadaFuturaException();
+			}
+
 			unDocente.Desafectar();
 
 			_unitOfWork.Docentes.Modificar(unDocente);
 			await _unitOfWork.GuardarCambiosAsync();
 
 			_logger.LogInformation($"Docente { unDocente.Id } desafectado.");
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// Qué cerraría la desafectación del docente, y qué la impide si algo la impide.
+	/// </summary>
+	/// <remarks>
+	/// Lectura con guarda de permiso, como la del impacto de eliminación: existe sólo para servir a la baja.
+	/// </remarks>
+	public async Task<ImpactoDesafectacionDocenteResponse> ConsultarImpactoDesafectacionDocenteAsync(DocenteIDRequest request)
+	{
+		try
+		{
+			_sesion.Exigir(Permiso.GestionarDocentes);
+
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
+
+			return await EvaluarDesafectacionAsync(unDocente);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// Única cuenta de lo que bloquea y de lo que cierra la baja: la usan la consulta del diálogo y
+	/// las guardas del caso de uso, para que la pantalla no prometa algo que Core rechaza.
+	/// </summary>
+	private async Task<ImpactoDesafectacionDocenteResponse> EvaluarDesafectacionAsync(Docente unDocente)
+	{
+		var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(unDocente.Id);
+		var designacionesVigentes = catedras.SelectMany(x => x.SituacionesRevista)
+											.Count(x => x.DocenteID.Equals(unDocente.Id) && x.EsCargoVigente());
+
+		var divisiones = await _unitOfWork.Divisiones.BuscarPorPreceptorAsync(unDocente.Id);
+
+		var usuario = await _unitOfWork.Usuarios.BuscarPorDocenteAsync(unDocente.Id);
+		var esElUltimoAdministrador = usuario is not null
+								   && usuario.Roles.Any(x => x.Id == Rol.Admin.Id)
+								   && await _unitOfWork.Usuarios.ContarUsuariosConRolAsync(Rol.Admin.Id) <= 1;
+
+		var licencias = await _unitOfWork.Licencias.BuscarLicenciasDeDocenteAsync(unDocente.Id);
+		var aprobadas = licencias.Where(x => x.Estado == EstadoLicencia.Activa).ToList();
+
+		return new ImpactoDesafectacionDocenteResponse(
+			DesignacionesVigentes: designacionesVigentes,
+			DivisionesACargo: divisiones.Count,
+			EsElUltimoAdministrador: esElUltimoAdministrador,
+			LicenciasAprobadasSinIniciar: aprobadas.Count(x => !x.Periodo.HaIniciado()),
+			PuestosActivos: unDocente.Puestos.Count(x => x.Estado == EstadoPuesto.Activo),
+			PuestosPendientes: unDocente.Puestos.Count(x => x.Estado == EstadoPuesto.Pendiente),
+			LicenciasPendientes: licencias.Count(x => x.Estado == EstadoLicencia.Pendiente),
+			LicenciasEnCurso: aprobadas.Count(x => x.Periodo.HaIniciado()));
+	}
+
+	/// <summary>
+	/// Reincorpora a un docente desafectado. Sus cargos no vuelven solos: se cargan de nuevo.
+	/// </summary>
+	public async Task ReactivarDocenteAsync(DocenteIDRequest request)
+	{
+		try
+		{
+			_sesion.Exigir(Permiso.GestionarDocentes);
+
+			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
+			unDocente.Reactivar();
+
+			_unitOfWork.Docentes.Modificar(unDocente);
+			await _unitOfWork.GuardarCambiosAsync();
+
+			_logger.LogInformation($"Docente { unDocente.Id } reactivado.");
 		}
 		catch (Exception ex)
 		{
@@ -806,6 +1003,30 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_sesion.Exigir(Permiso.GestionarDocentes);
 
 			var unDocente = await BuscarDocentePorIDAsync(request.DocenteID);
+
+			// Lo que se apoya en el cargo vive en otros agregados: revocarlo dejaba a un preceptor
+			// sin puesto a cargo de su división, o a un profesor sin puesto designado en sus cátedras.
+			var posicion = unDocente.Puestos.FirstOrDefault(x => x.Id == request.PuestoID)?.Posicion;
+			if (posicion == Posicion.Preceptor)
+			{
+				var divisiones = await _unitOfWork.Divisiones.BuscarPorPreceptorAsync(unDocente.Id);
+				if (divisiones.Count > 0)
+				{
+					throw new RevocacionDePuestoDePreceptorEnUsoException();
+				}
+			}
+
+			if (posicion == Posicion.Profesor)
+			{
+				var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(unDocente.Id);
+				var vigentes = catedras.SelectMany(x => x.SituacionesRevista)
+									   .Any(x => x.DocenteID.Equals(unDocente.Id) && x.EsCargoVigente());
+				if (vigentes)
+				{
+					throw new RevocacionDePuestoDeProfesorEnUsoException();
+				}
+			}
+
 			unDocente.RescindirCargoDocente(request.PuestoID, request.FechaFin);
 
 			_logger.LogInformation($"\nRevocando puesto docente...\nPuestoID: {request.PuestoID}");

@@ -9,6 +9,7 @@ public interface IServicioDocente
 	Task<PerfilDocenteResponse> VerPerfilDocenteAsync(DocenteIDRequest request);
 
 	//LegajoDocenteResponse BuscarLegajoDocentePorDNI(string documento);
+	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesAsync();
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesActivosAsync();
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> BuscarDocenteSegunNombreCompletoAsync(NombreCompletoRequest request);
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarPreceptoresActivosAsync();
@@ -18,7 +19,10 @@ public interface IServicioDocente
 	Task ActualizarContacto(CambiarContactoRequest request);
 	Task ActualizarDomicilio(CambiarDomicilioRequest request);
 	Task ActualizarSexo(CambiarSexoRequest request);
+	Task CorregirIdentificacionDocenteAsync(CorregirIdentificacionDocenteRequest request);
 	Task DesafectarDocenteAsync(DocenteIDRequest request);
+	Task<ImpactoDesafectacionDocenteResponse> ConsultarImpactoDesafectacionDocenteAsync(DocenteIDRequest request);
+	Task ReactivarDocenteAsync(DocenteIDRequest request);
 	Task EliminarDocenteAsync(DocenteIDRequest request);
 	Task<ImpactoEliminacionDocenteResponse> ConsultarImpactoEliminacionDocenteAsync(DocenteIDRequest request);
 

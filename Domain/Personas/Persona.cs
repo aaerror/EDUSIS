@@ -65,6 +65,21 @@ public abstract class Persona : Entity
 	{
 		DatosPersonales = DatosPersonales.CambiarSexo(apellido, nombre, sexo);
 	}
+
+	/// <inheritdoc cref="DatosPersonales.CorregirNombreYSexo"/>
+	public void CorregirNombreYSexo(string apellido, string nombre, string sexo)
+	{
+		DatosPersonales = DatosPersonales.CorregirNombreYSexo(apellido, nombre, sexo);
+	}
+
+	/// <summary>
+	/// Corrige el documento. Es <c>protected</c>: cada tipo de persona decide qué más arrastra el
+	/// cambio (el docente, su CUIL).
+	/// </summary>
+	protected void CorregirDocumento(string documento)
+	{
+		DatosPersonales = DatosPersonales.CorregirDocumento(documento);
+	}
 	#endregion
 
 	#region Domicilio

@@ -37,7 +37,7 @@
 									Margin="0 0 0 20"
 									Ruta="{ Binding Path=Ruta }"
 									Titulo="Perfil del docente"
-									Subtitulo="Datos personales, contacto y domicilio. Cada bloque se edita por separado."/>
+									Subtitulo="Identificación, datos personales, contacto y domicilio. Cada bloque se edita por separado."/>
 
 		<Border Grid.Row="1" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
 			<Grid>
@@ -74,6 +74,82 @@
 							</TextBlock>
 						</StackPanel>
 					</StackPanel>
+					<!--#endregion-->
+
+					<!--#region IDENTIFICACIÓN
+						Legajo, CUIL y DNI se corrigen juntos porque el cuerpo del CUIL es el DNI:
+						corregir uno sin el otro los desalinea. Antes no había forma de corregirlos
+						y un error de tipeo del alta obligaba a eliminar el legajo.
+					-->
+					<GroupBox Header="IDENTIFICACIÓN" Style="{ StaticResource ResourceKey=Seccion.ConAccion }">
+						<GroupBox.Tag>
+							<Button Command="{ Binding Path=EditarCommand }"
+									CommandParameter="Identificacion"
+									Style="{ StaticResource ResourceKey=Btn.Terciario }"
+									ToolTip="Corregir legajo, CUIL y DNI"
+									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+								<StackPanel Orientation="Horizontal">
+									<fa:IconBlock FontSize="11"
+												  Icon="Pen"
+												  Margin="0 0 8 0"
+												  VerticalAlignment="Center"/>
+									<TextBlock Text="Editar" VerticalAlignment="Center"/>
+								</StackPanel>
+							</Button>
+						</GroupBox.Tag>
+
+						<StackPanel>
+							<Grid IsEnabled="{ Binding Path=HabilitarEditarIdentificacion, Mode=OneWay }">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="*"/>
+								</Grid.ColumnDefinitions>
+
+								<HeaderedContentControl Grid.Column="0"
+														Header="Legajo"
+														Style="{ StaticResource ResourceKey=Campo.Izquierda }">
+									<TextBox MaxLength="6"
+											 Tag="6 dígitos"
+											 Text="{ Binding Path=Docente.Legajo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+											 Style="{ StaticResource ResourceKey=Txb.Campo }"/>
+								</HeaderedContentControl>
+
+								<HeaderedContentControl Grid.Column="1"
+														Header="CUIL"
+														Style="{ StaticResource ResourceKey=Campo.Centro }">
+									<TextBox MaxLength="11"
+											 Tag="11 dígitos, sin guiones"
+											 Text="{ Binding Path=Docente.CUIL, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+											 Style="{ StaticResource ResourceKey=Txb.Campo }"/>
+								</HeaderedContentControl>
+
+								<HeaderedContentControl Grid.Column="2"
+														Header="DNI"
+														Style="{ StaticResource ResourceKey=Campo.Derecha }">
+									<TextBox MaxLength="8"
+											 Tag="7 u 8 dígitos"
+											 Text="{ Binding Path=Docente.InformacionPersonalDTO.DNI, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+											 Style="{ StaticResource ResourceKey=Txb.Campo }"/>
+								</HeaderedContentControl>
+							</Grid>
+
+							<StackPanel HorizontalAlignment="Right"
+										Margin="0 0 0 8"
+										Orientation="Horizontal"
+										Visibility="{ Binding Path=HabilitarEditarIdentificacion, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=visibilidad } }">
+								<Button Command="{ Binding Path=CancelarCommand }"
+										CommandParameter="Identificacion"
+										Content="Cancelar"
+										Margin="0 0 8 0"
+										Style="{ StaticResource ResourceKey=Btn.Terciario }"/>
+								<Button Command="{ Binding Path=GuardarCommand }"
+										CommandParameter="Identificacion"
+										Content="Guardar cambios"
+										Style="{ StaticResource ResourceKey=Btn.Primario }"/>
+							</StackPanel>
+						</StackPanel>
+					</GroupBox>
 					<!--#endregion-->
 
 					<!--#region DATOS PERSONALES-->

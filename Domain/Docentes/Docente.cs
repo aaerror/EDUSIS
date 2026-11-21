@@ -34,15 +34,7 @@ public sealed class Docente : Persona
 					string telefono)
 		: base(datosPersonales, domicilio, email, telefono)
 	{
-		if (datosPersonales.Edad() < 18)
-		{
-			throw new DocenteMenorDeEdadException();
-		}
-
-		if ((datosPersonales.Sexo.Equals(Sexo.Masculino) && datosPersonales.Edad() > 64) || (datosPersonales.Sexo.Equals(Sexo.Femenino) && datosPersonales.Edad() > 59))
-		{
-			throw new DocenteEnEdadJubilatoriaException();
-		}
+		ValidarEdadLaboral(datosPersonales);
 
 		if (fechaAlta.Date > Reloj.Hoy)
 		{
@@ -60,6 +52,23 @@ public sealed class Docente : Persona
 	public Docente(string legajo, string cuil, DateTime fechaAlta, DatosPersonales datosPersonales, Domicilio domicilio, string email, string telefono)
 		: this(legajo, cuil, fechaAlta, null, datosPersonales, domicilio, email, telefono) { }
 	#endregion
+
+	/// <summary>
+	/// Edad para estar en actividad: mayor de edad y por debajo de la edad jubilatoria. La exigen el
+	/// alta y la reactivación.
+	/// </summary>
+	private static void ValidarEdadLaboral(DatosPersonales datosPersonales)
+	{
+		if (datosPersonales.Edad() < 18)
+		{
+			throw new DocenteMenorDeEdadException();
+		}
+
+		if ((datosPersonales.Sexo.Equals(Sexo.Masculino) && datosPersonales.Edad() > 64) || (datosPersonales.Sexo.Equals(Sexo.Femenino) && datosPersonales.Edad() > 59))
+		{
+			throw new DocenteEnEdadJubilatoriaException();
+		}
+	}
 
 	private void ValidarLegajo(string legajoDocente)
 	{
@@ -88,7 +97,37 @@ public sealed class Docente : Persona
 		return cuil.Replace("-", string.Empty);
 	}
 
+	/// <summary>
+	/// Corrige legajo, CUIL y documento con las mismas validaciones del alta. La unicidad la
+	/// controla Core contra los demás docentes y personas.
+	/// </summary>
+	/// <remarks>
+	/// Van juntos porque el cuerpo del CUIL es el documento: corregir uno sin el otro los
+	/// desalinea. Antes ninguno de los tres tenía mutador, y un error de tipeo en el alta sólo se
+	/// arreglaba eliminando el legajo, que borra sus licencias y su usuario.
+	/// </remarks>
+	public void CorregirIdentificacion(string legajo, string cuil, string documento)
+	{
+		ValidarLegajo(legajo);
+		var cuilNormalizado = NormalizarCuil(cuil);
+
+		CorregirDocumento(documento);
+		Legajo = legajo;
+		CUIL = cuilNormalizado;
+	}
+
 	#region Institucional
+	/// <summary>
+	/// Baja institucional: cierra el legajo hoy y, con él, sus cargos. Los activos se rescinden con
+	/// la fecha de hoy (los ya vencidos conservan su fin) y los pendientes se eliminan, porque nunca
+	/// entraron en vigencia.
+	/// </summary>
+	/// <remarks>
+	/// Los puestos son parte de este agregado, así que se cierran acá y no en un handler: antes la
+	/// baja dejaba los cargos activos y el docente seguía figurando como preceptor o profesor
+	/// disponible. Lo que pertenece a otros agregados (licencias, designaciones, divisiones) lo
+	/// resuelve Core con el evento y con sus guardas.
+	/// </remarks>
 	public void Desafectar()
 	{
 		if (!Activo)
@@ -96,9 +135,38 @@ public sealed class Docente : Persona
 			throw new DocenteInactivoException();
 		}
 
+		foreach (var activo in _puestos.Where(x => x.Estado == EstadoPuesto.Activo).ToList())
+		{
+			activo.Rescindir(Reloj.Hoy);
+		}
+
+		_puestos.RemoveAll(x => x.Estado == EstadoPuesto.Pendiente);
+
 		Periodo = Periodo.ActualizarFechaFin(Reloj.Hoy);
 		Activo = false;
 		AgregarEvento(new DocenteDesafectadoDomainEvent(Id));
+	}
+
+	/// <summary>
+	/// Reincorpora a un docente desafectado: el legajo vuelve a estar abierto, con su alta original
+	/// y sin fecha de baja. Los cargos no vuelven solos: se cargan como cualquier puesto nuevo.
+	/// </summary>
+	/// <remarks>
+	/// La baja era de un solo sentido: un desafectado por error sólo se recuperaba eliminando el
+	/// legajo, que borra sus licencias y su usuario. Se vuelve a exigir la edad laboral del alta,
+	/// porque el docente pudo alcanzar la edad jubilatoria mientras estuvo de baja.
+	/// </remarks>
+	public void Reactivar()
+	{
+		if (Activo)
+		{
+			throw new DocenteActivoException();
+		}
+
+		ValidarEdadLaboral(DatosPersonales);
+
+		Periodo = RangoFechas.Create(Periodo.FechaInicio);
+		Activo = true;
 	}
 	#endregion
 
