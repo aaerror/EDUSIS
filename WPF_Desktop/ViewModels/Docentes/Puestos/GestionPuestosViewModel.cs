@@ -394,7 +394,10 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 				}
 				catch (Exception ex)
 				{
+					// El formulario queda abierto con lo cargado: antes se recargaba la lista y se
+					// cerraba también ante el rechazo, y el usuario perdía lo que había escrito.
 					_dialogService.MostrarError(ex.Message, esNuevo ? "No se pudo agregar el puesto" : "No se pudo actualizar el puesto");
+					return;
 				}
 
 				await ExecuteCargarPuestosDocentesAsync();
