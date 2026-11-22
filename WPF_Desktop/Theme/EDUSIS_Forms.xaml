@@ -412,7 +412,13 @@
 							<TabPanel IsItemsHost="True" Panel.ZIndex="1"/>
 						</Grid>
 
-						<ContentPresenter Grid.Row="1"
+						<!--
+							El nombre no es decorativo: TabItemAutomationPeer busca el contenido de la
+							pestaña elegida en PART_SelectedContentHost. Sin él, UI Automation (lectores
+							de pantalla, pruebas de UI) no ve ningún campo del formulario.
+						-->
+						<ContentPresenter x:Name="PART_SelectedContentHost"
+										  Grid.Row="1"
 										  ContentSource="SelectedContent"
 										  Margin="{ TemplateBinding Padding }"/>
 					</Grid>

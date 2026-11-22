@@ -232,6 +232,28 @@ public class TemaTests
 		});
 	}
 
+	/// <remarks>
+	/// <c>TabItemAutomationPeer</c> sólo expone el contenido de la pestaña elegida si la plantilla del
+	/// <c>TabControl</c> nombra a su presentador <c>PART_SelectedContentHost</c>. Sin ese nombre, los
+	/// formularios por pasos (alta de alumno y de docente) quedaban invisibles para UI Automation: un
+	/// lector de pantalla no leía ningún campo, y no se podía recorrer la pantalla de forma automatizada.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Las_pestanas_nombran_al_presentador_que_lee_UI_Automation()
+	{
+		EjecutarEnSTA(() =>
+		{
+			var recursos = ArmarAplicacion().Resources;
+
+			var pestanas = new TabControl { Style = (Style) recursos["Pestanas"] };
+			pestanas.ApplyTemplate();
+
+			pestanas.Template.FindName("PART_SelectedContentHost", pestanas)
+					.ShouldBeOfType<ContentPresenter>("sin ese nombre UI Automation no ve el contenido de la pestaña elegida");
+		});
+	}
+
 	#region Infraestructura
 	private static IEnumerable<DependencyObject> Descendientes(DependencyObject raiz)
 	{
