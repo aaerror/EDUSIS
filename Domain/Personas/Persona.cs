@@ -161,13 +161,23 @@ public abstract class Persona : Entity
 
 	private void RegistrarTelefono(string unTelefono)
 	{
-		if (!EsTelefonoValido(unTelefono))
+		var normalizado = NormalizarTelefono(unTelefono);
+
+		if (!EsTelefonoValido(normalizado))
 		{
 			throw new FormatoTelefonoInvalidoException();
 		}
 
-		Telefono = unTelefono;
+		Telefono = normalizado;
 	}
+
+	/// <summary>
+	/// Quita los separadores habituales (espacio, guion, punto) y deja sólo los dígitos que valida la
+	/// expresión. Sin esto "351 555 1234" —el formato que el formulario muestra de ejemplo— se
+	/// rechazaba al confirmar el alta.
+	/// </summary>
+	private static string NormalizarTelefono(string unTelefono) =>
+		Regex.Replace(unTelefono, @"[\s\.-]", string.Empty);
 
 	public void CambiarTelefono(string unTelefono) => RegistrarTelefono(unTelefono);
 	#endregion
