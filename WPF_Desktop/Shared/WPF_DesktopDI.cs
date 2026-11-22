@@ -263,8 +263,9 @@ internal static class WPF_DesktopDI
 		services.AddTransient<RegistrarCursosViewModel>(provider =>
 			new RegistrarCursosViewModel(provider.GetRequiredService<IServicioCurso>(),
 										 provider.GetRequiredService<IDialogService>(),
-										 Navegacion<GestionCursosViewModel, MainWindowNavigationStore>(provider)));
-										 
+										 Navegacion<GestionCursosViewModel, MainWindowNavigationStore>(provider),
+										 provider.GetRequiredService<ISesionActual>()));
+
 		services.AddTransient<GestionCursantesViewModel>(provider =>
 			new GestionCursantesViewModel(provider.GetRequiredService<IServicioCursante>(),
 										  provider.GetRequiredService<IServicioMateria>(),

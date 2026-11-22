@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Core.ServicioCursos.DTOs.Requests;
 using Core.ServicioCursos;
+using Core.Shared.Seguridad;
+using Domain.Usuarios;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
@@ -16,6 +18,7 @@ internal partial class RegistrarCursosViewModel : ObservableValidator, IUbicacio
 	private readonly IServicioCurso _servicioCursos;
 	private readonly IDialogService _dialogService;
 	private readonly INavigationService _gestionCursosNavigationService;
+	private readonly ISesionActual _sesion;
 
 	[Required(AllowEmptyStrings=false)]
 	[NotifyDataErrorInfo]
@@ -32,11 +35,13 @@ internal partial class RegistrarCursosViewModel : ObservableValidator, IUbicacio
 
 	public RegistrarCursosViewModel(IServicioCurso servicioCursos,
 									IDialogService dialogService,
-									INavigationService<GestionCursosViewModel> gestionCursosNavigationService)
+									INavigationService<GestionCursosViewModel> gestionCursosNavigationService,
+									ISesionActual sesion)
 	{
 		_servicioCursos = servicioCursos;
 		_dialogService = dialogService;
 		_gestionCursosNavigationService = gestionCursosNavigationService;
+		_sesion = sesion;
 
 		Ruta = new[]
 		{
@@ -52,8 +57,10 @@ internal partial class RegistrarCursosViewModel : ObservableValidator, IUbicacio
 	#endregion
 
 	#region RegistrarCommand
+	// Mismo permiso que la guarda de RegistrarCurso en Core: sin él, el formulario se completaba
+	// para terminar en PermisoDenegadoException.
 	private bool CanExecuteRegistrarCommand() =>
-		!HasErrors;
+		_sesion.TienePermiso(Permiso.GestionarCursos) && !HasErrors;
 
 	/// <summary>
 	/// Da de alta el curso.

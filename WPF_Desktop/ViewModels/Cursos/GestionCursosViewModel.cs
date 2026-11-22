@@ -100,7 +100,7 @@ internal partial class GestionCursosViewModel : ObservableObject
 		CargarCursosCommandAsync = new AsyncRelayCommand(ExecuteCargarCursosCommandAsync);
 		EliminarCommandAsync = new AsyncRelayCommand<string>(ExecuteEliminarCommandAsync, _sesion.Permite<string>(Permiso.GestionarCursos, CanExecuteEliminarCommandAsync));
 		//NavigationCommand = new RelayCommand<string>(ExecuteNavigationCommand, CanExecuteNavigationCommand);
-		NavigationCommand = new RelayCommand<string>(ExecuteNavigationCommand);
+		NavigationCommand = new RelayCommand<string>(ExecuteNavigationCommand, CanExecuteNavegacionPorPermiso);
 
 		HabilitarMessage = false;
 	}
@@ -147,6 +147,14 @@ internal partial class GestionCursosViewModel : ObservableObject
 				return true;
 		}
 	}*/
+
+	/// <summary>
+	/// Sólo el alta de curso depende de permiso: Preceptoría llega a Cursos por
+	/// <c>CargarCalificaciones</c> y no tiene <c>GestionarCursos</c>, pero sí necesita Divisiones y
+	/// Diseño curricular para llegar a cursantes, asistencias y horarios.
+	/// </summary>
+	private bool CanExecuteNavegacionPorPermiso(string? destino) =>
+		destino is not "Curso" || _sesion.TienePermiso(Permiso.GestionarCursos);
 
 	private void ExecuteNavigationCommand(string? obj)
 	{

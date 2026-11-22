@@ -46,7 +46,7 @@ public class GestionCursosViewModelTests
 		public DialogServiceFalso Dialogos { get; } = new();
 		public GestionCursosViewModel ViewModel { get; }
 
-		public Contexto()
+		public Contexto(SesionFalsa? sesion = null)
 		{
 			DevolverImpacto();
 
@@ -55,7 +55,7 @@ public class GestionCursosViewModelTests
 												   NavegarARegistrarCurso,
 												   NavegarADivisiones,
 												   NavegarARegistrarMateria,
-												   CursoStore, new SesionFalsa());
+												   CursoStore, sesion ?? new SesionFalsa());
 		}
 
 		/// <summary>
@@ -187,6 +187,33 @@ public class GestionCursosViewModelTests
 		await contexto.ViewModel.EliminarCommandAsync.ExecuteAsync("Curso");
 
 		await contexto.ServicioCursos.DidNotReceive().EliminarCurso(Arg.Any<EliminarCursoRequest>());
+	}
+	#endregion
+
+	#region Habilitación por permiso de la navegación
+	/// <summary>
+	/// Preceptoría entra a Cursos por <c>CargarCalificaciones</c> y no tiene <c>GestionarCursos</c>: el botón
+	/// "Registrar curso" la llevaba a un alta que <c>Core</c> rechaza. Divisiones y Diseño curricular
+	/// siguen abiertos porque son el camino a cursantes, asistencias y horarios, que sí le corresponden.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Sin_GestionarCursos_registrar_curso_nace_gris_y_los_drill_downs_siguen_abiertos()
+	{
+		var contexto = new Contexto(new SesionFalsa(Domain.Usuarios.Permiso.CargarCalificaciones, Domain.Usuarios.Permiso.TomarAsistencia));
+
+		contexto.ViewModel.NavigationCommand.CanExecute("Curso").ShouldBeFalse();
+		contexto.ViewModel.NavigationCommand.CanExecute("Division").ShouldBeTrue();
+		contexto.ViewModel.NavigationCommand.CanExecute("Materia").ShouldBeTrue();
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Con_GestionarCursos_registrar_curso_esta_habilitado()
+	{
+		var contexto = new Contexto(new SesionFalsa(Domain.Usuarios.Permiso.GestionarCursos));
+
+		contexto.ViewModel.NavigationCommand.CanExecute("Curso").ShouldBeTrue();
 	}
 	#endregion
 }
