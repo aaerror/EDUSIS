@@ -800,7 +800,7 @@ internal sealed class Sembradora
 		await _unidadDeTrabajo.GuardarCambiosAsync();
 		_logger.LogInformation("Usuarios sembrados: {Cantidad}, uno por rol.", usuarios.Count);
 
-		await VerificarQueLosUsuariosPuedenIngresarAsync(cuentas.Select(cuenta => cuenta.Username));
+		await VerificarQueLosUsuariosPuedenIngresarAsync(cuentas.Select(cuenta => cuenta.Username).ToList());
 
 		return usuarios;
 	}
@@ -817,7 +817,7 @@ internal sealed class Sembradora
 	/// verifica de paso que el <c>AttachRange</c> de los roles hizo lo que debía: si hubiera
 	/// fallado, acá se leería un usuario sin roles.
 	/// </remarks>
-	private async Task VerificarQueLosUsuariosPuedenIngresarAsync(IEnumerable<string> usernames)
+	private async Task VerificarQueLosUsuariosPuedenIngresarAsync(IReadOnlyCollection<string> usernames)
 	{
 		foreach (var username in usernames)
 		{
@@ -840,7 +840,10 @@ internal sealed class Sembradora
 			}
 		}
 
-		_logger.LogInformation("Verificado: las cuatro cuentas validan su clave y tienen su rol asociado.");
+		// La cantidad sale de la lista recorrida: el texto fijo "cuatro" quedó viejo al pasar a seis cuentas.
+		_logger.LogInformation(
+			"Verificado: las {Cantidad} cuentas validan su clave y tienen su rol asociado.",
+			usernames.Count);
 	}
 	#endregion
 
