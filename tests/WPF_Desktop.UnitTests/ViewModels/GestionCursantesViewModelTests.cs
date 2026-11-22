@@ -248,6 +248,23 @@ public class GestionCursantesViewModelTests
 		_ = contexto.ServicioMateria.DidNotReceive().ListarMateriasSegunCurriculaAsync(Arg.Is<ListarMateriasSegunCurriculaRequest>(r => r.CurriculaID == contexto.CurriculaCerradaID));
 	}
 
+	/// <remarks>
+	/// Al recorrer la app la pantalla abría vacía con el ciclo lectivo ya puesto y el estado vacío
+	/// afirmaba "Ningún alumno cursa este ciclo lectivo en esta división": el listado sólo se pedía al
+	/// apretar Buscar.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Cargar_trae_el_listado_del_ciclo_lectivo_sin_apretar_Buscar()
+	{
+		var contexto = new Contexto();
+		contexto.DevolverCursantes(new CursanteResponse(Guid.NewGuid(), Guid.NewGuid(), "Perez, Ana", "30111222", 15, false));
+
+		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
+
+		contexto.ViewModel.Cursantes.Count.ShouldBe(1);
+	}
+
 	[Fact]
 	[Trait("Categoria", "Unidad")]
 	public async Task Cargar_nunca_pide_la_curricula_Guid_Empty()

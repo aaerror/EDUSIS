@@ -382,6 +382,13 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		}
 
 		await CargarDivisionesDestinoAsync();
+
+		// El ciclo lectivo ya viene del store: sin esto la pantalla abría vacía y el estado vacío
+		// afirmaba que nadie cursa la división hasta que se apretaba Buscar.
+		if (CanExecuteBuscar())
+		{
+			await BuscarCursantesAsync();
+		}
 	}
 
 	/// <summary>
