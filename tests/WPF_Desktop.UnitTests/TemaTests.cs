@@ -254,6 +254,25 @@ public class TemaTests
 		});
 	}
 
+	/// <remarks>
+	/// Las grillas son listados: ninguna usa la edición de celda. Sólo cinco declaraban
+	/// <c>IsReadOnly</c> por su cuenta, y en las demás (cursantes, entre otras) un doble clic
+	/// convertía el nombre del alumno en un cuadro de texto editable.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void La_grilla_es_de_solo_lectura()
+	{
+		EjecutarEnSTA(() =>
+		{
+			var recursos = ArmarAplicacion().Resources;
+
+			var grilla = new DataGrid { Style = (Style) recursos["Grilla"] };
+
+			grilla.IsReadOnly.ShouldBeTrue("una celda de listado no tiene que pasar a edición con doble clic");
+		});
+	}
+
 	#region Infraestructura
 	private static IEnumerable<DependencyObject> Descendientes(DependencyObject raiz)
 	{

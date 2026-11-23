@@ -211,6 +211,13 @@
 		<Setter Property="CanUserAddRows" Value="False"/>
 		<Setter Property="CanUserDeleteRows" Value="False"/>
 		<Setter Property="CanUserResizeRows" Value="False"/>
+		<!--
+			Toda grilla de la app es un listado. Sin esto, doble clic sobre una columna de texto
+			la pasaba a edición (el nombre del alumno se volvía un cuadro editable). Los controles
+			de un CellTemplate (casillas de la planilla) siguen respondiendo: IsReadOnly sólo
+			impide el modo edición de la celda.
+		-->
+		<Setter Property="IsReadOnly" Value="True"/>
 		<Setter Property="ColumnHeaderHeight" Value="32"/>
 		<Setter Property="GridLinesVisibility" Value="None"/>
 		<Setter Property="HeadersVisibility" Value="Column"/>
