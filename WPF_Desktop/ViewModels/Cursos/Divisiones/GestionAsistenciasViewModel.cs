@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Core.ServicioAsistencias;
 using Core.ServicioAsistencias.DTOs.Requests;
 using Core.ServicioAsistencias.DTOs.Responses;
+using Core.ServicioAsistencias.Exceptions;
 using Core.ServicioCursantes;
 using Core.ServicioCursantes.DTOs.Requests;
 using Core.ServicioDivisiones;
@@ -504,19 +505,19 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// EL <c>catch (NullReferenceException)</c> NO ES UN DESCUIDO. <c>ConsultarPlanillaAsync</c> no
-	/// distingue "no existe planilla para esa fecha" de un error real: su helper
-	/// <c>BuscarPlanillaAsync</c> lanza <c>NullReferenceException("Planilla de asistencia no
-	/// encontrada.")</c> como centinela cuando el repositorio no encuentra nada. Atrapar ese tipo
-	/// exacto —y sólo ese— es lo que convierte "todavía no hay planilla" en un <b>estado de pantalla</b>
-	/// (aviso + botón "Abrir planilla") en lugar de un cartel de error sobre algo que es perfectamente
-	/// normal a primera hora del día.
+	/// EL <c>catch (PlanillaNoEncontradaException)</c> NO ES UN DESCUIDO. <c>ConsultarPlanillaAsync</c>
+	/// lanza esa excepción cuando no hay planilla para la fecha. Atrapar ese tipo exacto —y sólo ese—
+	/// es lo que convierte "todavía no hay planilla" en un <b>estado de pantalla</b> (aviso + botón
+	/// "Abrir planilla") en lugar de un cartel de error sobre algo que es perfectamente normal a
+	/// primera hora del día.
 	/// </para>
 	/// <para>
 	/// Cualquier otra excepción sigue subiendo hasta el <c>catch</c> del comando y se muestra como
-	/// error, que es lo correcto. Si algún día <c>Core</c> devuelve <c>null</c> para la planilla
-	/// inexistente o le da una excepción propia (una <c>PlanillaNoEncontradaException</c>), <b>este
-	/// <c>catch</c> es el único lugar a cambiar</b>.
+	/// error, que es lo correcto. Antes <c>Core</c> usaba <c>NullReferenceException</c> como
+	/// centinela; cuando pasó a la excepción propia, este <c>catch</c> quedó atrapando el tipo viejo y
+	/// la pantalla mostraba un error al abrir cualquier división sin planilla del día. Si <c>Core</c>
+	/// vuelve a cambiar cómo informa la planilla inexistente, <b>este <c>catch</c> es el único lugar a
+	/// cambiar</b>, junto con <c>SinPlanilla()</c> de sus pruebas.
 	/// </para>
 	/// </remarks>
 	private async Task CargarPlanillaAsync()
@@ -543,7 +544,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 			planilla = await _servicioAsistencia.ConsultarPlanillaAsync(new ConsultarPlanillaRequest(DivisionID: divisionID,
 																									 Fecha: Fecha));
 		}
-		catch (NullReferenceException)
+		catch (PlanillaNoEncontradaException)
 		{
 			planilla = null;
 		}

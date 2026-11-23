@@ -1,6 +1,7 @@
 using Core.ServicioAsistencias;
 using Core.ServicioAsistencias.DTOs.Requests;
 using Core.ServicioAsistencias.DTOs.Responses;
+using Core.ServicioAsistencias.Exceptions;
 using Core.ServicioCursantes;
 using Core.ServicioCursantes.DTOs.Requests;
 using Core.ServicioCursantes.DTOs.Responses;
@@ -22,7 +23,7 @@ namespace WPF_Desktop.UnitTests.ViewModels;
 /// <summary>
 /// Cubre la pantalla nueva <see cref="GestionAsistenciasViewModel"/>: la planilla del dia que sale de
 /// <c>ConsultarPlanillaAsync</c> con los nombres que sale de <c>ListarCursantesAsync</c>, el estado
-/// "sin planilla" que el ViewModel traduce del centinela de Core, los cuatro marcados y que no se
+/// "sin planilla" que el ViewModel traduce de la excepción de Core, los cuatro marcados y que no se
 /// exponga ningun DTO de Core.
 /// </summary>
 public class GestionAsistenciasViewModelTests
@@ -102,13 +103,15 @@ public class GestionAsistenciasViewModelTests
 		}
 
 		/// <summary>
-		/// El centinela de Core: <c>BuscarPlanillaAsync</c> lanza <see cref="NullReferenceException"/>
-		/// cuando no hay planilla para esa fecha, y eso NO es un error para la pantalla.
+		/// Lo que lanza Core cuando no hay planilla para esa fecha (<c>BuscarPlanillaAsync</c>), y eso
+		/// NO es un error para la pantalla. Tiene que ser el mismo tipo que lanza <c>ServicioAsistencia</c>:
+		/// cuando Core cambió de centinela y este doble no, las pruebas siguieron en verde y la app
+		/// mostraba un error al abrir cualquier división sin planilla del día.
 		/// </summary>
 		public void SinPlanilla()
 		{
 			ServicioAsistencia.ConsultarPlanillaAsync(Arg.Any<ConsultarPlanillaRequest>())
-							  .Returns(Task.FromException<PlanillaAsistenciaResponse>(new NullReferenceException("Planilla de asistencia no encontrada.")));
+							  .Returns(Task.FromException<PlanillaAsistenciaResponse>(new PlanillaNoEncontradaException()));
 		}
 	}
 
@@ -230,8 +233,8 @@ public class GestionAsistenciasViewModelTests
 	public async Task Cargar_sin_planilla_deja_la_pantalla_en_estado_sin_planilla_y_no_muestra_ningun_error()
 	{
 		// Decision de la pantalla: "todavia no hay planilla para esta fecha" es un estado normal a
-		// primera hora del dia, no un error. Core no lo distingue de un fallo real —lo informa con
-		// NullReferenceException desde BuscarPlanillaAsync— y el ViewModel lo traduce a HayPlanilla.
+		// primera hora del dia, no un error. Core lo informa con PlanillaNoEncontradaException desde
+		// BuscarPlanillaAsync y el ViewModel lo traduce a HayPlanilla.
 		var contexto = new Contexto();
 		contexto.DevolverCursantes(CrearCursante("Perez, Ana"));
 		contexto.SinPlanilla();
@@ -253,8 +256,8 @@ public class GestionAsistenciasViewModelTests
 	[Trait("Categoria", "Unidad")]
 	public async Task Un_error_de_otro_tipo_al_cargar_si_se_muestra_por_el_dialogo_y_no_se_propaga()
 	{
-		// La contracara del test anterior: el catch de NullReferenceException es un centinela puntual,
-		// no un "no mostrar errores de la carga".
+		// La contracara del test anterior: el catch de PlanillaNoEncontradaException es puntual, no un
+		// "no mostrar errores de la carga".
 		var contexto = new Contexto();
 		contexto.ServicioAsistencia.ConsultarPlanillaAsync(Arg.Any<ConsultarPlanillaRequest>())
 								   .Returns(Task.FromException<PlanillaAsistenciaResponse>(new InvalidOperationException("sin conexion")));
