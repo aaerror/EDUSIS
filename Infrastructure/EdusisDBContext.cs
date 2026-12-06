@@ -33,7 +33,39 @@ public class EdusisDBContext : DbContext
 
 
 	public EdusisDBContext(DbContextOptions options)
-		: base(options) {}
+		: base(options)
+	{
+		AdjuntarDatosDeReferencia();
+	}
+
+	/// <summary>
+	/// Adjunta los seis <see cref="Rol"/> estáticos como <c>Unchanged</c> al nacer el contexto.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// EF admite una sola instancia por clave en cada contexto. Sin esto, una consulta que incluye
+	/// roles (la pantalla de Usuarios lista las cuentas con <c>Include(Roles)</c>) materializa
+	/// <em>otro</em> objeto <see cref="Rol"/> con el mismo Id que la instancia estática, y el caso de
+	/// uso que después crea una cuenta o asigna un rol con <c>Rol.DesdeId</c> falla en el
+	/// <c>Add</c> con "another instance with the same key value is already being tracked". La app
+	/// no podía crear cuentas ni asignar roles; las pruebas no lo veían porque lo hacían en un
+	/// contexto recién abierto.
+	/// </para>
+	/// <para>
+	/// Con los estáticos ya rastreados, la resolución de identidad de EF devuelve la instancia
+	/// estática en toda consulta con seguimiento, y el <c>Add</c> la encuentra conocida. Es seguro
+	/// compartirlas entre contextos porque <see cref="Rol"/> no tiene navegación inversa
+	/// (<c>WithMany()</c> en <c>UsuariosConfiguration</c>): EF nunca escribe sobre ellas. Si algún
+	/// día se le agrega una, esta decisión hay que revisarla.
+	/// </para>
+	/// </remarks>
+	private void AdjuntarDatosDeReferencia() =>
+		AttachRange(Domain.Usuarios.Rol.Admin,
+					Domain.Usuarios.Rol.Direccion,
+					Domain.Usuarios.Rol.Docente,
+					Domain.Usuarios.Rol.Secretaria,
+					Domain.Usuarios.Rol.Preceptoria,
+					Domain.Usuarios.Rol.SecretariaAcademica);
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -96,6 +128,10 @@ public class EdusisDBContext : DbContext
 	/// Resolverlo acá lo resuelve para todos: el consumidor sigue construyendo con la instancia
 	/// estática, que es lo natural, y la capa que conoce la persistencia es la que sabe que esa tabla
 	/// no se escribe. No afecta a <c>usuario_rol</c>, que es la relación y sí se inserta.
+	/// </para>
+	/// <para>
+	/// Con <see cref="AdjuntarDatosDeReferencia"/> los estáticos ya nacen <c>Unchanged</c>; esto
+	/// queda como red para un <see cref="Rol"/> que no sea uno de ellos.
 	/// </para>
 	/// </remarks>
 	private void NoInsertarDatosDeReferencia()
