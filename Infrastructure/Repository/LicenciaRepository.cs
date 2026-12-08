@@ -25,6 +25,19 @@ internal class LicenciaRepository : Repository<Licencia>, ILicenciaRepository
 			.OrderBy(x => x.Periodo.FechaInicio)
 			.ToListAsync();
 
+	public async Task<IReadOnlyCollection<Licencia>> BuscarAprobadasDeDocentesAsync(IEnumerable<Guid> docentesIDs)
+	{
+		var ids = docentesIDs.Distinct().ToList();
+		if (ids.Count == 0)
+		{
+			return Array.Empty<Licencia>();
+		}
+
+		return await _context.Licencias
+			.Where(x => ids.Contains(x.DocenteID) && x.Estado == Estado.Activa)
+			.ToListAsync();
+	}
+
 	/// <remarks>
 	/// Es <see cref="Licencia.SeSuperponeCon"/> y <see cref="Licencia.OcupaSuPeriodo"/> escritos para
 	/// que EF los traduzca: los dos extremos son días de licencia y un fin nulo no termina. La

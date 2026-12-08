@@ -123,4 +123,34 @@ public sealed class LicenciaRepositorioTests : BaseIntegracion
 
 		pendientes.Select(x => x.Id).ShouldBe(new[] { pendienteB.Id, pendienteA.Id });
 	}
+
+	/// <remarks>
+	/// La traducción a SQL del <c>Contains</c> sobre la lista de docentes, y que no filtre por
+	/// período: la aprobada que ya venció también viaja, porque <c>EstaActiva</c> se evalúa después.
+	/// </remarks>
+	[RequiereSqlServerFact]
+	public async Task BuscarAprobadasDeDocentesAsync_devuelve_las_aprobadas_de_esos_docentes_sin_filtrar_periodo()
+	{
+		var docenteA = await SembrarDocenteAsync();
+		var docenteB = await SembrarDocenteAsync();
+		var otroDocente = await SembrarDocenteAsync();
+
+		var enCursoA = new LicenciaBuilder().ConDocente(docenteA).Aprobada().Build();
+		var vencidaB = new LicenciaBuilder().ConDocente(docenteB).ConFechaInicio(DateTime.Today.AddDays(-30)).ConFechaFin(DateTime.Today.AddDays(-20)).Aprobada().Build();
+		var pendienteA = new LicenciaBuilder().ConDocente(docenteA).ConFechaInicio(DateTime.Today.AddDays(-60)).ConFechaFin(DateTime.Today.AddDays(-50)).Build();
+		var deOtro = new LicenciaBuilder().ConDocente(otroDocente).Aprobada().Build();
+
+		await using (var contexto = Fixture.CrearContexto())
+		{
+			contexto.AddRange(enCursoA, vencidaB, pendienteA, deOtro);
+			await contexto.SaveChangesAsync();
+		}
+
+		using var uow = CrearUnidadDeTrabajo();
+
+		var aprobadas = await uow.Licencias.BuscarAprobadasDeDocentesAsync(new[] { docenteA, docenteB, docenteA });
+
+		aprobadas.Select(x => x.Id).ShouldBe(new[] { enCursoA.Id, vencidaB.Id }, ignoreOrder: true);
+		(await uow.Licencias.BuscarAprobadasDeDocentesAsync(Array.Empty<Guid>())).ShouldBeEmpty();
+	}
 }

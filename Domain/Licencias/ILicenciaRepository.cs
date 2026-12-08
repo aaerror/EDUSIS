@@ -11,6 +11,16 @@ public interface ILicenciaRepository : IRepository<Licencia>
 	Task<IReadOnlyCollection<Licencia>> BuscarPendientesAsync();
 
 	/// <summary>
+	/// Las licencias aprobadas (<see cref="Estado.Activa"/>) de cualquiera de los docentes indicados,
+	/// en una sola consulta.
+	/// </summary>
+	/// <remarks>
+	/// No filtra por período: si la licencia está en curso lo decide <see cref="Licencia.EstaActiva"/>
+	/// sobre el resultado, para no duplicar en la consulta la regla de vigencia de <c>RangoFechas</c>.
+	/// </remarks>
+	Task<IReadOnlyCollection<Licencia>> BuscarAprobadasDeDocentesAsync(IEnumerable<Guid> docentesIDs);
+
+	/// <summary>
 	/// Si el docente ya tiene otra licencia que ocupa algún día de <paramref name="periodo"/>, según
 	/// <see cref="Licencia.SeSuperponeCon"/> y <see cref="Licencia.OcupaSuPeriodo"/>.
 	/// </summary>

@@ -13,8 +13,9 @@ namespace Core.ServicioCatedras.DTOs.Responses;
 /// </para>
 /// <para>
 /// <see cref="Ocupante"/> es el titular o interino vigente y <see cref="Suplente"/> el suplente
-/// vigente que lo reemplaza. Las tres combinaciones dicen qué falta: ninguno, designar; ocupante sin
-/// suplente, designar un suplente; suplente designado, ponerlo en funciones.
+/// vigente que lo reemplaza, salvo que esté de licencia: entonces viaja nulo, porque no se lo puede
+/// poner en funciones. Las tres combinaciones dicen qué falta: ninguno, designar; ocupante sin
+/// suplente disponible, designar un suplente; suplente disponible, ponerlo en funciones.
 /// </para>
 /// </remarks>
 public record CatedraSinDocenteEnFuncionesResponse(

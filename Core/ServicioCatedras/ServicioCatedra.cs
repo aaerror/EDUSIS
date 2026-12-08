@@ -85,21 +85,42 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 
 	/// <summary>
 	/// Proyecta cátedras sin docente en funciones con el rótulo completo de la división ("1° Año A")
-	/// y los nombres del ocupante y su suplente vigentes. Cuatro consultas para todo el listado.
+	/// y los nombres del ocupante y su suplente vigentes. Cinco consultas para todo el listado.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// Los cursos se traen todos: son un catálogo de pocas filas y la división sólo guarda su
 	/// identificador. La letra sola no alcanza, porque cada curso repite "A", "B"...
+	/// </para>
+	/// <para>
+	/// Un suplente con licencia en curso se informa como si no hubiera: la pantalla deduce del
+	/// suplente "poner en funciones al suplente", y <see cref="ValidarPuedeEstarEnFuncionesAsync"/>
+	/// rechaza a quien está de licencia. Pasa cuando la licencia la toma el propio suplente en
+	/// funciones; lo que falta entonces es designar un suplente, que <c>Catedra.Designar</c> admite
+	/// como reemplazo de esa suplencia.
+	/// </para>
 	/// </remarks>
 	private async Task<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>> MapearCatedrasSinDocenteAsync(IEnumerable<Catedra> catedras)
 	{
-		var cubiertas = catedras
+		var designadas = catedras
 			.Select(catedra =>
 			{
 				var ocupante = catedra.OcupanteVigente();
 				var suplente = ocupante is null ? null : catedra.SuplenteVigenteDe(ocupante.Id);
 				return (Catedra: catedra, Ocupante: ocupante, Suplente: suplente);
 			})
+			.ToList();
+
+		var suplentesDeLicencia = (await _unitOfWork.Licencias.BuscarAprobadasDeDocentesAsync(
+				designadas.Select(x => x.Suplente?.DocenteID).OfType<Guid>()))
+			.Where(x => x.EstaActiva())
+			.Select(x => x.DocenteID)
+			.ToHashSet();
+
+		var cubiertas = designadas
+			.Select(x => x.Suplente is not null && suplentesDeLicencia.Contains(x.Suplente.DocenteID)
+				? x with { Suplente = null }
+				: x)
 			.ToList();
 
 		var materias = await _unitOfWork.Materias.DescripcionesAsync(cubiertas.Select(x => x.Catedra.MateriaID));

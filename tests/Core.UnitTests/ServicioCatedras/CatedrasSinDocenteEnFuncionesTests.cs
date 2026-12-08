@@ -102,6 +102,45 @@ public class CatedrasSinDocenteEnFuncionesTests
 	}
 
 	/// <summary>
+	/// El suplente en funciones toma una licencia: la cátedra queda sin nadie y su suplente vigente es
+	/// el mismo docente de licencia. Informarlo lleva a "poner en funciones al suplente", que
+	/// <c>PonerEnFuncionesAsync</c> rechaza; lo que falta es designar otro.
+	/// </summary>
+	[Fact]
+	public async Task ListarCatedrasSinDocenteEnFuncionesAsync_no_informa_un_suplente_con_licencia_en_curso()
+	{
+		var titular = SembrarDocente();
+		var suplente = SembrarDocente();
+		var catedra = SembrarCatedra();
+		var designacionTitular = catedra.Designar(titular.Id, Cargo.Titular, DateTime.Today, null);
+		catedra.PonerEnFunciones(catedra.Designar(suplente.Id, Cargo.Suplente, DateTime.Today, DateTime.Today.AddDays(30), designacionTitular));
+		catedra.RelevarDeFunciones();
+		_host.UnidadDeTrabajo.LicenciasFake.Sembrar(new LicenciaBuilder().ConDocente(suplente.Id).Aprobada().Build());
+		var nombres = await _host.UnidadDeTrabajo.DocentesFake.NombresAsync(new[] { titular.Id });
+
+		var resultado = (await _servicio.ListarCatedrasSinDocenteEnFuncionesAsync()).ShouldHaveSingleItem();
+
+		resultado.Ocupante.ShouldBe(nombres[titular.Id]);
+		resultado.Suplente.ShouldBeNull();
+	}
+
+	/// <summary>Sólo la licencia en curso lo aparta: pendiente todavía no lo saca del aula.</summary>
+	[Fact]
+	public async Task ListarCatedrasSinDocenteEnFuncionesAsync_informa_al_suplente_con_licencia_pendiente()
+	{
+		var titular = SembrarDocente();
+		var suplente = SembrarDocente();
+		var catedra = SembrarCatedra();
+		var designacionTitular = catedra.Designar(titular.Id, Cargo.Titular, DateTime.Today, null);
+		catedra.Designar(suplente.Id, Cargo.Suplente, DateTime.Today, DateTime.Today.AddDays(30), designacionTitular);
+		_host.UnidadDeTrabajo.LicenciasFake.Sembrar(new LicenciaBuilder().ConDocente(suplente.Id).Build());
+
+		var resultado = (await _servicio.ListarCatedrasSinDocenteEnFuncionesAsync()).ShouldHaveSingleItem();
+
+		resultado.Suplente.ShouldNotBeNull();
+	}
+
+	/// <summary>
 	/// Lo que muestra Licencias al aprobar: las cátedras que el docente dejó sin cubrir, no las vacías
 	/// de otros ni aquellas donde su designación ya se cerró.
 	/// </summary>

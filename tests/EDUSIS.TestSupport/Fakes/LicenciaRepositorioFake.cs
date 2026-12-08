@@ -28,6 +28,16 @@ public sealed class LicenciaRepositorioFake : RepositorioEnMemoria<Licencia>, IL
 		return Task.FromResult(pendientes);
 	}
 
+	public Task<IReadOnlyCollection<Licencia>> BuscarAprobadasDeDocentesAsync(IEnumerable<Guid> docentesIDs)
+	{
+		var ids = docentesIDs.ToHashSet();
+		IReadOnlyCollection<Licencia> aprobadas = _entidades
+			.Where(x => ids.Contains(x.DocenteID) && x.Estado == Estado.Activa)
+			.ToList();
+
+		return Task.FromResult(aprobadas);
+	}
+
 	public Task<bool> ExisteSuperpuestaAsync(Guid docenteID, RangoFechas periodo, Guid licenciaExcluida) =>
 		Task.FromResult(_entidades.Any(x => x.DocenteID.Equals(docenteID)
 										 && !x.Id.Equals(licenciaExcluida)
