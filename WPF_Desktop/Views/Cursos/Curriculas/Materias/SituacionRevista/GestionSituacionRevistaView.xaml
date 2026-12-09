@@ -4,11 +4,12 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Cursos.Curriculas.Materias.SituacionRevista"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
 			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
-			 xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+			 xmlns:shared="clr-namespace:WPF_Desktop.Shared"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
-			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008">
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 shared:CargaDePantalla.Comando="{ Binding Path=CargarSituacionRevistasCommandAsync }">
 	<!--
 		DOCENTES DE LA CÁTEDRA — qué docente está designado, con qué cargo y quién está en aula.
 
@@ -39,11 +40,6 @@
 		<converters:CargoConverter x:Key="cargoConverter"/>
 	</UserControl.Resources>
 
-	<behaviors:Interaction.Triggers>
-		<behaviors:EventTrigger EventName="Loaded">
-			<behaviors:InvokeCommandAction Command="{ Binding Path=CargarSituacionRevistasCommandAsync }"/>
-		</behaviors:EventTrigger>
-	</behaviors:Interaction.Triggers>
 
 	<Grid Margin="28 24 28 24">
 		<Grid.RowDefinitions>

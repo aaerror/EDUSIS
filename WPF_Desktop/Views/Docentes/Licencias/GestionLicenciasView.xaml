@@ -5,11 +5,12 @@
 			 xmlns:vLicencias="clr-namespace:WPF_Desktop.Views.Docentes.Licencias"
 			 xmlns:vDocentesCatedras="clr-namespace:WPF_Desktop.Views.Docentes.Catedras"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
-			 xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+			 xmlns:shared="clr-namespace:WPF_Desktop.Shared"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
-			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008">
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 shared:CargaDePantalla.Comando="{ Binding Path=CargarLicenciasCommandAsync }">
 	<!--
 		LICENCIAS DEL DOCENTE.
 
@@ -37,11 +38,6 @@
 		crece con su contenido hasta el alto disponible, sólo los campos scrollean y el pie
 		queda siempre visible.
 	-->
-	<behaviors:Interaction.Triggers>
-		<behaviors:EventTrigger EventName="Loaded">
-			<behaviors:InvokeCommandAction Command="{ Binding Path=CargarLicenciasCommandAsync }"/>
-		</behaviors:EventTrigger>
-	</behaviors:Interaction.Triggers>
 
 	<Grid Margin="28 24 28 24">
 		<Grid.RowDefinitions>

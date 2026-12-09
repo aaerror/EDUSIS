@@ -4,12 +4,13 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Cursos.Divisiones"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
 			 xmlns:domainCalificaciones="clr-namespace:Domain.Cursantes.Calificaciones;assembly=Domain"
-			 xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+			 xmlns:shared="clr-namespace:WPF_Desktop.Shared"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
 			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
-			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008">
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 shared:CargaDePantalla.Comando="{ Binding Path=CargarCommandAsync }">
 	<!--
 		ALUMNOS DE LA DIVISIÓN.
 
@@ -57,11 +58,6 @@
 		</Style>
 	</UserControl.Resources>
 
-	<behaviors:Interaction.Triggers>
-		<behaviors:EventTrigger EventName="Loaded">
-			<behaviors:InvokeCommandAction Command="{ Binding Path=CargarCommandAsync }"/>
-		</behaviors:EventTrigger>
-	</behaviors:Interaction.Triggers>
 
 	<Grid Margin="28 24 28 24">
 		<Grid.RowDefinitions>

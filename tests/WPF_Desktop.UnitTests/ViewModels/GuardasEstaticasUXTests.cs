@@ -353,6 +353,30 @@ public class GuardasEstaticasUXTests
 		global::WPF_Desktop.Shared.Grados.Decir(nombre).ShouldBe(esperado);
 	#endregion
 
+	#region La carga de pantalla no cuelga de Loaded
+	/// <summary>
+	/// Ninguna vista dispara su carga con un <c>EventTrigger</c> sobre <c>Loaded</c>: va por
+	/// <c>CargaDePantalla.Comando</c>.
+	/// </summary>
+	/// <remarks>
+	/// Al elegir en el menú la pantalla que ya está abierta, el <c>DataTemplate</c> implícito no
+	/// cambia y WPF reutiliza la vista con el ViewModel nuevo: <c>Loaded</c> no vuelve a dispararse
+	/// y la pantalla queda vacía. <c>CargaDePantalla</c> también carga en ese cambio de
+	/// <c>DataContext</c>.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Ninguna_vista_carga_con_un_EventTrigger_sobre_Loaded()
+	{
+		var infractores = ArchivosDeVistas()
+			.Where(archivo => XamlVivo(archivo).Contains("EventName=\"Loaded\""))
+			.Select(NombreCorto)
+			.ToList();
+
+		infractores.ShouldBeEmpty("vistas que cargan con EventTrigger Loaded en lugar de CargaDePantalla.Comando");
+	}
+	#endregion
+
 	#region Infraestructura
 	private static XDocument Cargar(string rutaRelativa) =>
 		XDocument.Load(RaizDelRepositorio.Resolver(rutaRelativa));

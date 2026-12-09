@@ -365,7 +365,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 	/// La carga NO se dispara desde el constructor. El ViewModel se construye dentro de la factory
 	/// del <c>INavigationService</c>, donde no hay nada que atrape una excepción: una consulta que
 	/// falle ahí revienta la navegación en lugar de mostrar un cartel. Lo dispara la vista con
-	/// <c>Loaded</c>, igual que el resto de las pantallas de listado.
+	/// <c>CargaDePantalla.Comando</c>, igual que el resto de las pantallas de listado.
 	/// </remarks>
 	private async Task ExecuteCargarCommandAsync()
 	{
