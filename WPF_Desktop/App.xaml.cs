@@ -24,6 +24,9 @@ public partial class App : Application
 
 	public App()
 	{
+		// Primero que nada: después de crear el primer elemento, WPF ya no deja cambiar la cultura.
+		CulturaDeLaAplicacion.Aplicar();
+
 		AppHost = Host.CreateDefaultBuilder()
 			.ConfigureLogging(configuration =>
 				{
