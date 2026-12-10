@@ -222,4 +222,58 @@ public class GestionLicenciasViewModelTests
 		contexto.ViewModel.GuardarCommandAsync.CanExecute("Rechazar").ShouldBeTrue();
 		contexto.ViewModel.GuardarCommandAsync.CanExecute("Cancelar").ShouldBeFalse();
 	}
+
+	/// <remarks>
+	/// Regresión: en un alta el [Required] del artículo no se había evaluado, HasErrors era false y
+	/// la solicitud llegaba a Core sin artículo.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Registrar_una_licencia_nueva_exige_elegir_el_articulo()
+	{
+		var contexto = new Contexto();
+		contexto.ViewModel.RegistrarCommand.Execute("Nueva");
+
+		contexto.ViewModel.GuardarCommandAsync.CanExecute("Nueva").ShouldBeFalse();
+
+		contexto.ViewModel.LicenciaSeleccionada.Articulo = Articulo.AccidenteDeTrabajo;
+
+		contexto.ViewModel.GuardarCommandAsync.CanExecute("Nueva").ShouldBeTrue();
+	}
+
+	/// <remarks>
+	/// Regresión: el padre no escuchaba a la licencia seleccionada y el botón quedaba con el estado
+	/// del momento en que se la asignó.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Editar_la_licencia_seleccionada_vuelve_a_evaluar_el_guardado()
+	{
+		var contexto = new Contexto();
+		contexto.ViewModel.RegistrarCommand.Execute("Nueva");
+		var avisos = 0;
+		contexto.ViewModel.GuardarCommandAsync.CanExecuteChanged += (_, _) => avisos++;
+
+		contexto.ViewModel.LicenciaSeleccionada.Articulo = Articulo.AccidenteDeTrabajo;
+		contexto.ViewModel.LicenciaSeleccionada.Observacion = new string('x', 251);
+
+		avisos.ShouldBeGreaterThan(0);
+		contexto.ViewModel.GuardarCommandAsync.CanExecute("Nueva").ShouldBeFalse();
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Una_licencia_reemplazada_ya_no_reevalua_el_guardado()
+	{
+		var contexto = new Contexto();
+		contexto.ViewModel.RegistrarCommand.Execute("Nueva");
+		var anterior = contexto.ViewModel.LicenciaSeleccionada;
+		contexto.ViewModel.RegistrarCommand.Execute("Nueva");
+		var avisos = 0;
+		contexto.ViewModel.GuardarCommandAsync.CanExecuteChanged += (_, _) => avisos++;
+
+		anterior.Articulo = Articulo.AccidenteDeTrabajo;
+
+		avisos.ShouldBe(0);
+	}
 }

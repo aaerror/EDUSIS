@@ -246,6 +246,30 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		NotificarLicenciaEnCurso();
 	}
 
+	// "Nueva" y "Editar" leen el estado de la licencia seleccionada, que cambia cuando el usuario
+	// edita DENTRO de ella: el [NotifyCanExecuteChangedFor] de la propiedad sólo dispara al
+	// reemplazar la instancia, y el botón quedaba con el valor de ese momento. Se escuchan los dos
+	// eventos porque ErrorsChanged no alcanza: en un alta el [Required] del artículo nunca se
+	// evaluó, y elegirlo no borra ningún error, así que no lo dispara.
+	// La sobrecarga de dos parámetros suelta la instancia anterior para no dejarla suscripta.
+	partial void OnLicenciaSeleccionadaChanged(LicenciaViewModel? oldValue, LicenciaViewModel newValue)
+	{
+		if (oldValue is not null)
+		{
+			oldValue.ErrorsChanged -= AlCambiarLaLicenciaSeleccionada;
+			oldValue.PropertyChanged -= AlCambiarLaLicenciaSeleccionada;
+		}
+
+		if (newValue is not null)
+		{
+			newValue.ErrorsChanged += AlCambiarLaLicenciaSeleccionada;
+			newValue.PropertyChanged += AlCambiarLaLicenciaSeleccionada;
+		}
+	}
+
+	private void AlCambiarLaLicenciaSeleccionada(object? remitente, EventArgs argumentos) =>
+		GuardarCommandAsync.NotifyCanExecuteChanged();
+
 	partial void OnHabilitarDetalleLicenciasChanged(bool value) =>
 		NotificarLicenciaEnCurso();
 
@@ -262,6 +286,13 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 	private bool PuedeResolver() =>
 		LicenciaSeleccionada is not null
 		&& _sesion.TienePermiso(LicenciaSeleccionada.ResolucionAcademica ? Permiso.ResolverLicenciasAcademicas : Permiso.ResolverLicencias);
+
+	// El artículo se pide aparte de HasErrors: en una solicitud nueva su [Required] todavía no se
+	// evaluó, así que HasErrors es false sin artículo y la solicitud llegaba a Core vacía.
+	private bool SolicitudCompleta() =>
+		LicenciaSeleccionada is not null
+		&& LicenciaSeleccionada.Articulo is not null
+		&& !LicenciaSeleccionada.HasErrors;
 
 	// Un mismo comando con nueve parámetros y dos permisos distintos: la guarda va por caso y no
 	// envolviendo el CanExecute entero con Permite.
@@ -282,9 +313,9 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 			case "Indefinida":
 				return PuedeDeclararIndefinida;
 			case "Editar":
-				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarUpsert && HabilitarEdicion && LicenciaSeleccionada is not null && !LicenciaSeleccionada.HasErrors;
+				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarUpsert && HabilitarEdicion && SolicitudCompleta();
 			case "Nueva":
-				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarUpsert && HabilitarRegistro && LicenciaSeleccionada is not null && !LicenciaSeleccionada.HasErrors;
+				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarUpsert && HabilitarRegistro && SolicitudCompleta();
 			case "Eliminar":
 				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(Enum.GetName(Estado.Pendiente));
 			default:
