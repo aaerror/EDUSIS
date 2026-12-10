@@ -7,7 +7,9 @@ namespace WPF_Desktop.ViewModels.Shared;
 internal partial class ContactoViewModel : ObservableValidator
 {
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe especificar un número de telefono.")]
-	[RegularExpression(@"^(?:\+54|549)?(?:0?(\d{1,4}))?[\s\.-]?(\d{1,4})[\s\.-]?(\d{4})$", ErrorMessage = "El formato del número de teléfono es inválido.", MatchTimeoutInMilliseconds = 2500)]
+	// Sin expresión regular: el formato lo valida Persona al guardar (FormatoTelefonoInvalidoException),
+	// después de normalizar espacios, guiones y puntos. La que había acá era otro patrón y aceptaba o
+	// rechazaba números distintos de los del dominio.
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _telefono;

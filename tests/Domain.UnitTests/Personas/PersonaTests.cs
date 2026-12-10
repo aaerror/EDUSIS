@@ -112,6 +112,7 @@ public class PersonaTests
 	[InlineData("351 555 1234", "3515551234")]
 	[InlineData("11 5555-5555", "1155555555")]
 	[InlineData("0351-4123456", "03514123456")]
+	[InlineData("0351 15 5551234", "0351155551234")]
 	public void CambiarTelefono_admite_espacios_y_guiones_y_guarda_solo_los_digitos(string escrito, string guardado)
 	{
 		var persona = CrearPersona();
