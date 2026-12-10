@@ -3,7 +3,6 @@ using Core.ServicioLicencias.DTOs.Responses;
 using Domain.Licencias;
 using System.ComponentModel.DataAnnotations;
 using System;
-using WPF_Desktop.Validations;
 
 namespace WPF_Desktop.ViewModels.Docentes.Licencias;
 
@@ -53,7 +52,8 @@ internal partial class LicenciaViewModel : ObservableValidator
 
 	[Required(ErrorMessage = "Se debe ingresar la fecha de inicio de la licencia.")]
 	[DataType(DataType.Date, ErrorMessage = "Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
-	[DateBeforeThanToday(ErrorMessage = "La fecha de inicio no ser superior al día de hoy.")]
+	// Sin validación de fecha futura: es regla del dominio y la informa al guardar
+	// (FechaDeInicioDeLicenciaFuturaException). Repetirla acá dejaba dos reglas que podían divergir.
 	[NotifyPropertyChangedFor(nameof(FechaFin))]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
