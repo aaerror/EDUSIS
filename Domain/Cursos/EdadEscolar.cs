@@ -61,7 +61,7 @@ public static class EdadEscolar
 
 	/// <summary>Edad que se espera de un alumno en ese nivel y grado.</summary>
 	public static int EdadEsperada(NivelEducativo nivel, Grado grado) =>
-		EdadDeIngreso(nivel) + ((int)grado - 1);
+		EdadDeIngreso(nivel) + ((int) grado - 1);
 
 	/// <summary>Edad de ingreso al primer grado del nivel.</summary>
 	public static int EdadDeIngreso(NivelEducativo nivel) =>

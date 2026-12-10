@@ -242,8 +242,8 @@ public class AtribucionDeRolesTests
 		// docente, además, no puede aprobarse la propia.
 		foreach (var rol in new[] { Rol.Secretaria, Rol.Preceptoria, Rol.Docente })
 		{
-			rol.Tiene(Permiso.ResolverLicencias).ShouldBeFalse($"{ rol.Descripcion } no debería resolver licencias");
-			rol.Tiene(Permiso.ResolverLicenciasAcademicas).ShouldBeFalse($"{ rol.Descripcion } no debería resolver licencias académicas");
+			rol.Tiene(Permiso.ResolverLicencias).ShouldBeFalse($"{rol.Descripcion} no debería resolver licencias");
+			rol.Tiene(Permiso.ResolverLicenciasAcademicas).ShouldBeFalse($"{rol.Descripcion} no debería resolver licencias académicas");
 		}
 	}
 

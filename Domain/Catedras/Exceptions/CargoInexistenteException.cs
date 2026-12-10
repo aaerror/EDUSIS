@@ -6,9 +6,9 @@ public class CargoInexistenteException : Exception
 
 
 	public CargoInexistenteException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CargoInexistenteException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CargoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) { }
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

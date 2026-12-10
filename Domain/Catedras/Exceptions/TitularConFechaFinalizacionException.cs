@@ -16,9 +16,9 @@ public class TitularConFechaFinalizacionException : Exception
 
 
 	public TitularConFechaFinalizacionException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public TitularConFechaFinalizacionException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public TitularConFechaFinalizacionException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

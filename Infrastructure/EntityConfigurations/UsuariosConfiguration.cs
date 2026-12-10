@@ -38,12 +38,12 @@ internal class UsuariosConfiguration : IEntityTypeConfiguration<Usuario>
 			   .HasConstraintName("FK_USUARIO_DOCENTE")
 			   .IsRequired()
 			   .OnDelete(DeleteBehavior.Restrict);
-/*
-		builder.HasOne<Docente>()
-			   .WithOne()
-			   .HasPrincipalKey<Usuario>(x => x.DocenteID)
-			   .HasForeignKey<Docente>(x => x.Id)
-			   .HasConstraintName("FK_DOCENTE_USUARIO");*/
+		/*
+				builder.HasOne<Docente>()
+					   .WithOne()
+					   .HasPrincipalKey<Usuario>(x => x.DocenteID)
+					   .HasForeignKey<Docente>(x => x.Id)
+					   .HasConstraintName("FK_DOCENTE_USUARIO");*/
 
 		// 50 y no 18: el nombre de usuario ES el correo institucional del docente.
 		// RegistrarUsuarioAsync lo toma de Docente.Email —columna persona.email, varchar(50)— y

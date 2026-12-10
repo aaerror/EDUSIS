@@ -1,4 +1,4 @@
-﻿using Core.ServicioAutenticaciones.DTOs.Responses;
+using Core.ServicioAutenticaciones.DTOs.Responses;
 using Core.ServicioAutenticaciones.Exceptions;
 using Core.ServicioDocentes.Exceptions;
 using Core.ServicioUsuarios.Exceptions;
@@ -187,7 +187,7 @@ internal class ServicioUsuario : IServicio, IServicioUsuario
 			await _unitOfWork.Usuarios.AgregarAsync(usuario);
 			await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"Usuario creado correctamente con rol { rol.Descripcion }.");
+			_logger.LogInformation($"Usuario creado correctamente con rol {rol.Descripcion}.");
 		}
 		catch (Exception ex)
 		{
@@ -227,9 +227,9 @@ internal class ServicioUsuario : IServicio, IServicioUsuario
 			else
 			{
 				_logger.LogInformation($"Creando acceso para el docente {request.DocenteID}...");
-				
+
 				var usuario = new Usuario(docente.Id, docente.Email, salt, hash);
-				
+
 				await _unitOfWork.Usuarios.AgregarAsync(usuario);
 			}
 

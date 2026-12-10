@@ -18,7 +18,7 @@ public sealed class Alumno : Persona
 
 
 	private Alumno()
-		: base() {}
+		: base() { }
 
 	public Alumno(
 		string legajo,

@@ -1,4 +1,4 @@
-﻿using Core.ServicioDocentes.DTOs.Requests;
+using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.Exceptions;
 using Core.ServicioDocentes.DTOs.Responses;
 using Core.Shared.DTOs.Personas.Requests;
@@ -235,7 +235,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: { ex.Message }\n");
+			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -246,7 +246,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			var docentes = await _unitOfWork.Docentes.BuscarActivosAsync();
 
-			_logger.LogInformation($"Se encontraron { docentes.Count() } docentes activos.");
+			_logger.LogInformation($"Se encontraron {docentes.Count()} docentes activos.");
 
 			return docentes
 				.Select(x =>
@@ -263,7 +263,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: { ex.Message }\n");
+			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -275,7 +275,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			var docentes = await _unitOfWork.Docentes
 				.BuscarSegunNombreCompletoAsync(request.NombreCompleto);
 
-			var log = $"Se encontraron {docentes.Count()} docentes con coincidencias en el nombre completo.";	
+			var log = $"Se encontraron {docentes.Count()} docentes con coincidencias en el nombre completo.";
 			_logger.LogInformation(log);
 
 			return docentes
@@ -305,7 +305,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			var preceptores = await _unitOfWork.Docentes
 				.BuscarSegunPosicionAsync(Posicion.Preceptor);
 
-			_logger.LogInformation($"Se encontraron { preceptores.Count() } preceptores activos.");
+			_logger.LogInformation($"Se encontraron {preceptores.Count()} preceptores activos.");
 
 			return preceptores
 				.Select(x =>
@@ -322,7 +322,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: { ex.Message }\n");
+			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -376,7 +376,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 				_logger.LogInformation($"CUIL del docente ya registrado.");
 				throw new CuilDocenteDuplicadoException();
 			}
-			
+
 			var legajoYaRegistrado = await _unitOfWork.Docentes
 				.ExisteLegajoAsync(request.Legajo);
 			if (legajoYaRegistrado)
@@ -546,11 +546,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_unitOfWork.Docentes.Modificar(unDocente);
 			await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"Identificación del docente { unDocente.Id } corregida.");
+			_logger.LogInformation($"Identificación del docente {unDocente.Id} corregida.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -615,11 +615,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_unitOfWork.Docentes.Modificar(unDocente);
 			await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"Docente { unDocente.Id } desafectado.");
+			_logger.LogInformation($"Docente {unDocente.Id} desafectado.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -642,7 +642,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -693,11 +693,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_unitOfWork.Docentes.Modificar(unDocente);
 			await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"Docente { unDocente.Id } reactivado.");
+			_logger.LogInformation($"Docente {unDocente.Id} reactivado.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -801,7 +801,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 
 				await _unitOfWork.CommitTransactionAsync();
 
-				_logger.LogInformation($"Docente { unDocente.Id } eliminado: { divisiones.Count } divisiones quedaron sin preceptor, { licencias.Count } licencias borradas.");
+				_logger.LogInformation($"Docente {unDocente.Id} eliminado: {divisiones.Count} divisiones quedaron sin preceptor, {licencias.Count} licencias borradas.");
 			}
 			catch
 			{
@@ -811,7 +811,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -860,7 +860,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -911,7 +911,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -954,11 +954,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_unitOfWork.Docentes.Modificar(unDocente);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } registro modificado correctamente en el docente.");
+			_logger.LogInformation($"{result} registro modificado correctamente en el docente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -1001,11 +1001,11 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_unitOfWork.Docentes.Modificar(unDocente);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } registro modificado correctamente en el docente.");
+			_logger.LogInformation($"{result} registro modificado correctamente en el docente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

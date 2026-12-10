@@ -1,4 +1,4 @@
-﻿using Domain.Cursos;
+using Domain.Cursos;
 using Domain.Shared;
 
 namespace Core.ServicioCursos.DTOs.Responses;

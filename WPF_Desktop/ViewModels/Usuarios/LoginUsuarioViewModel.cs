@@ -26,13 +26,13 @@ internal partial class LoginUsuarioViewModel : ObservableValidator
 
 	[ObservableProperty]
 	[NotifyDataErrorInfo]
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar un correo electrónico.")]
-	[RegularExpression(@"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$", ErrorMessage="Correo electrónico inválido.", MatchTimeoutInMilliseconds=2500)]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar un correo electrónico.")]
+	[RegularExpression(@"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$", ErrorMessage = "Correo electrónico inválido.", MatchTimeoutInMilliseconds = 2500)]
 	private string _usuario = string.Empty;
 
 	[ObservableProperty]
 	[NotifyDataErrorInfo]
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar la clave de acceso para continuar.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar la clave de acceso para continuar.")]
 	private SecureString _clave;
 
 	/// <summary>

@@ -15,14 +15,14 @@ using System.Windows.Shapes;
 
 namespace WPF_Desktop.Views.Shared.Modal
 {
-    /// <summary>
-    /// Lógica de interacción para BuscarView.xaml
-    /// </summary>
-    public partial class BuscarView : UserControl
-    {
-        public BuscarView()
-        {
-            InitializeComponent();
-        }
-    }
+	/// <summary>
+	/// Lógica de interacción para BuscarView.xaml
+	/// </summary>
+	public partial class BuscarView : UserControl
+	{
+		public BuscarView()
+		{
+			InitializeComponent();
+		}
+	}
 }

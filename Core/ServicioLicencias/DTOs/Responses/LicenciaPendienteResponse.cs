@@ -1,4 +1,4 @@
-﻿using Domain.Licencias;
+using Domain.Licencias;
 
 namespace Core.ServicioLicencias.DTOs.Responses;
 

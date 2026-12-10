@@ -1,4 +1,4 @@
-﻿using Infrastructure.Documentos.Content;
+using Infrastructure.Documentos.Content;
 using iText.Kernel.Colors;
 using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
@@ -63,7 +63,7 @@ internal class FooterEventHandler : AbstractPdfDocumentEventHandler
 			.SetBorderTop(new SolidBorder(LINEA, 0.75f));
 
 		tabla.AddCell(Celda(_emisor, TextAlignment.LEFT));
-		tabla.AddCell(Celda($"Página { numeroPagina }", TextAlignment.RIGHT));
+		tabla.AddCell(Celda($"Página {numeroPagina}", TextAlignment.RIGHT));
 
 		return tabla;
 	}

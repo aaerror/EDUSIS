@@ -57,7 +57,7 @@ public class NivelEducativoConverterTests
 
 		Should.NotThrow(() => resultado = _converter.Convert("99", typeof(NivelEducativo), null!, CultureInfo.InvariantCulture));
 
-		resultado.ShouldBe((NivelEducativo)99);
+		resultado.ShouldBe((NivelEducativo) 99);
 	}
 
 	[Theory]
@@ -89,8 +89,8 @@ public class NivelEducativoConverterTests
 		// ((NivelEducativo)99).ToString() == "99", que Enum.Parse acepta como numérico.
 		object? resultado = null;
 
-		Should.NotThrow(() => resultado = _converter.ConvertBack((NivelEducativo)99, typeof(NivelEducativo), null!, CultureInfo.InvariantCulture));
+		Should.NotThrow(() => resultado = _converter.ConvertBack((NivelEducativo) 99, typeof(NivelEducativo), null!, CultureInfo.InvariantCulture));
 
-		resultado.ShouldBe((NivelEducativo)99);
+		resultado.ShouldBe((NivelEducativo) 99);
 	}
 }

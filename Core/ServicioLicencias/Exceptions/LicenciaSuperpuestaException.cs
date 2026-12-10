@@ -13,9 +13,9 @@ public class LicenciaSuperpuestaException : Exception
 
 
 	public LicenciaSuperpuestaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public LicenciaSuperpuestaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public LicenciaSuperpuestaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

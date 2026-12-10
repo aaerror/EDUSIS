@@ -1,3 +1,3 @@
-﻿namespace Core.Shared;
+namespace Core.Shared;
 
 public interface IServicio { }

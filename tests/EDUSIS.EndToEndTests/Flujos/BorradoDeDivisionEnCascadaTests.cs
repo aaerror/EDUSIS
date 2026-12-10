@@ -55,7 +55,7 @@ public sealed class BorradoDeDivisionEnCascadaTests : BaseE2E
 	{
 		await using var contexto = Fixture.CrearContexto();
 		return await contexto.Database
-			.SqlQueryRaw<int>($"SELECT COUNT(*) AS Value FROM { tabla }")
+			.SqlQueryRaw<int>($"SELECT COUNT(*) AS Value FROM {tabla}")
 			.SingleAsync();
 	}
 

@@ -310,7 +310,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 					await _servicioDocentes.ActualizarContacto(_cambiarContactoRequest);
 
 					HabilitarEditarContacto = false;
-					_dialogService.MostrarInformacion($"Teléfono { Docente.ContactoDTO.Telefono } y correo { Docente.ContactoDTO.Email }.", "Contacto guardado");
+					_dialogService.MostrarInformacion($"Teléfono {Docente.ContactoDTO.Telefono} y correo {Docente.ContactoDTO.Email}.", "Contacto guardado");
 				}
 				catch (Exception ex)
 				{
@@ -332,7 +332,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 					await _servicioDocentes.ActualizarDomicilio(_cambiarDomicilioRequest);
 
 					HabilitarEditarDomicilio = false;
-					_dialogService.MostrarInformacion($"{ Docente.DomicilioDTO.Calle } { Docente.DomicilioDTO.Altura }, { Docente.DomicilioDTO.Localidad }.", "Domicilio guardado");
+					_dialogService.MostrarInformacion($"{Docente.DomicilioDTO.Calle} {Docente.DomicilioDTO.Altura}, {Docente.DomicilioDTO.Localidad}.", "Domicilio guardado");
 				}
 				catch (Exception ex)
 				{
@@ -350,7 +350,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 					await _servicioDocentes.ActualizarSexo(_cambiarSexoRequest);
 
 					HabilitarEditarSexo = false;
-					_dialogService.MostrarInformacion($"{ Docente.InformacionPersonalDTO.Apellido }, { Docente.InformacionPersonalDTO.Nombre }.", "Datos personales guardados");
+					_dialogService.MostrarInformacion($"{Docente.InformacionPersonalDTO.Apellido}, {Docente.InformacionPersonalDTO.Nombre}.", "Datos personales guardados");
 				}
 				catch (Exception ex)
 				{
@@ -369,7 +369,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 						Documento: Docente.InformacionPersonalDTO.DNI));
 
 					HabilitarEditarIdentificacion = false;
-					_dialogService.MostrarInformacion($"Legajo { Docente.Legajo }, CUIL { Docente.CUIL } y DNI { Docente.InformacionPersonalDTO.DNI }.", "Identificación guardada");
+					_dialogService.MostrarInformacion($"Legajo {Docente.Legajo}, CUIL {Docente.CUIL} y DNI {Docente.InformacionPersonalDTO.DNI}.", "Identificación guardada");
 				}
 				catch (Exception ex)
 				{

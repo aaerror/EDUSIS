@@ -6,9 +6,9 @@ public class OcupanteConReemplazoException : Exception
 
 
 	public OcupanteConReemplazoException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public OcupanteConReemplazoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public OcupanteConReemplazoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

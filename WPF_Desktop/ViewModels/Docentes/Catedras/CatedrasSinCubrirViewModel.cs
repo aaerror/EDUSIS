@@ -77,7 +77,7 @@ internal partial class CatedrasSinCubrirViewModel : ObservableObject
 
 		Titulo = string.IsNullOrWhiteSpace(docente)
 			? "CÁTEDRAS QUE QUEDARON SIN DOCENTE EN FUNCIONES"
-			: $"CÁTEDRAS QUE { docente.ToUpper() } DEJÓ SIN DOCENTE EN FUNCIONES";
+			: $"CÁTEDRAS QUE {docente.ToUpper()} DEJÓ SIN DOCENTE EN FUNCIONES";
 		Catedras = new ObservableCollection<CatedraSinDocenteViewModel>(catedras.Select(x => new CatedraSinDocenteViewModel(x)));
 		Seleccionada = null;
 
@@ -96,7 +96,7 @@ internal partial class CatedrasSinCubrirViewModel : ObservableObject
 		{
 			0 => string.Empty,
 			1 => " Quedó 1 cátedra sin docente en funciones: está listada debajo.",
-			_ => $" Quedaron { cantidad } cátedras sin docente en funciones: están listadas debajo."
+			_ => $" Quedaron {cantidad} cátedras sin docente en funciones: están listadas debajo."
 		};
 
 	private void ExecuteAbrirCommand()

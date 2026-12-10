@@ -97,7 +97,7 @@ public static class RendimientoAcademico
 		var vigente = delPeriodo.Where(x => x.EsRecuperatorio).MaxBy(x => x.Fecha)
 					?? delPeriodo.Where(x => !x.EsRecuperatorio).MaxBy(x => x.Fecha);
 
-		return vigente is null ? null : (decimal)vigente.Nota!.Value;
+		return vigente is null ? null : (decimal) vigente.Nota!.Value;
 	}
 
 	/// <summary>
@@ -184,7 +184,7 @@ public static class RendimientoAcademico
 	{
 		var cierre = NotaDeCierre(calificaciones);
 
-		return cierre is not null && cierre >= (decimal)Calificacion.NOTA_APROBACION;
+		return cierre is not null && cierre >= (decimal) Calificacion.NOTA_APROBACION;
 	}
 
 	/// <summary>

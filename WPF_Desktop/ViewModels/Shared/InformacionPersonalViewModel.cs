@@ -8,23 +8,23 @@ namespace WPF_Desktop.ViewModels.Shared;
 
 internal partial class InformacionPersonalViewModel : ObservableValidator
 {
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el apellido.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar el apellido.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _apellido = string.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el nombre.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar el nombre.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _nombre = string.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el número de documento.")]
-	[RegularExpression(@"^(\d){8}$", ErrorMessage="Formato de número de documento inválido.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar el número de documento.")]
+	[RegularExpression(@"^(\d){8}$", ErrorMessage = "Formato de número de documento inválido.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _documentoNacionalIdentidad = string.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe seleccionar el sexo.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe seleccionar el sexo.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _sexo = string.Empty;
@@ -32,14 +32,14 @@ internal partial class InformacionPersonalViewModel : ObservableValidator
 	// Sin ErrorMessage, DataAnnotations contesta en inglés ("The FechaNacimiento field is
 	// required."). Daba igual mientras el motivo vivía sólo en un ToolTip que nadie abría;
 	// ahora se lee debajo del campo, en una pantalla que está entera en español.
-	[Required(ErrorMessage="Se debe ingresar la fecha de nacimiento.")]
+	[Required(ErrorMessage = "Se debe ingresar la fecha de nacimiento.")]
 	[DateBeforeThanToday]
-	[DataType(DataType.Date, ErrorMessage="Formato de fecha de nacimiento inválida.")]
+	[DataType(DataType.Date, ErrorMessage = "Formato de fecha de nacimiento inválida.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private DateTime _fechaNacimiento;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar la nacionalidad.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar la nacionalidad.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _nacionalidad = string.Empty;

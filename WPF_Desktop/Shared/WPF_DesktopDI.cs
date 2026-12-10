@@ -157,12 +157,12 @@ internal static class WPF_DesktopDI
 										 provider.GetRequiredService<IServicioDocente>(),
 										 provider.GetRequiredService<IDialogService>(), provider.GetRequiredService<ISesionActual>()));
 
-	services.AddTransient<BuscarViewModel>(provider =>
-			new BuscarViewModel(provider.GetRequiredService<IServicioDocente>(),
-								provider.GetRequiredService<IDialogService>(),
-								provider.GetRequiredService<ModalWindowNavigationStore>(),
-								provider.GetRequiredService<BuscarContextoStore>(),
-								provider.GetRequiredService<IMessenger>()));
+		services.AddTransient<BuscarViewModel>(provider =>
+				new BuscarViewModel(provider.GetRequiredService<IServicioDocente>(),
+									provider.GetRequiredService<IDialogService>(),
+									provider.GetRequiredService<ModalWindowNavigationStore>(),
+									provider.GetRequiredService<BuscarContextoStore>(),
+									provider.GetRequiredService<IMessenger>()));
 
 		#region Docentes
 		services.AddTransient<GestionDocentesViewModel>(provider =>

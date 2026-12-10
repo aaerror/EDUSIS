@@ -77,7 +77,7 @@ public class TemaTests
 				{
 					// La excepción real viaja adentro de la TargetInvocationException.
 					var causa = ex.GetBaseException();
-					fallas.AppendLine($"{ tipo.FullName }: { causa.Message }");
+					fallas.AppendLine($"{tipo.FullName}: {causa.Message}");
 				}
 			}
 
@@ -177,7 +177,7 @@ public class TemaTests
 
 			motivo.ShouldNotBeNull("la plantilla Campo tiene que traer la fila del motivo");
 
-			var diagnostico = $"texto='{ motivo!.Text }', visibilidad={ motivo.Visibility }";
+			var diagnostico = $"texto='{motivo!.Text}', visibilidad={motivo.Visibility}";
 
 			motivo.Text.ShouldNotBeNullOrWhiteSpace(diagnostico);
 			motivo.Visibility.ShouldBe(Visibility.Visible, diagnostico);
@@ -306,7 +306,7 @@ public class TemaTests
 		{
 			raiz.MergedDictionaries.Add(new ResourceDictionary
 			{
-				Source = new Uri($"pack://application:,,,/WPF_Desktop;component/{ ruta }", UriKind.Absolute)
+				Source = new Uri($"pack://application:,,,/WPF_Desktop;component/{ruta}", UriKind.Absolute)
 			});
 		}
 
@@ -326,7 +326,7 @@ public class TemaTests
 	{
 		var ensamblado = typeof(App).Assembly;
 
-		using var flujo = ensamblado.GetManifestResourceStream($"{ ensamblado.GetName().Name }.g.resources");
+		using var flujo = ensamblado.GetManifestResourceStream($"{ensamblado.GetName().Name}.g.resources");
 		if (flujo is null)
 		{
 			return Enumerable.Empty<string>();

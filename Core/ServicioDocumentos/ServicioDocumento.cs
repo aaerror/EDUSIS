@@ -55,13 +55,13 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 
 			var generado = await _generadorDocumentos.GenerarCertificadoAlumnoRegularAsync(documento);
 
-			_logger.LogInformation($"Certificado de alumno regular emitido para el legajo { cursante.Alumno.Legajo }.");
+			_logger.LogInformation($"Certificado de alumno regular emitido para el legajo {cursante.Alumno.Legajo}.");
 
 			return generado;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -84,13 +84,13 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 
 			var generado = await _generadorDocumentos.GenerarConstanciaEscolaridadAsync(documento);
 
-			_logger.LogInformation($"Constancia de escolaridad emitida para el legajo { cursante.Alumno.Legajo }.");
+			_logger.LogInformation($"Constancia de escolaridad emitida para el legajo {cursante.Alumno.Legajo}.");
 
 			return generado;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -137,13 +137,13 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 
 			var generado = await _generadorDocumentos.GenerarCertificadoAsistenciaAsync(documento);
 
-			_logger.LogInformation($"Certificado de asistencia emitido para el legajo { cursante.Alumno.Legajo }.");
+			_logger.LogInformation($"Certificado de asistencia emitido para el legajo {cursante.Alumno.Legajo}.");
 
 			return generado;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -171,10 +171,10 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 
 			var informadas = materias
 				.Select(materia => new
-					{
-						Materia = materia,
-						Aprobada = ContextoAcademico.EstaAprobada(cursante.CalificacionesDelCiclo, materia.Id)
-					})
+				{
+					Materia = materia,
+					Aprobada = ContextoAcademico.EstaAprobada(cursante.CalificacionesDelCiclo, materia.Id)
+				})
 				.Where(x => x.Aprobada == (tipo == TipoConstanciaMaterias.Aprobadas))
 				.OrderBy(x => x.Materia.Descripcion)
 				.Select(x => new MateriaInformada(
@@ -192,13 +192,13 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 
 			var generado = await _generadorDocumentos.GenerarConstanciaMateriasAsync(documento);
 
-			_logger.LogInformation($"Constancia de materias { tipo.ToString().ToLower() } emitida para el legajo { cursante.Alumno.Legajo }.");
+			_logger.LogInformation($"Constancia de materias {tipo.ToString().ToLower()} emitida para el legajo {cursante.Alumno.Legajo}.");
 
 			return generado;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -233,13 +233,13 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 
 			var generado = await _generadorDocumentos.GenerarBoletinCalificacionesAsync(documento);
 
-			_logger.LogInformation($"Boletín de calificaciones emitido para el legajo { cursante.Alumno.Legajo }.");
+			_logger.LogInformation($"Boletín de calificaciones emitido para el legajo {cursante.Alumno.Legajo}.");
 
 			return generado;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -261,7 +261,7 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

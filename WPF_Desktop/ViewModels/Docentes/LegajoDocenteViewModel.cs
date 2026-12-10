@@ -31,18 +31,18 @@ internal partial class LegajoDocenteViewModel : ObservableValidator
 		El prefijo y el posfijo validan la FORMA, no qué prefijos existen: cuáles son legales
 		lo decide Domain.Docentes.Docente.ValidarCuil y no se copia acá.
 	*/
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el legajo.")]
-	[RegularExpression(@"^(\d{6})$", ErrorMessage="El legajo es un número de seis dígitos.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar el legajo.")]
+	[RegularExpression(@"^(\d{6})$", ErrorMessage = "El legajo es un número de seis dígitos.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _legajo = string.Empty;
 
 	// El cuerpo del CUIL es el DNI a ocho dígitos: un DNI de siete (anterior a 10.000.000) lleva un
 	// cero a la izquierda. Sin el relleno, el CUIL salía de diez dígitos y el dominio lo rechazaba.
-	public string CodigoUnicoIdentificacionLaboral => $"{ PrefijoCuil }{ DocumentoNacionalIdentidad?.PadLeft(8, '0') }{ PosfijoCuil }";
+	public string CodigoUnicoIdentificacionLaboral => $"{PrefijoCuil}{DocumentoNacionalIdentidad?.PadLeft(8, '0')}{PosfijoCuil}";
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el prefijo del CUIL.")]
-	[RegularExpression(@"^(\d{2})$", ErrorMessage="El prefijo del CUIL son dos dígitos.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar el prefijo del CUIL.")]
+	[RegularExpression(@"^(\d{2})$", ErrorMessage = "El prefijo del CUIL son dos dígitos.")]
 	[NotifyDataErrorInfo]
 	[NotifyPropertyChangedFor(nameof(CodigoUnicoIdentificacionLaboral))]
 	[ObservableProperty]
@@ -52,8 +52,8 @@ internal partial class LegajoDocenteViewModel : ObservableValidator
 	[ObservableProperty]
 	private string _documentoNacionalIdentidad = string.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar el verificador del CUIL.")]
-	[RegularExpression(@"^(\d{1})$", ErrorMessage="El verificador del CUIL es un dígito.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar el verificador del CUIL.")]
+	[RegularExpression(@"^(\d{1})$", ErrorMessage = "El verificador del CUIL es un dígito.")]
 	[NotifyDataErrorInfo]
 	[NotifyPropertyChangedFor(nameof(CodigoUnicoIdentificacionLaboral))]
 	[ObservableProperty]

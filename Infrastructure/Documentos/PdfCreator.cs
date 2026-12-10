@@ -1,4 +1,4 @@
-﻿using Core.Shared.Documentos;
+using Core.Shared.Documentos;
 using Infrastructure.Documentos.Content;
 using Infrastructure.Documentos.Events;
 using iText.Kernel.Geom;
@@ -49,7 +49,7 @@ internal sealed class PdfCreator : IDisposable
 		_document.SetMargins(MARGEN_SUPERIOR, MARGEN_LATERAL, MARGEN_INFERIOR, MARGEN_LATERAL);
 
 		_pdf.AddEventHandler(PdfDocumentEvent.END_PAGE, new HeaderEventHandler(institucion.Nombre, documento.Titulo, _fuentes));
-		_pdf.AddEventHandler(PdfDocumentEvent.END_PAGE, new FooterEventHandler($"{ institucion.Nombre } · CUE { institucion.CUE }", _fuentes));
+		_pdf.AddEventHandler(PdfDocumentEvent.END_PAGE, new FooterEventHandler($"{institucion.Nombre} · CUE {institucion.CUE}", _fuentes));
 	}
 
 	/// <summary>Escribe los bloques del documento, en orden.</summary>

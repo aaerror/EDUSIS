@@ -51,7 +51,7 @@ public class GestionDocentesViewModelTests
 	}
 
 	private static LegajoDocenteResponse Legajo(string legajo, bool activo) =>
-		new(Guid.NewGuid(), $"Docente { legajo }", "30111222", "20301112229", legajo, DateTime.Today.AddYears(-2),
+		new(Guid.NewGuid(), $"Docente {legajo}", "30111222", "20301112229", legajo, DateTime.Today.AddYears(-2),
 			activo ? null : DateTime.Today, activo);
 
 	private static ImpactoDesafectacionDocenteResponse Impacto(int divisiones = 0) =>

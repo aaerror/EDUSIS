@@ -7,57 +7,57 @@ namespace WPF_Desktop.Components;
 
 public partial class PasswordComponent : UserControl
 {
-    private bool _isChanging;
-    public static readonly DependencyProperty ClaveProperty =
-        DependencyProperty.Register("Clave",
-                                    typeof(SecureString),
-                                    typeof(PasswordComponent),
-                                    new FrameworkPropertyMetadata(defaultValue: null,
-                                                                  flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                                                                  propertyChangedCallback: PasswordPropertyChangedCallback,
-                                                                  coerceValueCallback: null,
-                                                                  isAnimationProhibited: false,
-                                                                  defaultUpdateSourceTrigger: UpdateSourceTrigger.PropertyChanged));
+	private bool _isChanging;
+	public static readonly DependencyProperty ClaveProperty =
+		DependencyProperty.Register("Clave",
+									typeof(SecureString),
+									typeof(PasswordComponent),
+									new FrameworkPropertyMetadata(defaultValue: null,
+																  flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+																  propertyChangedCallback: PasswordPropertyChangedCallback,
+																  coerceValueCallback: null,
+																  isAnimationProhibited: false,
+																  defaultUpdateSourceTrigger: UpdateSourceTrigger.PropertyChanged));
 
 
-    public PasswordComponent()
-    {
-        InitializeComponent();
-    }
+	public PasswordComponent()
+	{
+		InitializeComponent();
+	}
 
-    public SecureString Clave
-    {
-        get
-        {
-            return (SecureString) GetValue(ClaveProperty);
-        }
+	public SecureString Clave
+	{
+		get
+		{
+			return (SecureString) GetValue(ClaveProperty);
+		}
 
-        set
-        {
-            SetValue(ClaveProperty, value);
-        }
-    }
+		set
+		{
+			SetValue(ClaveProperty, value);
+		}
+	}
 
-    private static void PasswordPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is PasswordComponent passwordComponent)
-        {
-            passwordComponent.RefreshPasswordControl();
-        }
-    }
+	private static void PasswordPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
+	{
+		if (d is PasswordComponent passwordComponent)
+		{
+			passwordComponent.RefreshPasswordControl();
+		}
+	}
 
-    private void Password_PasswordChanged(object sender, RoutedEventArgs e)
-    {
-        _isChanging = true;
-        Clave = PasswordBoxControl.SecurePassword;
-        _isChanging = false;
-    }
+	private void Password_PasswordChanged(object sender, RoutedEventArgs e)
+	{
+		_isChanging = true;
+		Clave = PasswordBoxControl.SecurePassword;
+		_isChanging = false;
+	}
 
-    private void RefreshPasswordControl()
-    {
-        if (!_isChanging)
-        {
-            PasswordBoxControl.Password = Clave.ToString();
-        }
-    }
+	private void RefreshPasswordControl()
+	{
+		if (!_isChanging)
+		{
+			PasswordBoxControl.Password = Clave.ToString();
+		}
+	}
 }

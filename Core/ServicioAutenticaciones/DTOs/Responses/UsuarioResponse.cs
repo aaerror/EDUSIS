@@ -1,4 +1,4 @@
-﻿namespace Core.ServicioAutenticaciones.DTOs.Responses;
+namespace Core.ServicioAutenticaciones.DTOs.Responses;
 
 /// <summary>
 /// Los roles viajan como **Id** y no como descripción. El Id es canónico; la descripción es

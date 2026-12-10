@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class DocenteRepository : PersonaRepository<Docente>, IDocenteRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 	public DocenteRepository(EdusisDBContext context)
 		: base(context) { }
@@ -17,8 +17,8 @@ internal class DocenteRepository : PersonaRepository<Docente>, IDocenteRepositor
 	public async Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string nombreCompleto) =>
 		await Consulta()
 			.Where(x =>
-				EF.Functions.Like(x.DatosPersonales.Nombre.Trim().ToLower(), $"%{ nombreCompleto.Trim().ToLower() }%") ||
-				EF.Functions.Like(x.DatosPersonales.Apellido.Trim().ToLower(), $"%{ nombreCompleto.Trim().ToLower() }%"))
+				EF.Functions.Like(x.DatosPersonales.Nombre.Trim().ToLower(), $"%{nombreCompleto.Trim().ToLower()}%") ||
+				EF.Functions.Like(x.DatosPersonales.Apellido.Trim().ToLower(), $"%{nombreCompleto.Trim().ToLower()}%"))
 			.ToListAsync();
 
 	public async Task<IReadOnlyCollection<Docente>> BuscarActivosAsync() =>

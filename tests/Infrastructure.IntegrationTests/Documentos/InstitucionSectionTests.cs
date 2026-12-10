@@ -31,7 +31,7 @@ public sealed class InstitucionSectionTests
 		var configuracion = ConfigurationManager.OpenMappedExeConfiguration(mapa, ConfigurationUserLevel.None);
 
 		return configuracion.GetSection(InstitucionSection.NOMBRE_SECCION) as InstitucionSection
-			?? throw new ConfigurationErrorsException($"No se encontró la sección <{ InstitucionSection.NOMBRE_SECCION }>.");
+			?? throw new ConfigurationErrorsException($"No se encontró la sección <{InstitucionSection.NOMBRE_SECCION}>.");
 	}
 
 	/// <summary>
@@ -51,7 +51,7 @@ public sealed class InstitucionSectionTests
 		directorio.ShouldNotBeNull("No se encontró la raíz del repositorio (EDUSIS.sln) desde el binario de prueba.");
 
 		var ruta = Path.Combine(directorio!.FullName, "WPF_Desktop", "App.config");
-		File.Exists(ruta).ShouldBeTrue($"No existe { ruta }.");
+		File.Exists(ruta).ShouldBeTrue($"No existe {ruta}.");
 
 		return ruta;
 	}

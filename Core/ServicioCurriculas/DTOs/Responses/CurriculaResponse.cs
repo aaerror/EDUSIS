@@ -1,4 +1,4 @@
-﻿namespace Core.ServicioCurriculas.DTOs.Responses;
+namespace Core.ServicioCurriculas.DTOs.Responses;
 
 /// <summary>
 /// Una currícula del curso, vigente o cerrada.

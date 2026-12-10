@@ -183,7 +183,7 @@ public class Rol : Enumeration
 
 	#region CONSTRUCTOR
 	private Rol()
-		:base() { }
+		: base() { }
 
 	private Rol(int value, string displayName)
 		: base(value, displayName) { }

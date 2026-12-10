@@ -4,8 +4,8 @@ namespace WPF_Desktop.Views.Alumnos;
 
 public partial class GestionAlumnosView : UserControl
 {
-    public GestionAlumnosView()
-    {
-        InitializeComponent();
-    }
+	public GestionAlumnosView()
+	{
+		InitializeComponent();
+	}
 }

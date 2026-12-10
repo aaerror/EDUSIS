@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class CursoRepository : Repository<Curso>, ICursoRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 	public CursoRepository(EdusisDBContext context)
 		: base(context) { }

@@ -170,7 +170,7 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 			if (Resultados.Count is 0)
 			{
 				Conteo = string.Empty;
-				Message = $"No hay ningún alumno que coincida con «{ Termino }». Revisá el dato o registralo con «Registrar alumno».";
+				Message = $"No hay ningún alumno que coincida con «{Termino}». Revisá el dato o registralo con «Registrar alumno».";
 
 				return;
 			}
@@ -186,7 +186,7 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 
 			// Con varias coincidencias el panel derecho sigue vacío, así que tiene que decir qué
 			// falta. Dejar el mensaje anterior ahí mostraría el texto de la búsqueda pasada.
-			Message = $"{ Conteo }. Elegí una para ver su situación académica y su perfil.";
+			Message = $"{Conteo}. Elegí una para ver su situación académica y su perfil.";
 		}
 		catch (Exception ex)
 		{
@@ -333,7 +333,7 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 		// El verbo del diálogo es el del botón que lo abrió: la pantalla dice "Eliminar" y el
 		// caso de uso es EliminarAlumno, así que acá no aparece un "Quitar" que no se usó.
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Eliminar a { nombre } de la institución",
+				titulo: $"Eliminar a {nombre} de la institución",
 				consecuencia: DescribirConsecuencia(impacto, documento),
 				verbo: "Eliminar alumno")))
 		{
@@ -355,9 +355,9 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 				? string.Empty
 				: Contar(Resultados.Count, "coincidencia", "coincidencias");
 
-			Message = $"{ nombre } ya no figura en la institución. Buscá otro alumno para seguir.";
+			Message = $"{nombre} ya no figura en la institución. Buscá otro alumno para seguir.";
 
-			_dialogService.MostrarInformacion($"{ nombre } ya no figura en la institución.", "Alumno eliminado");
+			_dialogService.MostrarInformacion($"{nombre} ya no figura en la institución.", "Alumno eliminado");
 		}
 		catch (Exception ex)
 		{
@@ -382,12 +382,12 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 	/// </remarks>
 	internal static string DescribirConsecuencia(ImpactoEliminacionAlumnoResponse impacto, string documento)
 	{
-		string legajo = $"El legajo del documento { documento } deja de estar disponible, junto con su "
+		string legajo = $"El legajo del documento {documento} deja de estar disponible, junto con su "
 					  + "domicilio y su contacto.";
 
 		if (!impacto.TieneHistorial)
 		{
-			return $"{ legajo } No tiene inscripciones ni calificaciones registradas. "
+			return $"{legajo} No tiene inscripciones ni calificaciones registradas. "
 				 + "Esta acción no se puede deshacer.";
 		}
 
@@ -411,8 +411,8 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 		string ciclos = impacto.CiclosLectivos.Count switch
 		{
 			0 => string.Empty,
-			1 => $" del ciclo { impacto.CiclosLectivos.First() }",
-			_ => $" de los ciclos { Enumerar(impacto.CiclosLectivos) }"
+			1 => $" del ciclo {impacto.CiclosLectivos.First()}",
+			_ => $" de los ciclos {Enumerar(impacto.CiclosLectivos)}"
 		};
 
 		string vaciadas = impacto.PlanillasQueQuedanVacias > 0
@@ -421,12 +421,12 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 				  + (impacto.PlanillasQueQuedanVacias is 1 ? "." : "n.")
 			: string.Empty;
 
-		return $"Se borran { Enumerar(partes) }{ ciclos }.{ vaciadas } { legajo } "
+		return $"Se borran {Enumerar(partes)}{ciclos}.{vaciadas} {legajo} "
 			 + "Esta acción no se puede deshacer.";
 	}
 
 	private static string Contar(int cantidad, string singular, string plural) =>
-		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
 
 	/// <summary>Une con comas y una "y" antes del último, como se escribe en castellano.</summary>
 	private static string Enumerar(IReadOnlyCollection<string> partes) =>
@@ -434,7 +434,7 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 		{
 			0 => string.Empty,
 			1 => partes.First(),
-			_ => $"{ string.Join(", ", partes.Take(partes.Count - 1)) } y { partes.Last() }"
+			_ => $"{string.Join(", ", partes.Take(partes.Count - 1))} y {partes.Last()}"
 		};
 	#endregion
 }

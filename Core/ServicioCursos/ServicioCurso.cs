@@ -44,7 +44,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -75,7 +75,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -160,11 +160,11 @@ internal class ServicioCurso : IServicio, IServicioCurso
 			await _unitOfWork.Cursos.EliminarAsync(curso.Id);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } curso eliminado con { curriculas.Count } currículas y { materiasEliminadas } materias.");
+			_logger.LogInformation($"{result} curso eliminado con {curriculas.Count} currículas y {materiasEliminadas} materias.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -220,7 +220,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

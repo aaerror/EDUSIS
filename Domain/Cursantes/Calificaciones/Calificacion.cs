@@ -73,7 +73,7 @@ public sealed class Calificacion : Entity
 				throw new NotaIncorrectaException();
 			}
 
-			Nota = Math.Round((double)nota, 2);
+			Nota = Math.Round((double) nota, 2);
 		}
 
 		ValidarObservacion(observacion);

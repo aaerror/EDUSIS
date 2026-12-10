@@ -226,7 +226,7 @@ internal partial class GestionCursosViewModel : ObservableObject
 		switch (obj)
 		{
 			case "Curso":
-				string curso = $"{ Grados.Decir(Curso.Grado) } ({ Curso.NivelEducativo })";
+				string curso = $"{Grados.Decir(Curso.Grado)} ({Curso.NivelEducativo})";
 
 				// El texto que había acá era falso en dos frentes desde el 2026-11-06: afirmaba que
 				// "se eliminan también sus divisiones" —ahora el caso de uso las exige ya eliminadas—
@@ -251,7 +251,7 @@ internal partial class GestionCursosViewModel : ObservableObject
 				if (impacto.TieneDivisiones)
 				{
 					_dialogService.MostrarAdvertencia(
-						$"El curso de { curso } tiene { impacto.Divisiones } "
+						$"El curso de {curso} tiene {impacto.Divisiones} "
 						+ (impacto.Divisiones is 1 ? "división" : "divisiones")
 						+ ". Hay que eliminarlas primero, una por una: cada división se lleva las "
 						+ "inscripciones y las calificaciones de su matrícula.",
@@ -260,7 +260,7 @@ internal partial class GestionCursosViewModel : ObservableObject
 				}
 
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Eliminar el curso de { curso }",
+						titulo: $"Eliminar el curso de {curso}",
 						consecuencia: DescribirConsecuenciaDelCurso(impacto),
 						verbo: "Eliminar curso")))
 				{
@@ -272,7 +272,7 @@ internal partial class GestionCursosViewModel : ObservableObject
 					await _servicioCursos.EliminarCurso(requestCurso);
 
 					await ExecuteCargarCursosCommandAsync();
-					_dialogService.MostrarInformacion($"{ curso } ya no figura en el listado.", "Curso eliminado");
+					_dialogService.MostrarInformacion($"{curso} ya no figura en el listado.", "Curso eliminado");
 				}
 				catch (Exception ex)
 				{
@@ -305,24 +305,24 @@ internal partial class GestionCursosViewModel : ObservableObject
 
 		if (impacto.Curriculas > 0)
 		{
-			partes.Add(impacto.Curriculas is 1 ? "1 diseño curricular" : $"{ impacto.Curriculas } diseños curriculares");
+			partes.Add(impacto.Curriculas is 1 ? "1 diseño curricular" : $"{impacto.Curriculas} diseños curriculares");
 		}
 
 		if (impacto.Materias > 0)
 		{
-			partes.Add(impacto.Materias is 1 ? "1 materia" : $"{ impacto.Materias } materias");
+			partes.Add(impacto.Materias is 1 ? "1 materia" : $"{impacto.Materias} materias");
 		}
 
 		if (impacto.Catedras > 0)
 		{
-			partes.Add(impacto.Catedras is 1 ? "1 cátedra" : $"{ impacto.Catedras } cátedras");
+			partes.Add(impacto.Catedras is 1 ? "1 cátedra" : $"{impacto.Catedras} cátedras");
 		}
 
 		string lista = partes.Count is 1
 			? partes[0]
-			: $"{ string.Join(", ", partes.Take(partes.Count - 1)) } y { partes.Last() }";
+			: $"{string.Join(", ", partes.Take(partes.Count - 1))} y {partes.Last()}";
 
-		return $"Se eliminan { lista }, con los horarios cargados en ellas. "
+		return $"Se eliminan {lista}, con los horarios cargados en ellas. "
 			 + "Esta acción no se puede deshacer.";
 	}
 	#endregion

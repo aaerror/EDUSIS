@@ -227,7 +227,7 @@ public class GuardasEstaticasW6Tests
 								   .Select(e => (string?) e.Attribute(Xaml + "Name"))
 								   .ToList();
 
-			grillas.ShouldNotContain("DataGrid_LegajosDocentes", $"{ ruta } volvió a escribir el buscador que vive en el modal");
+			grillas.ShouldNotContain("DataGrid_LegajosDocentes", $"{ruta} volvió a escribir el buscador que vive en el modal");
 		}
 	}
 
@@ -272,9 +272,9 @@ public class GuardasEstaticasW6Tests
 	public void Ninguna_vista_pone_una_fila_estrella_adentro_de_un_GroupBox()
 	{
 		var vistas = Directory.EnumerateFiles(RaizDelRepositorio.Resolver("WPF_Desktop"), "*.xaml", SearchOption.AllDirectories)
-							  .Where(ruta => !ruta.Contains($"{ Path.DirectorySeparatorChar }obj{ Path.DirectorySeparatorChar }")
-										  && !ruta.Contains($"{ Path.DirectorySeparatorChar }bin{ Path.DirectorySeparatorChar }")
-										  && !ruta.Contains($"{ Path.DirectorySeparatorChar }Theme{ Path.DirectorySeparatorChar }"));
+							  .Where(ruta => !ruta.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+										  && !ruta.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
+										  && !ruta.Contains($"{Path.DirectorySeparatorChar}Theme{Path.DirectorySeparatorChar}"));
 
 		var infractoras = new List<string>();
 

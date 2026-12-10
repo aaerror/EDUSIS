@@ -24,7 +24,7 @@ public class HorarioTests
 			.ConTurno(Turno.Mañana)
 			.ConDia(Dia.Lunes)
 			.ConHoraInicio(new TimeOnly(8, 0))
-			.ConDuracionHoraCatedra((int)DuracionHoraCatedra.Cuarenta)
+			.ConDuracionHoraCatedra((int) DuracionHoraCatedra.Cuarenta)
 			.Build();
 
 		horario.Turno.ShouldBe(Turno.Mañana);
@@ -126,7 +126,7 @@ public class HorarioTests
 		// cálculo hardcodeado a "+40". Usar 45 prueba que HoraFin realmente usa el parámetro.
 		var horario = new HorarioBuilder()
 			.ConHoraInicio(new TimeOnly(8, 0))
-			.ConDuracionHoraCatedra((int)DuracionHoraCatedra.CuarentaCinco)
+			.ConDuracionHoraCatedra((int) DuracionHoraCatedra.CuarentaCinco)
 			.Build();
 
 		horario.HoraFin.ShouldBe(new TimeOnly(8, 45));
@@ -135,7 +135,7 @@ public class HorarioTests
 	[Fact]
 	public void DuracionHoraCatedra_devuelve_los_minutos_configurados()
 	{
-		var horario = new HorarioBuilder().ConDuracionHoraCatedra((int)DuracionHoraCatedra.Cincuenta).Build();
+		var horario = new HorarioBuilder().ConDuracionHoraCatedra((int) DuracionHoraCatedra.Cincuenta).Build();
 
 		horario.DuracionHoraCatedra().ShouldBe(50);
 	}

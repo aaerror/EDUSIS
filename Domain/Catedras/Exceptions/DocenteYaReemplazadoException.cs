@@ -6,9 +6,9 @@ public class DocenteYaReemplazadoException : Exception
 
 
 	public DocenteYaReemplazadoException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public DocenteYaReemplazadoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public DocenteYaReemplazadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

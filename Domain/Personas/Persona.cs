@@ -15,10 +15,10 @@ public abstract class Persona : Entity
 
 	#region CONSTRUCTOR
 	protected Persona()
-		: base() {}
+		: base() { }
 
 	private Persona(Guid personaId)
-		: base(personaId) {}
+		: base(personaId) { }
 
 	private Persona(Guid personaId, DatosPersonales datosPersonales, Domicilio unDomicilio, string email, string telefono)
 		: this(personaId)

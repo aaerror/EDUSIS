@@ -17,14 +17,14 @@ public sealed class CursanteRepositorioFake : RepositorioEnMemoria<Cursante>, IC
 		Task.FromResult(_entidades.Count(x => x.DivisionID.Equals(divisionID)));
 
 	public Task<IReadOnlyCollection<Cursante>> BuscarInscripcionesDeDivisionAsync(Guid divisionID) =>
-		Task.FromResult((IReadOnlyCollection<Cursante>)_entidades
+		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID))
 			.OrderBy(x => x.FechaInicio)
 			.ToList());
 
 	// Activas y cerradas de un ciclo: misma semántica que el repositorio real.
 	public Task<IReadOnlyCollection<Cursante>> BuscarInscripcionesDeDivisionDelCicloAsync(Guid divisionID, CicloLectivo cicloLectivo) =>
-		Task.FromResult((IReadOnlyCollection<Cursante>)_entidades
+		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID) && x.CicloLectivo.Periodo == cicloLectivo.Periodo)
 			.OrderBy(x => x.FechaInicio)
 			.ToList());
@@ -34,24 +34,24 @@ public sealed class CursanteRepositorioFake : RepositorioEnMemoria<Cursante>, IC
 
 	// Matrícula vigente de la división: misma semántica que el repositorio real.
 	public Task<IReadOnlyCollection<Cursante>> BuscarPorDivisionAsync(Guid divisionID, CicloLectivo cicloLectivo) =>
-		Task.FromResult((IReadOnlyCollection<Cursante>)_entidades
+		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID) && x.CicloLectivo.Periodo == cicloLectivo.Periodo && x.FechaFin == null)
 			.ToList());
 
 	// Matrícula vigente del ciclo lectivo: misma semántica que el repositorio real.
 	public Task<IReadOnlyCollection<Cursante>> BuscarPorCicloLectivoAsync(CicloLectivo cicloLectivo) =>
-		Task.FromResult((IReadOnlyCollection<Cursante>)_entidades
+		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.CicloLectivo.Periodo == cicloLectivo.Periodo && x.FechaFin == null)
 			.ToList());
 
 	public Task<IReadOnlyCollection<Cursante>> BuscarInscripcionesDelAlumnoAsync(Guid alumnoID) =>
-		Task.FromResult((IReadOnlyCollection<Cursante>)_entidades
+		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.AlumnoID.Equals(alumnoID))
 			.OrderBy(x => x.FechaInicio)
 			.ToList());
 
 	public Task<IReadOnlyCollection<Cursante>> BuscarInscripcionesDelCicloAsync(Guid alumnoID, CicloLectivo cicloLectivo) =>
-		Task.FromResult((IReadOnlyCollection<Cursante>)_entidades
+		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.AlumnoID.Equals(alumnoID) && x.CicloLectivo.Periodo == cicloLectivo.Periodo)
 			.OrderBy(x => x.FechaInicio)
 			.ToList());
@@ -63,7 +63,7 @@ public sealed class CursanteRepositorioFake : RepositorioEnMemoria<Cursante>, IC
 	/// diferencia importa en un solo caso: acá un ciclo sin inscripciones no figura.
 	/// </summary>
 	public Task<IReadOnlyCollection<CicloLectivo>> ListarCiclosLectivosAsync() =>
-		Task.FromResult((IReadOnlyCollection<CicloLectivo>)_entidades
+		Task.FromResult((IReadOnlyCollection<CicloLectivo>) _entidades
 			.Select(x => x.CicloLectivo.Periodo)
 			.Distinct()
 			.OrderByDescending(x => x)
@@ -71,7 +71,7 @@ public sealed class CursanteRepositorioFake : RepositorioEnMemoria<Cursante>, IC
 			.ToList());
 
 	public Task<IReadOnlyCollection<Guid>> BuscarInscriptosEnFechaAsync(Guid divisionID, DateTime fecha) =>
-		Task.FromResult((IReadOnlyCollection<Guid>)_entidades
+		Task.FromResult((IReadOnlyCollection<Guid>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID) &&
 				x.FechaInicio.Date <= fecha.Date &&
 				(x.FechaFin == null || x.FechaFin.Value.Date >= fecha.Date))

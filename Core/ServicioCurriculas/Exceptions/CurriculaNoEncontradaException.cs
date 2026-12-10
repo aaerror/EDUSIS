@@ -6,9 +6,9 @@ public class CurriculaNoEncontradaException : Exception
 
 
 	public CurriculaNoEncontradaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CurriculaNoEncontradaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CurriculaNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

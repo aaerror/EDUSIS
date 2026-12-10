@@ -174,7 +174,7 @@ internal sealed class ContextoAcademico
 
 		var condicion = RendimientoAcademico.EstaAprobada(calificaciones) ? "Aprobada" : "Desaprobada";
 
-		return conNota ? $"{ condicion } ({ Formatear(cierre) })" : condicion;
+		return conNota ? $"{condicion} ({Formatear(cierre)})" : condicion;
 	}
 
 	/// <summary>

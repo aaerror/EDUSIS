@@ -42,7 +42,7 @@ internal partial class AlumnoEncontradoViewModel : ObservableObject
 	private string _nacionalidad = string.Empty;
 
 	/// <summary>Como lo escribe el dominio: apellido primero, que es el orden en que se lista.</summary>
-	public string NombreCompleto => $"{ Apellido }, { Nombre }";
+	public string NombreCompleto => $"{Apellido}, {Nombre}";
 
 
 	public AlumnoEncontradoViewModel(PersonaResponse personaResponse)

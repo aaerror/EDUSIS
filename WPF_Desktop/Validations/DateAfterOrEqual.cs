@@ -12,7 +12,7 @@ internal class DateAfterOrEqual : ValidationAttribute
 	{
 		PropertyName = propertyName;
 	}
-	
+
 	/// <remarks>
 	/// UNA FECHA AUSENTE NO ES UNA FECHA INVÁLIDA, y este validador se caía con ella: hacía
 	/// <c>((IComparable) value).CompareTo(...)</c> sin mirar si <paramref name="value"/> era nulo, así
@@ -49,5 +49,5 @@ internal class DateAfterOrEqual : ValidationAttribute
 	}
 
 	public override string FormatErrorMessage(string name) =>
-		$"La fecha { name } no debe ser anterior a la fecha de inicio.";
+		$"La fecha {name} no debe ser anterior a la fecha de inicio.";
 }

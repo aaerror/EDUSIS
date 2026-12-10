@@ -19,10 +19,10 @@ public sealed class Cursante : Entity
 
 
 	#region CONSTRUCTOR
-	private Cursante() {}
+	private Cursante() { }
 
 	private Cursante(Guid cursanteID)
-		: base(cursanteID) {}
+		: base(cursanteID) { }
 
 	public Cursante(Guid unaDivision, Guid unAlumno, CicloLectivo cicloLectivo, DateTime fechaInicio, bool esRecursante = false)
 		: this(Guid.NewGuid())

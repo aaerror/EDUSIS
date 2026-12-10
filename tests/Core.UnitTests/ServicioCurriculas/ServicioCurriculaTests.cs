@@ -43,7 +43,7 @@ public class ServicioCurriculaTests
 		{
 			_host.UnidadDeTrabajo.MateriasFake.Sembrar(new MateriaBuilder()
 				.ConCurricula(curriculaID)
-				.ConDescripcion($"Materia { i }")
+				.ConDescripcion($"Materia {i}")
 				.ConHorasCatedra(horasCatedra)
 				.Build());
 		}

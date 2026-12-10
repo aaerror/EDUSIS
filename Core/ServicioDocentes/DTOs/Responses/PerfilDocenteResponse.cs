@@ -1,4 +1,4 @@
-﻿using Core.Shared.DTOs.Personas.Responses;
+using Core.Shared.DTOs.Personas.Responses;
 
 namespace Core.ServicioDocentes.DTOs.Responses;
 

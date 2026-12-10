@@ -14,7 +14,7 @@ public abstract class Entity : IEquatable<Entity>
 
 
 	#region CONSTRUCTOR
-	protected Entity() {}
+	protected Entity() { }
 
 	protected Entity(Guid id)
 		: base() => Id = id;

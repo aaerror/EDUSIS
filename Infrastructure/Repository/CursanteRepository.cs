@@ -7,7 +7,7 @@ namespace Infrastructure.Repository;
 
 internal class CursanteRepository : Repository<Cursante>, ICursanteRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 
 	public CursanteRepository(EdusisDBContext context)

@@ -69,7 +69,7 @@ public class EdusisDBContext : DbContext
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		
+
 
 		/*modelBuilder.Entity<CicloLectivo>(builder =>
 		{

@@ -172,7 +172,7 @@ public sealed class AlumnoRepositorioTests : BaseIntegracion
 
 		var encontrados = await uow.Alumnos.BuscarSegunNombreCompletoAsync("Ram");
 
-		encontrados.Select(x => $"{ x.DatosPersonales.Apellido } { x.DatosPersonales.Nombre }")
+		encontrados.Select(x => $"{x.DatosPersonales.Apellido} {x.DatosPersonales.Nombre}")
 				   .ShouldBe(new[] { "Ramirez Ana", "Ramirez Juana", "Ramos Zoe" });
 	}
 

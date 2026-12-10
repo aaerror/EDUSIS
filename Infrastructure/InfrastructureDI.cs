@@ -32,7 +32,7 @@ public static class InfrastructureDI
 
 		// UNIT OF WORK
 		services.AddScoped<IUnitOfWork>(provider =>
-			new UnitOfWork(provider.GetRequiredService<EdusisDBContext>(), 
+			new UnitOfWork(provider.GetRequiredService<EdusisDBContext>(),
 			provider.GetRequiredService<IMediator>()));
 
 		// DOCUMENTOS

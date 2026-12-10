@@ -74,7 +74,7 @@ internal partial class ResumenCursanteViewModel : ObservableObject
 		Inasistencias = cursante.Inasistencias;
 		Tardanzas = cursante.Tardanzas;
 		Faltas = cursante.Faltas;
-		Asistencia = $"{ cursante.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture) }%";
+		Asistencia = $"{cursante.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture)}%";
 		TieneFaltas = cursante.Faltas > 0;
 	}
 }

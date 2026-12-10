@@ -24,10 +24,10 @@ public class Ubicacion : ValueObject
 			throw new UbicacionIncompletaException(nameof(Provincia));
 		}
 
-	 /*   if (string.IsNullOrWhiteSpace(codigoPostal))
-		{
-			throw new ArgumentNullException(nameof(codigoPostal), "La ubicación posee datos incompletos.");
-		}*/
+		/*   if (string.IsNullOrWhiteSpace(codigoPostal))
+		   {
+			   throw new ArgumentNullException(nameof(codigoPostal), "La ubicación posee datos incompletos.");
+		   }*/
 
 		if (string.IsNullOrWhiteSpace(pais))
 		{
@@ -35,22 +35,22 @@ public class Ubicacion : ValueObject
 		}
 
 		// Validamos que se ingresen letras y no números
-/*        string regularExpression = @"^([A-Z]{1}[a-zñáéíóúü]+[\s]?)+$";
-		Regex re = new(regularExpression);
-		if (!re.IsMatch(localidad.Trim()))
-		{
-			throw new FormatException($"La ciudad, { localidad }, debe ingresarse como un nombre propio.");
-		}
+		/*        string regularExpression = @"^([A-Z]{1}[a-zñáéíóúü]+[\s]?)+$";
+				Regex re = new(regularExpression);
+				if (!re.IsMatch(localidad.Trim()))
+				{
+					throw new FormatException($"La ciudad, { localidad }, debe ingresarse como un nombre propio.");
+				}
 
-		if (!re.IsMatch(provincia.Trim()))
-		{
-			throw new FormatException($"La provincia, { provincia }, debe ingresarse como un nombre propio.");
-		}
+				if (!re.IsMatch(provincia.Trim()))
+				{
+					throw new FormatException($"La provincia, { provincia }, debe ingresarse como un nombre propio.");
+				}
 
-		if (!re.IsMatch(pais.Trim()))
-		{
-			throw new FormatException($"El país, { pais }, debe ingresarse como un nombre propio.");
-		}*/
+				if (!re.IsMatch(pais.Trim()))
+				{
+					throw new FormatException($"El país, { pais }, debe ingresarse como un nombre propio.");
+				}*/
 
 		/*regularExpression = @"^(\d{4})$";
 		re = new Regex(regularExpression);

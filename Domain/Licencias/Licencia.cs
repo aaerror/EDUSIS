@@ -55,7 +55,7 @@ public sealed class Licencia : Entity
 			throw new FechaDeInicioDeLicenciaFuturaException();
 		}
 	}
-	
+
 	public Licencia(
 		Guid docenteID,
 		string articulo,
@@ -69,7 +69,8 @@ public sealed class Licencia : Entity
 				Estado.Pendiente,
 				RangoFechas.Create(fechaInicio,
 				fechaFin),
-				observacion) { }
+				observacion)
+	{ }
 
 	/// <summary>
 	/// Solicitud expresada como la carga el usuario: fecha de inicio y días corridos. Cero días es

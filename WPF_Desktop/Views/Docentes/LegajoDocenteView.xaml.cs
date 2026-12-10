@@ -4,8 +4,8 @@ namespace WPF_Desktop.Views.Docentes;
 
 public partial class LegajoDocenteView : UserControl
 {
-    public LegajoDocenteView()
-    {
-        InitializeComponent();
-    }
+	public LegajoDocenteView()
+	{
+		InitializeComponent();
+	}
 }

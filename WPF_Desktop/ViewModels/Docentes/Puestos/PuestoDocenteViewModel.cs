@@ -14,14 +14,14 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 
 	// Los mensajes por omisión de DataAnnotations están en inglés y ahora se leen debajo del
 	// campo, no en un ToolTip. Cada regla dice en español qué falta.
-	[Required(ErrorMessage="Se debe indicar el estado del puesto.")]
-	[EnumDataType(typeof(EstadoPuesto), ErrorMessage="El estado del puesto no es uno de los admitidos.")]
+	[Required(ErrorMessage = "Se debe indicar el estado del puesto.")]
+	[EnumDataType(typeof(EstadoPuesto), ErrorMessage = "El estado del puesto no es uno de los admitidos.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _estado = string.Empty;
 
-	[Required(ErrorMessage="Se debe elegir la posición del docente.")]
-	[EnumDataType(typeof(Posicion), ErrorMessage="La posición no es una de las admitidas.")]
+	[Required(ErrorMessage = "Se debe elegir la posición del docente.")]
+	[EnumDataType(typeof(Posicion), ErrorMessage = "La posición no es una de las admitidas.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _posicion = string.Empty;
@@ -60,8 +60,8 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 		}
 	}
 
-	[Required(ErrorMessage="Se debe ingresar la fecha de inicio del puesto docente.")]
-	[DataType(DataType.Date, ErrorMessage="Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
+	[Required(ErrorMessage = "Se debe ingresar la fecha de inicio del puesto docente.")]
+	[DataType(DataType.Date, ErrorMessage = "Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
 	[FechaInicioSegunEstado(nameof(Estado))]
 	public DateTime FechaInicio
 	{
@@ -81,8 +81,8 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 		}
 	}
 
-	[DataType(DataType.Date, ErrorMessage="Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
-	[DateAfterOrEqual(nameof(FechaInicio), ErrorMessage="La fecha de finalización debe ser posterior o igual a la fecha de inicio.")]
+	[DataType(DataType.Date, ErrorMessage = "Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
+	[DateAfterOrEqual(nameof(FechaInicio), ErrorMessage = "La fecha de finalización debe ser posterior o igual a la fecha de inicio.")]
 	public DateTime? FechaFin
 	{
 		get

@@ -6,9 +6,9 @@ public class CursanteNoEncontradoException : Exception
 
 
 	public CursanteNoEncontradoException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CursanteNoEncontradoException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CursanteNoEncontradoException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

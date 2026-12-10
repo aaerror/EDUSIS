@@ -6,9 +6,9 @@ public class PlanillaNoEncontradaException : Exception
 
 
 	public PlanillaNoEncontradaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public PlanillaNoEncontradaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public PlanillaNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

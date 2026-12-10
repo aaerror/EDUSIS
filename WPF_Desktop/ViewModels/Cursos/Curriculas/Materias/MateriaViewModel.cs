@@ -23,7 +23,7 @@ internal partial class MateriaViewModel : ObservableValidator
 	[ObservableProperty]
 	private Guid _materiaID = Guid.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe especificar el nombre de la materia.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe especificar el nombre de la materia.")]
 	[DataType(DataType.Text)]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
@@ -39,8 +39,8 @@ internal partial class MateriaViewModel : ObservableValidator
 	/// El <c>[Range]</c> va además del <c>[Required]</c> porque el nulo y el cero son dos faltas
 	/// distintas y el dominio rechaza las dos.
 	/// </remarks>
-	[Required(ErrorMessage="Se debe especificar la carga horaria de la materia.")]
-	[Range(1, int.MaxValue, ErrorMessage="La carga horaria tiene que ser de al menos una hora cátedra.")]
+	[Required(ErrorMessage = "Se debe especificar la carga horaria de la materia.")]
+	[Range(1, int.MaxValue, ErrorMessage = "La carga horaria tiene que ser de al menos una hora cátedra.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private int? _horasCatedra;

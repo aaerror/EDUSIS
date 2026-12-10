@@ -199,13 +199,13 @@ internal class DivisionesConfiguration : IEntityTypeConfiguration<Division>
             *//*cursantesBuilder.Metadata.FindNavigation(nameof(Cursante.Calificaciones))
                             .SetPropertyAccessMode(PropertyAccessMode.Field);*/
 
-            /*cursantesBuilder.HasOne(x => x.CicloLectivo)
-                              .WithMany()
-                              .HasForeignKey("ciclo_lectivo_id")
-                              .HasConstraintName("FK_CICLO-LECTIVO_CURSANTES");*//*
-        });
+/*cursantesBuilder.HasOne(x => x.CicloLectivo)
+				  .WithMany()
+				  .HasForeignKey("ciclo_lectivo_id")
+				  .HasConstraintName("FK_CICLO-LECTIVO_CURSANTES");*//*
+});
 
-        builder.Metadata.FindNavigation(nameof(Division.Cursantes))
-                        .SetPropertyAccessMode(PropertyAccessMode.Field);
-    }
+builder.Metadata.FindNavigation(nameof(Division.Cursantes))
+			.SetPropertyAccessMode(PropertyAccessMode.Field);
+}
 }*/

@@ -9,7 +9,7 @@ public class Domicilio : ValueObject
 
 
 	#region CONSTRUCTOR
-	private Domicilio() {}
+	private Domicilio() { }
 
 	private Domicilio(string calle, string altura, string vivienda, string observacion, string localidad, string provincia, string pais)
 	{

@@ -147,9 +147,9 @@ internal partial class ResumenAcademicoViewModel : ObservableObject
 		string curso = Grados.Decir(cursada.Grado);
 		string nivel = string.IsNullOrWhiteSpace(cursada.NivelEducativo)
 			? string.Empty
-			: $" · { cursada.NivelEducativo }";
+			: $" · {cursada.NivelEducativo}";
 
-		return $"{ curso } { cursada.Division }{ nivel }".Trim();
+		return $"{curso} {cursada.Division}{nivel}".Trim();
 	}
 
 	/// <summary>
@@ -220,7 +220,7 @@ internal partial class ResumenAcademicoViewModel : ObservableObject
 			string falta = Contar(asistencia.Faltas, "falta", "faltas");
 
 			partes.Add(asistencia.Ausencias > 0 && asistencia.Inasistencias > 0
-				? $"{ falta } ({ Contar(asistencia.Ausencias, "justificada", "justificadas") })"
+				? $"{falta} ({Contar(asistencia.Ausencias, "justificada", "justificadas")})"
 				: falta);
 		}
 
@@ -233,6 +233,6 @@ internal partial class ResumenAcademicoViewModel : ObservableObject
 	}
 
 	private static string Contar(int cantidad, string singular, string plural) =>
-		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
 	#endregion
 }

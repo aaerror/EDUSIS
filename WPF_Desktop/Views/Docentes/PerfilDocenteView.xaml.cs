@@ -16,6 +16,6 @@ public partial class PerfilDocenteView : UserControl
 		//this.Unloaded += (s, e) => ViewModel.IsActive = false;
 	}
 
-//	private PerfilDocenteViewModel ViewModel =>
+	//	private PerfilDocenteViewModel ViewModel =>
 	//	(PerfilDocenteViewModel) DataContext;
 }

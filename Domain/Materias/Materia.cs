@@ -13,10 +13,10 @@ public sealed class Materia : Entity
 
 	#region CONSTRUCTOR
 	private Materia()
-		: base() {}
+		: base() { }
 
 	private Materia(Guid materiaID)
-		: base(materiaID) {}
+		: base(materiaID) { }
 
 	private Materia(
 		Guid materiaID,
@@ -51,7 +51,7 @@ public sealed class Materia : Entity
 		Guid curriculaID,
 		string descripcion,
 		int horasCatedra)
-			: this(Guid.NewGuid(), curriculaID, descripcion, horasCatedra) {}
+			: this(Guid.NewGuid(), curriculaID, descripcion, horasCatedra) { }
 	#endregion
 
 	private void EditarDescripcion(string descripcion)

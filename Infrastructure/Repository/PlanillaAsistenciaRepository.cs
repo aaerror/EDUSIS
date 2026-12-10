@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class PlanillaAsistenciaRepository : Repository<PlanillaAsistencia>, IPlanillaAsistenciaRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 
 	public PlanillaAsistenciaRepository(EdusisDBContext context)

@@ -55,7 +55,7 @@ internal class RolesConverter : IValueConverter
 		}
 		catch (Exception)
 		{
-			return $"#{ rolID }";
+			return $"#{rolID}";
 		}
 	}
 

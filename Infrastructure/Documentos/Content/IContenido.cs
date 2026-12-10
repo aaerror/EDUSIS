@@ -1,4 +1,4 @@
-﻿using iText.Layout.Element;
+using iText.Layout.Element;
 
 namespace Infrastructure.Documentos.Content;
 

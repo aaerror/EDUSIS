@@ -5,7 +5,7 @@ namespace Infrastructure.Repository;
 
 internal class AlumnoRepository : PersonaRepository<Alumno>, IAlumnoRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 	public AlumnoRepository(EdusisDBContext context)
 		: base(context) { }
@@ -32,7 +32,7 @@ internal class AlumnoRepository : PersonaRepository<Alumno>, IAlumnoRepository
 	/// </remarks>
 	public async Task<IReadOnlyCollection<Alumno>> BuscarSegunNombreCompletoAsync(string termino)
 	{
-		var patron = $"%{ termino.Trim() }%";
+		var patron = $"%{termino.Trim()}%";
 
 		return await Consulta()
 			.Where(x => EF.Functions.Like(x.DatosPersonales.Apellido, patron) ||

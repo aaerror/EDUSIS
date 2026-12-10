@@ -67,7 +67,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -96,7 +96,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -128,11 +128,11 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			await _unitOfWork.Divisiones.AgregarAsync(nuevaDivision);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } división registrada correctamente.");
+			_logger.LogInformation($"{result} división registrada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -214,7 +214,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 
 				await _unitOfWork.CommitTransactionAsync();
 
-				_logger.LogInformation($"División { division.Id } eliminada con { cursantes.Count } inscripciones, { planillas.Count } planillas y { catedras.Count } cátedras.");
+				_logger.LogInformation($"División {division.Id} eliminada con {cursantes.Count} inscripciones, {planillas.Count} planillas y {catedras.Count} cátedras.");
 			}
 			catch
 			{
@@ -224,7 +224,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -272,7 +272,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -361,7 +361,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -516,11 +516,11 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			_unitOfWork.Divisiones.Modificar(division);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } preceptor asignado correctamente.");
+			_logger.LogInformation($"{result} preceptor asignado correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -550,11 +550,11 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			_unitOfWork.Divisiones.Modificar(division);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } preceptor modificado correctamente.");
+			_logger.LogInformation($"{result} preceptor modificado correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -576,11 +576,11 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			_unitOfWork.Divisiones.Modificar(division);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } preceptor removido correctamente.");
+			_logger.LogInformation($"{result} preceptor removido correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

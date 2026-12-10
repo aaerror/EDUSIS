@@ -40,7 +40,7 @@ public class CargoConverterTests
 	{
 		object? resultado = null;
 
-		Should.NotThrow(() => resultado = _converter.ConvertBack((Cargo)99, typeof(string), null!, CultureInfo.InvariantCulture));
+		Should.NotThrow(() => resultado = _converter.ConvertBack((Cargo) 99, typeof(string), null!, CultureInfo.InvariantCulture));
 
 		resultado.ShouldBe(string.Empty);
 	}
@@ -97,6 +97,6 @@ public class CargoConverterTests
 
 		Should.NotThrow(() => resultado = _converter.Convert("99", typeof(Cargo), null!, CultureInfo.InvariantCulture));
 
-		resultado.ShouldBe((Cargo)99);
+		resultado.ShouldBe((Cargo) 99);
 	}
 }

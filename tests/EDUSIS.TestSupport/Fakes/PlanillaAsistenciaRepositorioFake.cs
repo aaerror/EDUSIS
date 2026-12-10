@@ -19,19 +19,19 @@ public sealed class PlanillaAsistenciaRepositorioFake : RepositorioEnMemoria<Pla
 			.Count(r => r.CursanteID.Equals(cursanteID) && r.Tipo == tipo));
 
 	public Task<IReadOnlyCollection<PlanillaAsistencia>> BuscarPorDivisionAsync(Guid divisionID) =>
-		Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>)_entidades
+		Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID))
 			.OrderBy(x => x.Fecha)
 			.ToList());
 
 	public Task<IReadOnlyCollection<PlanillaAsistencia>> BuscarPorDivisionYRangoAsync(Guid divisionID, DateTime desde, DateTime hasta) =>
-		Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>)_entidades
+		Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID) && x.Fecha >= desde.Date && x.Fecha <= hasta.Date)
 			.OrderBy(x => x.Fecha)
 			.ToList());
 
 	public Task<IReadOnlyCollection<PlanillaAsistencia>> BuscarPorRangoAsync(DateTime desde, DateTime hasta) =>
-		Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>)_entidades
+		Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>) _entidades
 			.Where(x => x.Fecha >= desde.Date && x.Fecha <= hasta.Date)
 			.OrderBy(x => x.Fecha)
 			.ToList());
@@ -41,10 +41,10 @@ public sealed class PlanillaAsistenciaRepositorioFake : RepositorioEnMemoria<Pla
 		var ids = cursantesIDs.Distinct().ToHashSet();
 		if (ids.Count is 0)
 		{
-			return Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>)Array.Empty<PlanillaAsistencia>());
+			return Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>) Array.Empty<PlanillaAsistencia>());
 		}
 
-		return Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>)_entidades
+		return Task.FromResult((IReadOnlyCollection<PlanillaAsistencia>) _entidades
 			.Where(x => x.Registros.Any(r => ids.Contains(r.CursanteID)))
 			.OrderBy(x => x.Fecha)
 			.ToList());

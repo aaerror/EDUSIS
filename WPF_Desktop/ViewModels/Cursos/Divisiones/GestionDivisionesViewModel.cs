@@ -227,7 +227,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 			// la grilla está vacía. El panel de aviso además decía "materias" donde eran divisiones.
 			_divisiones = new ObservableCollection<DivisionViewModel>();
 			ListCollectionDocentes = new ListCollectionView(_divisiones);
-			_dialogService.MostrarError($"No se pudieron traer las divisiones del curso. { ex.Message }", "Divisiones del curso");
+			_dialogService.MostrarError($"No se pudieron traer las divisiones del curso. {ex.Message}", "Divisiones del curso");
 		}
 
 		HabilitarDivisiones = true;
@@ -288,7 +288,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		{
 			if (ReferenceEquals(division, Division))
 			{
-				AvisoResumen = $"No se pudo traer el resumen del ciclo. { ex.Message }";
+				AvisoResumen = $"No se pudo traer el resumen del ciclo. {ex.Message}";
 			}
 		}
 	}
@@ -338,14 +338,14 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	/// </remarks>
 	private BuscarContexto ContextoDelBuscador()
 	{
-		var division = $"{ Grados.Decir(Curso) } { Division.Descripcion }";
+		var division = $"{Grados.Decir(Curso)} {Division.Descripcion}";
 
 		return Division.PreceptorID is null
-			? new BuscarContexto(Titulo: $"Preceptor de { division }",
+			? new BuscarContexto(Titulo: $"Preceptor de {division}",
 								 Detalle: "La preceptoría está vacante. Sin preceptor no se puede abrir la planilla de asistencia de la división.",
 								 Verbo: "Asignar preceptor")
-			: new BuscarContexto(Titulo: $"Preceptor de { division }",
-								 Detalle: $"La preceptoría está a cargo de { Division.Preceptor }. El docente que elijas toma el cargo y { Division.Preceptor } pierde el acceso a las planillas de la división.",
+			: new BuscarContexto(Titulo: $"Preceptor de {division}",
+								 Detalle: $"La preceptoría está a cargo de {Division.Preceptor}. El docente que elijas toma el cargo y {Division.Preceptor} pierde el acceso a las planillas de la división.",
 								 Verbo: "Cambiar preceptor");
 	}
 	#endregion
@@ -390,7 +390,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 				}
 
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Eliminar la división { Division.Descripcion } de { Grados.Decir(Curso) }",
+						titulo: $"Eliminar la división {Division.Descripcion} de {Grados.Decir(Curso)}",
 						consecuencia: DescribirConsecuenciaDeLaDivision(impacto),
 						verbo: "Eliminar división")))
 				{
@@ -402,7 +402,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 					await _servicioDivision.EliminarDivisionAsync(requestDivision);
 
 					await CargarDivisionesAsync();
-					_dialogService.MostrarInformacion($"División { divisionEliminada } de { Grados.Decir(Curso) }.", "División eliminada");
+					_dialogService.MostrarInformacion($"División {divisionEliminada} de {Grados.Decir(Curso)}.", "División eliminada");
 				}
 				catch (Exception ex)
 				{
@@ -413,7 +413,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 
 			case "Preceptor":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Quitar a { Division.Preceptor } de la división { Division.Descripcion }",
+						titulo: $"Quitar a {Division.Preceptor} de la división {Division.Descripcion}",
 						consecuencia: "La división queda sin preceptor, y sin preceptor no se puede abrir la planilla "
 									+ "de asistencia del día. Se le puede asignar otro en cualquier momento.",
 						verbo: "Quitar preceptor")))
@@ -430,7 +430,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 					await _servicioDivision.QuitarPreceptorAsync(request);
 
 					await CargarDivisionesAsync();
-					_dialogService.MostrarInformacion($"La división { divisionSinPreceptor } quedó sin preceptor.", "Preceptor dado de baja");
+					_dialogService.MostrarInformacion($"La división {divisionSinPreceptor} quedó sin preceptor.", "Preceptor dado de baja");
 				}
 				catch (Exception ex)
 				{
@@ -489,8 +489,8 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		string ciclos = impacto.CiclosLectivos.Count switch
 		{
 			0 => string.Empty,
-			1 => $" del ciclo { impacto.CiclosLectivos.First() }",
-			_ => $" de los ciclos { Enumerar(impacto.CiclosLectivos) }"
+			1 => $" del ciclo {impacto.CiclosLectivos.First()}",
+			_ => $" de los ciclos {Enumerar(impacto.CiclosLectivos)}"
 		};
 
 		string planillas = impacto.Planillas > 0
@@ -506,16 +506,16 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 			: string.Empty;
 
 		string borrado = partes.Count > 0
-			? $"Se borran { Enumerar(partes) }{ ciclos }."
+			? $"Se borran {Enumerar(partes)}{ciclos}."
 			: string.Empty;
 
-		return $"{ borrado }{ planillas }{ catedras } Esta acción no se puede deshacer.".TrimStart();
+		return $"{borrado}{planillas}{catedras} Esta acción no se puede deshacer.".TrimStart();
 	}
 
 	// Gemelos de los de GestionAlumnosViewModel. Dos copias es tolerable y las deja probables por
 	// separado; una tercera pide extraerlos a WPF_Desktop/Shared/.
 	private static string Contar(int cantidad, string singular, string plural) =>
-		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
 
 	/// <summary>Une con comas y una "y" antes del último, como se escribe en castellano.</summary>
 	private static string Enumerar(IReadOnlyCollection<string> partes) =>
@@ -523,7 +523,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		{
 			0 => string.Empty,
 			1 => partes.First(),
-			_ => $"{ string.Join(", ", partes.Take(partes.Count - 1)) } y { partes.Last() }"
+			_ => $"{string.Join(", ", partes.Take(partes.Count - 1))} y {partes.Last()}"
 		};
 	#endregion
 
@@ -578,7 +578,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		_ => false
 	};
 
-	private async Task ExecuteRegistrarCommandAsync (object? obj)
+	private async Task ExecuteRegistrarCommandAsync(object? obj)
 	{
 		switch (obj)
 		{
@@ -586,8 +586,8 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 				// Se confirma porque la letra que se propone no es la que se guarda: el campo
 				// viene precargado con la sugerencia de Core y el usuario pudo escribir otra.
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Crear la división { Descripcion.ToUpper() }",
-						mensaje: $"Queda en { Grados.Decir(_cursoStore.Curso.Grado) } de { _cursoStore.Curso.NivelEducativo.ToLower() }, sin preceptor y sin cursantes.",
+						titulo: $"Crear la división {Descripcion.ToUpper()}",
+						mensaje: $"Queda en {Grados.Decir(_cursoStore.Curso.Grado)} de {_cursoStore.Curso.NivelEducativo.ToLower()}, sin preceptor y sin cursantes.",
 						verbo: "Crear división")))
 				{
 					return;
@@ -598,7 +598,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 					await _servicioDivision.AgregarDivisionAsync(new AgregarDivisionRequest(_cursoStore.Curso.CursoID, Descripcion));
 
 					await CargarDivisionesAsync();
-					_dialogService.MostrarInformacion($"División { Descripcion.ToUpper() } de { Grados.Decir(Curso) }. Asignale un preceptor para poder tomar asistencia.", "División creada");
+					_dialogService.MostrarInformacion($"División {Descripcion.ToUpper()} de {Grados.Decir(Curso)}. Asignale un preceptor para poder tomar asistencia.", "División creada");
 				}
 				catch (Exception ex)
 				{
@@ -675,7 +675,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 			var division = Division.Descripcion;
 
 			await CargarDivisionesAsync();
-			_dialogService.MostrarInformacion($"{ docente.NombreCompleto } quedó a cargo de { Grados.Decir(Curso) } { division }. Ya puede abrir y firmar las planillas de asistencia.", "Preceptor asignado");
+			_dialogService.MostrarInformacion($"{docente.NombreCompleto} quedó a cargo de {Grados.Decir(Curso)} {division}. Ya puede abrir y firmar las planillas de asistencia.", "Preceptor asignado");
 		}
 		catch (Exception ex)
 		{
@@ -688,8 +688,8 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		// Cambiar el preceptor saca a alguien de su cargo, así que se avisa en rojo: no es lo
 		// mismo que asignar uno a una división que no tenía.
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Pasar la división { Division.Descripcion } a { docente.NombreCompleto }",
-				consecuencia: $"{ Division.Preceptor } deja el cargo de preceptor de { Grados.Decir(Curso) } { Division.Descripcion } "
+				titulo: $"Pasar la división {Division.Descripcion} a {docente.NombreCompleto}",
+				consecuencia: $"{Division.Preceptor} deja el cargo de preceptor de {Grados.Decir(Curso)} {Division.Descripcion} "
 							+ "y pierde el acceso a las planillas de asistencia de la división.",
 				verbo: "Cambiar preceptor")))
 		{
@@ -707,7 +707,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 			var division = Division.Descripcion;
 
 			await CargarDivisionesAsync();
-			_dialogService.MostrarInformacion($"{ Grados.Decir(Curso) } { division } quedó a cargo de { docente.NombreCompleto }.", "Preceptor cambiado");
+			_dialogService.MostrarInformacion($"{Grados.Decir(Curso)} {division} quedó a cargo de {docente.NombreCompleto}.", "Preceptor cambiado");
 		}
 		catch (Exception ex)
 		{

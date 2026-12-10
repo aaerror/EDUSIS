@@ -4,3 +4,10 @@ root = true
 charset = utf-8
 indent_style = tab
 indent_size = 4
+
+# Estilo vigente del código
+csharp_space_after_cast = true
+
+# Migraciones: las genera EF y no se formatean
+[Infrastructure/Migrations/*.cs]
+generated_code = true

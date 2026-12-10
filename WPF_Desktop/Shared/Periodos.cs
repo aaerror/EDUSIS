@@ -42,6 +42,6 @@ internal static class Periodos
 	{
 		var periodo = Decir(nombre);
 
-		return esRecuperatorio && periodo.Length > 0 ? $"{ periodo } (rec.)" : periodo;
+		return esRecuperatorio && periodo.Length > 0 ? $"{periodo} (rec.)" : periodo;
 	}
 }

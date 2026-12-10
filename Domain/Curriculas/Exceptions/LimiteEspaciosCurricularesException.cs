@@ -6,9 +6,9 @@ public class LimiteEspaciosCurricularesException : Exception
 
 
 	public LimiteEspaciosCurricularesException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public LimiteEspaciosCurricularesException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public LimiteEspaciosCurricularesException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

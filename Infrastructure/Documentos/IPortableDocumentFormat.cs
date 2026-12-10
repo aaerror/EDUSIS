@@ -1,4 +1,4 @@
-﻿using Infrastructure.Documentos.Content;
+using Infrastructure.Documentos.Content;
 
 namespace Infrastructure.Documentos;
 

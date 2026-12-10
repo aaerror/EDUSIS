@@ -10,10 +10,10 @@ public sealed class Curricula : Entity
 
 
 	#region CONSTRUCTOR
-	private Curricula() {}
+	private Curricula() { }
 
 	private Curricula(Guid curriculaID)
-		: base(curriculaID) {}
+		: base(curriculaID) { }
 
 	private Curricula(
 		Guid curriculaID,

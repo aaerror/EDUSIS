@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class MateriaRepository : Repository<Materia>, IMateriaRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 
 	public MateriaRepository(EdusisDBContext context)

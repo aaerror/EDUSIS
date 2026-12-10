@@ -24,7 +24,7 @@ public sealed class Catedra : Entity
 	private Catedra() { }
 
 	private Catedra(Guid catedraID)
-		: base(catedraID) {}
+		: base(catedraID) { }
 
 	private Catedra(Guid catedraID, Guid unaMateria, Guid unaDivision, int cargaHoraria)
 		: this(catedraID)
@@ -50,7 +50,7 @@ public sealed class Catedra : Entity
 	}
 
 	public Catedra(Guid unaMateria, Guid unaDivision, int cargaHoraria)
-		: this(Guid.NewGuid(), unaMateria, unaDivision, cargaHoraria) {}
+		: this(Guid.NewGuid(), unaMateria, unaDivision, cargaHoraria) { }
 	#endregion
 
 	#region Designaciones

@@ -6,9 +6,9 @@ public class UsuarioNoEncontradoException : Exception
 
 
 	public UsuarioNoEncontradoException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public UsuarioNoEncontradoException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public UsuarioNoEncontradoException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

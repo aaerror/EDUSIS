@@ -6,9 +6,9 @@ public class CargoConFechaFinalizacionException : Exception
 
 
 	public CargoConFechaFinalizacionException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CargoConFechaFinalizacionException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CargoConFechaFinalizacionException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

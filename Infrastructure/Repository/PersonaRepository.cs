@@ -7,7 +7,7 @@ namespace Infrastructure.Repository;
 internal abstract class PersonaRepository<TEntity> : Repository<TEntity>, IPersonaRepository<TEntity>
 	where TEntity : Persona
 {
-	protected EdusisDBContext DbContext => (EdusisDBContext)Context;
+	protected EdusisDBContext DbContext => (EdusisDBContext) Context;
 
 	public PersonaRepository(EdusisDBContext context)
 		: base(context) { }

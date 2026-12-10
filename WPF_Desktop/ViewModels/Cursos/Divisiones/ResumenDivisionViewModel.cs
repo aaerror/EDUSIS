@@ -73,7 +73,7 @@ internal partial class ResumenDivisionViewModel : ObservableObject
 		CicloLectivo = resumen.CicloLectivo;
 		EsCicloEnCurso = resumen.EsCicloEnCurso;
 
-		Matricula = $"{ resumen.Inscriptos } / { resumen.Cupo }";
+		Matricula = $"{resumen.Inscriptos} / {resumen.Cupo}";
 		DetalleMatricula = DescribirMatricula(resumen);
 
 		PlanillaDeHoy = resumen.PlanillaDeHoy switch
@@ -96,7 +96,7 @@ internal partial class ResumenDivisionViewModel : ObservableObject
 
 		Pendientes = DescribirPendientes(resumen);
 		AlumnosConMasFaltas = resumen.AlumnosConMasFaltas
-			.Select(x => $"{ x.NombreCompleto } · { Cantidades.Contar(x.Faltas, "falta", "faltas") } · { x.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture) }%")
+			.Select(x => $"{x.NombreCompleto} · {Cantidades.Contar(x.Faltas, "falta", "faltas")} · {x.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture)}%")
 			.ToList();
 	}
 
@@ -218,7 +218,7 @@ internal partial class ResumenDivisionViewModel : ObservableObject
 
 		if (resumen.MateriasSinCatedra is { Count: > 0 } materias)
 		{
-			pendientes.Add($"Sin cátedra: { string.Join(", ", materias) }.");
+			pendientes.Add($"Sin cátedra: {string.Join(", ", materias)}.");
 		}
 
 		return pendientes;

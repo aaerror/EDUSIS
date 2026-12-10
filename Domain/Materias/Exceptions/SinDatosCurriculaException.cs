@@ -6,9 +6,9 @@ public class SinDatosCurriculaException : Exception
 
 
 	public SinDatosCurriculaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public SinDatosCurriculaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public SinDatosCurriculaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

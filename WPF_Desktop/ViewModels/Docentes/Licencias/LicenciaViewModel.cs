@@ -20,7 +20,7 @@ internal partial class LicenciaViewModel : ObservableValidator
 	// del campo.
 	// El enumerado y no su nombre: el combo lo enlaza sin conversor y el plazo legal se consulta
 	// sin volver a parsear texto. Nulo mientras no se eligió.
-	[Required(ErrorMessage="Se debe elegir el artículo de la licencia.")]
+	[Required(ErrorMessage = "Se debe elegir el artículo de la licencia.")]
 	[NotifyDataErrorInfo]
 	[NotifyPropertyChangedFor(nameof(Denominacion))]
 	[NotifyPropertyChangedFor(nameof(ReferenciaLegal))]
@@ -30,19 +30,19 @@ internal partial class LicenciaViewModel : ObservableValidator
 	[ObservableProperty]
 	private Articulo? _articulo;
 
-	[Required(ErrorMessage="Se debe indicar el estado de la licencia.")]
-	[EnumDataType(typeof(Estado), ErrorMessage="El estado no es uno de los admitidos.")]
+	[Required(ErrorMessage = "Se debe indicar el estado de la licencia.")]
+	[EnumDataType(typeof(Estado), ErrorMessage = "El estado no es uno de los admitidos.")]
 	[NotifyDataErrorInfo]
 	[NotifyPropertyChangedFor(nameof(EtiquetaEstado))]
 	[NotifyPropertyChangedFor(nameof(EstaAprobada))]
 	[ObservableProperty]
 	private string _estado = string.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Se debe ingresar la cantidad de días de licencia.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar la cantidad de días de licencia.")]
 	// 730 es el tope más largo del catálogo (enfermedad de largo tratamiento); el de cada artículo
 	// lo valida el dominio al guardar.
-	[Range(0, 730, ErrorMessage="La cantidad de días de licencia no puede superar los 730.")]
-	[RegularExpression(@"^(\d){1,3}$", ErrorMessage="Formato inválido. La cantidad de días debe ser un número.", MatchTimeoutInMilliseconds=2000)]
+	[Range(0, 730, ErrorMessage = "La cantidad de días de licencia no puede superar los 730.")]
+	[RegularExpression(@"^(\d){1,3}$", ErrorMessage = "Formato inválido. La cantidad de días debe ser un número.", MatchTimeoutInMilliseconds = 2000)]
 	[NotifyPropertyChangedFor(nameof(FechaFin))]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
@@ -51,9 +51,9 @@ internal partial class LicenciaViewModel : ObservableValidator
 	[ObservableProperty]
 	private bool _esIndefinida;
 
-	[Required(ErrorMessage="Se debe ingresar la fecha de inicio de la licencia.")]
-	[DataType(DataType.Date, ErrorMessage="Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
-	[DateBeforeThanToday(ErrorMessage="La fecha de inicio no ser superior al día de hoy.")]
+	[Required(ErrorMessage = "Se debe ingresar la fecha de inicio de la licencia.")]
+	[DataType(DataType.Date, ErrorMessage = "Formato inválido. Se debe ingresar una fecha en el siguiente formato dd/mm/aaaa.")]
+	[DateBeforeThanToday(ErrorMessage = "La fecha de inicio no ser superior al día de hoy.")]
 	[NotifyPropertyChangedFor(nameof(FechaFin))]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
@@ -62,7 +62,7 @@ internal partial class LicenciaViewModel : ObservableValidator
 	[ObservableProperty]
 	public DateTime? _fechaFin;
 
-	[MaxLength(250, ErrorMessage="El detalle de observación es muy extensa.")]
+	[MaxLength(250, ErrorMessage = "El detalle de observación es muy extensa.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string? _observacion = string.Empty;
@@ -115,9 +115,9 @@ internal partial class LicenciaViewModel : ObservableValidator
 	public string ReferenciaLegal => Plazo switch
 	{
 		null => string.Empty,
-		{ Tipo: TipoDePlazo.Fijo } p => $"{ p.Norma } · { p.Dias } días corridos",
-		{ Tipo: TipoDePlazo.Maximo } p => $"{ p.Norma } · hasta { p.Dias } días corridos",
-		var p => $"{ p.Norma } · sin plazo fijo"
+		{ Tipo: TipoDePlazo.Fijo } p => $"{p.Norma} · {p.Dias} días corridos",
+		{ Tipo: TipoDePlazo.Maximo } p => $"{p.Norma} · hasta {p.Dias} días corridos",
+		var p => $"{p.Norma} · sin plazo fijo"
 	};
 
 	public bool AdmiteIndefinida =>

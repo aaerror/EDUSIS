@@ -16,7 +16,7 @@ public sealed class SituacionRevista : Entity
 	private SituacionRevista() { }
 
 	private SituacionRevista(Guid situacionRevistaID)
-		: base(situacionRevistaID) {}
+		: base(situacionRevistaID) { }
 
 	private SituacionRevista(
 		Guid situacionRevistaID,
@@ -59,7 +59,7 @@ public sealed class SituacionRevista : Entity
 		DateTime fechaInicio,
 		DateTime? fechaFin,
 		Guid? reemplazaA = null)
-			: this(Guid.NewGuid(), unDocente, unCargo, fechaFin.HasValue ? RangoFechas.Create(fechaInicio, fechaFin.Value) : RangoFechas.Create(fechaInicio), reemplazaA) {}
+			: this(Guid.NewGuid(), unDocente, unCargo, fechaFin.HasValue ? RangoFechas.Create(fechaInicio, fechaFin.Value) : RangoFechas.Create(fechaInicio), reemplazaA) { }
 
 	internal static Cargo ConvertirCargo(string unCargo) =>
 		Enumerados.Convertir<Cargo>(unCargo, valor => new CargoInexistenteException(valor));

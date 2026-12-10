@@ -10,5 +10,5 @@ internal static class Cantidades
 {
 	/// <summary>"1 falta", "3 faltas", "0 faltas".</summary>
 	public static string Contar(int cantidad, string singular, string plural) =>
-		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
 }

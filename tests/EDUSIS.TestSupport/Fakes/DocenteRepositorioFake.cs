@@ -61,7 +61,7 @@ public sealed class DocenteRepositorioFake : RepositorioDePersonasEnMemoria<Doce
 			|| _entidades.Any(x => x.DatosPersonales.Documento == documento && x.Id != excluido));
 
 	public Task<IReadOnlyDictionary<Guid, string>> NombresAsync(IEnumerable<Guid> docentesID) =>
-		Task.FromResult((IReadOnlyDictionary<Guid, string>)_entidades
+		Task.FromResult((IReadOnlyDictionary<Guid, string>) _entidades
 			.Where(x => docentesID.Contains(x.Id))
 			.ToDictionary(x => x.Id, x => x.DatosPersonales.NombreCompleto()));
 }

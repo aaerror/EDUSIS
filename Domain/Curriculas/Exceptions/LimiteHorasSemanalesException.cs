@@ -6,9 +6,9 @@ public class LimiteHorasSemanalesException : Exception
 
 
 	public LimiteHorasSemanalesException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public LimiteHorasSemanalesException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public LimiteHorasSemanalesException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

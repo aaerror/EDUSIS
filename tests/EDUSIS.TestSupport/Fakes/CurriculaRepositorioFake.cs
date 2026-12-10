@@ -10,5 +10,5 @@ public sealed class CurriculaRepositorioFake : RepositorioEnMemoria<Curricula>, 
 			x.Id.Equals(unaCurricula) && x.CursoID.Equals(unCurso)));
 
 	public Task<IReadOnlyCollection<Curricula>> CurriculasSegunCursoAsync(Guid unCurso) =>
-		Task.FromResult((IReadOnlyCollection<Curricula>)_entidades.Where(x => x.CursoID.Equals(unCurso)).ToList());
+		Task.FromResult((IReadOnlyCollection<Curricula>) _entidades.Where(x => x.CursoID.Equals(unCurso)).ToList());
 }

@@ -20,12 +20,12 @@ internal partial class RegistrarCursosViewModel : ObservableValidator, IUbicacio
 	private readonly INavigationService _gestionCursosNavigationService;
 	private readonly ISesionActual _sesion;
 
-	[Required(AllowEmptyStrings=false)]
+	[Required(AllowEmptyStrings = false)]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _grado = string.Empty;
 
-	[Required(AllowEmptyStrings=false)]
+	[Required(AllowEmptyStrings = false)]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _nivelEducativo = string.Empty;
@@ -71,16 +71,16 @@ internal partial class RegistrarCursosViewModel : ObservableValidator, IUbicacio
 	/// es a dónde va el usuario después de un alta: antes se quedaba en el formulario vacío sin
 	/// saber si el curso estaba o no.
 	/// </remarks>
-	[RelayCommand(AllowConcurrentExecutions=true, CanExecute=nameof(CanExecuteRegistrarCommand))]
+	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanExecuteRegistrarCommand))]
 	private async Task Registrar()
 	{
 		try
 		{
-			string curso = $"{ Grados.Decir(Grado) } ({ NivelEducativo })";
+			string curso = $"{Grados.Decir(Grado)} ({NivelEducativo})";
 
 			await _servicioCursos.RegistrarCurso(new RegistrarCursoRequest(Grado, NivelEducativo));
 
-			_dialogService.MostrarInformacion($"{ curso } ya figura en el listado.", "Curso registrado");
+			_dialogService.MostrarInformacion($"{curso} ya figura en el listado.", "Curso registrado");
 			_gestionCursosNavigationService.Navigate();
 		}
 		catch (Exception ex)

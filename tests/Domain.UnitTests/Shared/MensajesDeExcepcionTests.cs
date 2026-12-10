@@ -59,7 +59,7 @@ public class MensajesDeExcepcionTests
 		excepciones.Count.ShouldBeGreaterThan(50);
 
 		var mudas = excepciones
-			.Select(t => (Tipo: t, Mensaje: ((Exception)Activator.CreateInstance(t)!).Message))
+			.Select(t => (Tipo: t, Mensaje: ((Exception) Activator.CreateInstance(t)!).Message))
 			.Where(x => x.Mensaje.Contains("Exception of type") || x.Mensaje.Contains("was thrown"))
 			.Select(x => x.Tipo.Name)
 			.OrderBy(nombre => nombre)
@@ -79,7 +79,7 @@ public class MensajesDeExcepcionTests
 	public void Ninguna_excepcion_de_dominio_tiene_un_mensaje_vacio()
 	{
 		var vacias = ExcepcionesConstruiblesSinArgumentos()
-			.Select(t => (Tipo: t, Mensaje: ((Exception)Activator.CreateInstance(t)!).Message))
+			.Select(t => (Tipo: t, Mensaje: ((Exception) Activator.CreateInstance(t)!).Message))
 			.Where(x => string.IsNullOrWhiteSpace(x.Mensaje))
 			.Select(x => x.Tipo.Name)
 			.OrderBy(nombre => nombre)

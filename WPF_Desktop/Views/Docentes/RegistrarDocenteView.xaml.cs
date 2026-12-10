@@ -4,8 +4,8 @@ namespace WPF_Desktop.Views.Docentes;
 
 public partial class RegistrarDocenteView : UserControl
 {
-    public RegistrarDocenteView()
-    {
-        InitializeComponent();
-    }
+	public RegistrarDocenteView()
+	{
+		InitializeComponent();
+	}
 }

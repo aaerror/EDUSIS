@@ -1,4 +1,4 @@
-﻿using Core.ServicioDocentes.DTOs.Requests;
+using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.Exceptions;
 using Core.ServicioLicencias.Exceptions;
 using Core.ServicioLicencias.DTOs.Requests;
@@ -47,7 +47,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -81,7 +81,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -142,7 +142,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		_unitOfWork.Licencias.Modificar(licencia);
 		var result = await _unitOfWork.GuardarCambiosAsync();
 
-		_logger.LogInformation($"{ result } licencia { operacion } correctamente.");
+		_logger.LogInformation($"{result} licencia {operacion} correctamente.");
 	}
 
 	public async Task AprobarLicencia(ActualizarEstadoLicenciaRequest request)
@@ -159,7 +159,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -179,7 +179,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -205,7 +205,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -225,7 +225,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -248,7 +248,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -268,7 +268,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -295,7 +295,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -319,7 +319,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 			await _unitOfWork.Licencias.EliminarAsync(licencia.Id);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } licencia eliminada correctamente.");
+			_logger.LogInformation($"{result} licencia eliminada correctamente.");
 		}
 		catch (Exception ex)
 		{
@@ -355,11 +355,11 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 			await _unitOfWork.Licencias.AgregarAsync(licencia);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } licencia creada correctamente.");
+			_logger.LogInformation($"{result} licencia creada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

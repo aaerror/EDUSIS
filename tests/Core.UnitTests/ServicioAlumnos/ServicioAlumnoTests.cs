@@ -46,7 +46,7 @@ public class ServicioAlumnoTests
 			.ConDatosPersonales(new DatosPersonalesBuilder().ConEdad(16)
 														   .ConApellidoYNombre(apellido, nombre)
 														   .ConDocumento(documento))
-			.ConLegajo($"AL{ documento[^4..] }")
+			.ConLegajo($"AL{documento[^4..]}")
 			.Build();
 
 		_host.UnidadDeTrabajo.AlumnosFake.Sembrar(alumno);

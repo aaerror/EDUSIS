@@ -10,17 +10,17 @@ public sealed class CatedraRepositorioFake : RepositorioEnMemoria<Catedra>, ICat
 		Task.FromResult(_entidades.FirstOrDefault(x => x.MateriaID.Equals(unaMateria) && x.DivisionID.Equals(unaDivision)));
 
 	public Task<IReadOnlyCollection<Catedra>> CatedrasSegunMateriaAsync(Guid unaMateria) =>
-		Task.FromResult((IReadOnlyCollection<Catedra>)_entidades
+		Task.FromResult((IReadOnlyCollection<Catedra>) _entidades
 			.Where(x => x.MateriaID.Equals(unaMateria))
 			.ToList());
 
 	public Task<IReadOnlyCollection<Catedra>> CatedrasSegunDivisionAsync(Guid unaDivision) =>
-		Task.FromResult((IReadOnlyCollection<Catedra>)_entidades
+		Task.FromResult((IReadOnlyCollection<Catedra>) _entidades
 			.Where(x => x.DivisionID.Equals(unaDivision))
 			.ToList());
 
 	public Task<IReadOnlyCollection<Catedra>> CatedrasSegunDocenteAsync(Guid unDocente) =>
-		Task.FromResult((IReadOnlyCollection<Catedra>)_entidades
+		Task.FromResult((IReadOnlyCollection<Catedra>) _entidades
 			.Where(x => x.SituacionesRevista.Any(s => s.DocenteID.Equals(unDocente)))
 			.ToList());
 
@@ -28,7 +28,7 @@ public sealed class CatedraRepositorioFake : RepositorioEnMemoria<Catedra>, ICat
 		Task.FromResult(_entidades.Any(x => x.MateriaID.Equals(unaMateria) && x.DivisionID.Equals(unaDivision)));
 
 	public Task<IReadOnlyCollection<Catedra>> CatedrasSinDocenteEnFuncionesAsync() =>
-		Task.FromResult((IReadOnlyCollection<Catedra>)_entidades
+		Task.FromResult((IReadOnlyCollection<Catedra>) _entidades
 			.Where(x => !x.SituacionEnFuncionesID.HasValue)
 			.ToList());
 

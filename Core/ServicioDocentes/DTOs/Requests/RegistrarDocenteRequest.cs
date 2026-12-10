@@ -1,4 +1,4 @@
-﻿using Core.Shared.DTOs.Personas.Requests;
+using Core.Shared.DTOs.Personas.Requests;
 
 namespace Core.ServicioDocentes.DTOs.Requests;
 

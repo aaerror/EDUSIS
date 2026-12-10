@@ -53,13 +53,13 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			await _unitOfWork.PlanillasAsistencia.AgregarAsync(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } planilla de asistencia abierta correctamente.");
+			_logger.LogInformation($"{result} planilla de asistencia abierta correctamente.");
 
 			return MapearAResponse(planilla);
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -79,11 +79,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } asistencia marcada como presente.");
+			_logger.LogInformation($"{result} asistencia marcada como presente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -101,11 +101,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } asistencia marcada como ausencia.");
+			_logger.LogInformation($"{result} asistencia marcada como ausencia.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -123,11 +123,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } asistencia marcada como inasistencia.");
+			_logger.LogInformation($"{result} asistencia marcada como inasistencia.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -145,11 +145,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } asistencia marcada como tardanza.");
+			_logger.LogInformation($"{result} asistencia marcada como tardanza.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -169,11 +169,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } cursante incorporado a la planilla.");
+			_logger.LogInformation($"{result} cursante incorporado a la planilla.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -193,11 +193,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } planilla cerrada correctamente.");
+			_logger.LogInformation($"{result} planilla cerrada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -215,11 +215,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			_unitOfWork.PlanillasAsistencia.Modificar(planilla);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } planilla reabierta correctamente.");
+			_logger.LogInformation($"{result} planilla reabierta correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -243,11 +243,11 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			await _unitOfWork.PlanillasAsistencia.EliminarAsync(planilla.Id);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } planilla eliminada correctamente.");
+			_logger.LogInformation($"{result} planilla eliminada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -264,7 +264,7 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -284,7 +284,7 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -316,7 +316,7 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -381,7 +381,7 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

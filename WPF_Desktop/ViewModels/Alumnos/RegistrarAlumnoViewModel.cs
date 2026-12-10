@@ -57,8 +57,8 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 	private DivisionViewModel? _division;
 	#endregion
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Debe ingresar el año en el que desea inscribir el alumno.")]
-	[RegularExpression(@"^(20)\d{2}$", ErrorMessage="Formato inválido del año. Puede ingresar un año comprendido entre el 2000 y el 2099.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Debe ingresar el año en el que desea inscribir el alumno.")]
+	[RegularExpression(@"^(20)\d{2}$", ErrorMessage = "Formato inválido del año. Puede ingresar un año comprendido entre el 2000 y el 2099.")]
 	[NotifyDataErrorInfo]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
 	[ObservableProperty]
@@ -145,8 +145,8 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 		var esperada = EdadEscolar.EdadEsperada(nivel.Value, grado.Value);
 		var desvio = EdadEscolar.AniosDeDesvio(edad, nivel.Value, grado.Value);
 
-		EncuadreMedicion = $"{ edad } años · { Grados.Decir(grado.Value) } de { nivel.Value } espera { esperada }";
-		EncuadreDesvio = desvio > 0 ? $"+{ desvio }" : desvio.ToString();
+		EncuadreMedicion = $"{edad} años · {Grados.Decir(grado.Value)} de {nivel.Value} espera {esperada}";
+		EncuadreDesvio = desvio > 0 ? $"+{desvio}" : desvio.ToString();
 
 		EncuadreGuia = EdadEscolar.Evaluar(edad, nivel.Value, grado.Value) switch
 		{
@@ -173,7 +173,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 	public IReadOnlyList<Migaja> Ruta { get; }
 
 	#region AsyncCommands
-	public IAsyncRelayCommand ActualizarCursosAsyncCommand; 
+	public IAsyncRelayCommand ActualizarCursosAsyncCommand;
 	#endregion
 
 
@@ -375,7 +375,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 			var documentoYaRegistrado = await _servicioAlumnos.ExisteDocumentoAsync(new DocumentoRequest(documento));
 			if (documentoYaRegistrado)
 			{
-				_dialogService.MostrarAdvertencia($"El documento { documento } ya está registrado con otra persona. Revisá el número o buscá el alumno en el índice.", "Documento repetido");
+				_dialogService.MostrarAdvertencia($"El documento {documento} ya está registrado con otra persona. Revisá el número o buscá el alumno en el índice.", "Documento repetido");
 
 				return;
 			}
@@ -418,7 +418,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 			return false;
 		}
 
-		_dialogService.MostrarAdvertencia($"Falta completar: { string.Join(", ", faltantes) }.", "Datos incompletos");
+		_dialogService.MostrarAdvertencia($"Falta completar: {string.Join(", ", faltantes)}.", "Datos incompletos");
 
 		return true;
 	}
@@ -480,9 +480,9 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-				titulo: $"Inscribir a { InformacionPersonal.Apellido }, { InformacionPersonal.Nombre }",
-				mensaje: $"Curso: { Grados.Decir(Curso.Grado) } ({ Curso.NivelEducativo }). "
-					   + $"División: { Division.Descripcion }. Ciclo lectivo: { Periodo }. "
+				titulo: $"Inscribir a {InformacionPersonal.Apellido}, {InformacionPersonal.Nombre}",
+				mensaje: $"Curso: {Grados.Decir(Curso.Grado)} ({Curso.NivelEducativo}). "
+					   + $"División: {Division.Descripcion}. Ciclo lectivo: {Periodo}. "
 					   + "Para moverlo después hay que darlo de baja y cambiarlo de división desde Cursantes.",
 				verbo: "Inscribir alumno")))
 		{
@@ -496,8 +496,8 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 			var request = new RegistrarEInscribirAlumnoRequest(ConstruirAltaDeAlumno(), Curso.CursoID, Division.DivisionID, Periodo, FechaInicio);
 			await _servicioAlumnos.RegistrarEInscribirAlumnoAsync(request);
 
-			string inscripto = $"{ InformacionPersonal.Apellido }, { InformacionPersonal.Nombre }";
-			string destino = $"{ Grados.Decir(Curso.Grado) } { Division.Descripcion } ({ Periodo })";
+			string inscripto = $"{InformacionPersonal.Apellido}, {InformacionPersonal.Nombre}";
+			string destino = $"{Grados.Decir(Curso.Grado)} {Division.Descripcion} ({Periodo})";
 
 			InformacionPersonal = new(null);
 			Domicilio = new(null);
@@ -511,7 +511,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 
 			Tab = 0;
 
-			_dialogService.MostrarInformacion($"{ inscripto } quedó inscripto en { destino }.", "Alumno inscripto");
+			_dialogService.MostrarInformacion($"{inscripto} quedó inscripto en {destino}.", "Alumno inscripto");
 		}
 		catch (Exception ex)
 		{

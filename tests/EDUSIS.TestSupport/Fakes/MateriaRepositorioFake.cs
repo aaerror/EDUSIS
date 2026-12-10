@@ -13,7 +13,7 @@ public sealed class MateriaRepositorioFake : RepositorioEnMemoria<Materia>, IMat
 		Task.FromResult(_entidades.Any(x => x.CurriculaID.Equals(unaCurricula) && x.Descripcion.ToLower() == descripcion.Trim().ToLower() && !x.Id.Equals(excluirMateria)));
 
 	public Task<IReadOnlyCollection<Materia>> BuscarMateriasSegunCurriculaAsync(Guid unaCurricula) =>
-		Task.FromResult((IReadOnlyCollection<Materia>)_entidades
+		Task.FromResult((IReadOnlyCollection<Materia>) _entidades
 			.Where(x => x.CurriculaID.Equals(unaCurricula))
 			.ToList());
 
@@ -27,7 +27,7 @@ public sealed class MateriaRepositorioFake : RepositorioEnMemoria<Materia>, IMat
 			.Count(x => x.CurriculaID.Equals(unaCurricula)));
 
 	public Task<IReadOnlyDictionary<Guid, string>> DescripcionesAsync(IEnumerable<Guid> materiasID) =>
-		Task.FromResult((IReadOnlyDictionary<Guid, string>)_entidades
+		Task.FromResult((IReadOnlyDictionary<Guid, string>) _entidades
 			.Where(x => materiasID.Contains(x.Id))
 			.ToDictionary(x => x.Id, x => x.Descripcion));
 }

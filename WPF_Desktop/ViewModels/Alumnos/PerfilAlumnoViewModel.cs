@@ -272,7 +272,7 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 
 					HabilitarEditarContacto = false;
 					await CargarPerfilAsync();
-					_dialogService.MostrarInformacion($"Teléfono { PersonaConDetalles.Telefono } y correo { PersonaConDetalles.Email }.", "Contacto guardado");
+					_dialogService.MostrarInformacion($"Teléfono {PersonaConDetalles.Telefono} y correo {PersonaConDetalles.Email}.", "Contacto guardado");
 				}
 				catch (Exception ex)
 				{
@@ -295,7 +295,7 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 
 					HabilitarEditarDomicilio = false;
 					await CargarPerfilAsync();
-					_dialogService.MostrarInformacion($"{ PersonaConDetalles.Calle } { PersonaConDetalles.Altura }, { PersonaConDetalles.Localidad }.", "Domicilio guardado");
+					_dialogService.MostrarInformacion($"{PersonaConDetalles.Calle} {PersonaConDetalles.Altura}, {PersonaConDetalles.Localidad}.", "Domicilio guardado");
 				}
 				catch (Exception ex)
 				{
@@ -315,7 +315,7 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 
 					HabilitarEditarSexo = false;
 					await CargarPerfilAsync();
-					_dialogService.MostrarInformacion($"{ PersonaConDetalles.Apellido }, { PersonaConDetalles.Nombre }.", "Datos personales guardados");
+					_dialogService.MostrarInformacion($"{PersonaConDetalles.Apellido}, {PersonaConDetalles.Nombre}.", "Datos personales guardados");
 				}
 				catch (Exception ex)
 				{

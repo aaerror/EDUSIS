@@ -55,7 +55,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public string LeyendaCatedrasSinDocente =>
 		CatedrasSinDocente is 1
 			? "1 cátedra sin docente en funciones"
-			: $"{ CatedrasSinDocente } cátedras sin docente en funciones";
+			: $"{CatedrasSinDocente} cátedras sin docente en funciones";
 
 	private LegajoStore _perfilBuscadoStore;
 
@@ -118,8 +118,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			}
 
 			return visibles == total
-				? $"{ total } { (total is 1 ? "docente" : "docentes") }"
-				: $"{ visibles } de { total }";
+				? $"{total} {(total is 1 ? "docente" : "docentes")}"
+				: $"{visibles} de {total}";
 		}
 	}
 
@@ -319,7 +319,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Desafectar a { nombre } del personal docente",
+				titulo: $"Desafectar a {nombre} del personal docente",
 				consecuencia: DescribirConsecuenciaDeDesafectacion(impacto, legajo),
 				verbo: "Desafectar")))
 		{
@@ -333,7 +333,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 			await ExecuteCargarCommandAsync();
 
-			_dialogService.MostrarInformacion($"{ nombre } quedó desafectado.", "Docente desafectado");
+			_dialogService.MostrarInformacion($"{nombre} quedó desafectado.", "Docente desafectado");
 		}
 		catch (Exception ex)
 		{
@@ -348,13 +348,13 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		if (impacto.DesignacionesVigentes > 0)
 		{
-			motivos.Add($"Tiene { Contar(impacto.DesignacionesVigentes, "designación vigente", "designaciones vigentes") } en cátedras: "
+			motivos.Add($"Tiene {Contar(impacto.DesignacionesVigentes, "designación vigente", "designaciones vigentes")} en cátedras: "
 					  + "hay que finalizarlas o reemplazarlas, porque la cátedra quedaría sin ocupante.");
 		}
 
 		if (impacto.DivisionesACargo > 0)
 		{
-			motivos.Add($"Es preceptor de { Contar(impacto.DivisionesACargo, "división", "divisiones") }: "
+			motivos.Add($"Es preceptor de {Contar(impacto.DivisionesACargo, "división", "divisiones")}: "
 					  + "hay que asignarles otro preceptor antes.");
 		}
 
@@ -366,53 +366,53 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		if (impacto.LicenciasAprobadasSinIniciar > 0)
 		{
-			motivos.Add($"Tiene { Contar(impacto.LicenciasAprobadasSinIniciar, "licencia aprobada", "licencias aprobadas") } que todavía no empezó: "
+			motivos.Add($"Tiene {Contar(impacto.LicenciasAprobadasSinIniciar, "licencia aprobada", "licencias aprobadas")} que todavía no empezó: "
 					  + "una licencia aprobada se cierra con el reintegro, y antes de su inicio no hay reintegro que registrar.");
 		}
 
-		return $"{ nombre } no se puede desafectar todavía.\n\n• { string.Join("\n• ", motivos) }";
+		return $"{nombre} no se puede desafectar todavía.\n\n• {string.Join("\n• ", motivos)}";
 	}
 
 	/// <summary>Qué cierra la baja, con las cifras exactas.</summary>
 	internal static string DescribirConsecuenciaDeDesafectacion(ImpactoDesafectacionDocenteResponse impacto, string legajo)
 	{
-		string cierre = $"El legajo { legajo } se cierra con la fecha de hoy y queda inactivo.";
+		string cierre = $"El legajo {legajo} se cierra con la fecha de hoy y queda inactivo.";
 
 		var partes = new List<string>();
 
 		if (impacto.PuestosActivos > 0)
 		{
-			partes.Add($"{ Verbo(impacto.PuestosActivos, "se rescinde", "se rescinden") } { Contar(impacto.PuestosActivos, "puesto activo", "puestos activos") }");
+			partes.Add($"{Verbo(impacto.PuestosActivos, "se rescinde", "se rescinden")} {Contar(impacto.PuestosActivos, "puesto activo", "puestos activos")}");
 		}
 
 		if (impacto.PuestosPendientes > 0)
 		{
-			partes.Add($"{ Verbo(impacto.PuestosPendientes, "se elimina", "se eliminan") } { Contar(impacto.PuestosPendientes, "puesto pendiente", "puestos pendientes") }");
+			partes.Add($"{Verbo(impacto.PuestosPendientes, "se elimina", "se eliminan")} {Contar(impacto.PuestosPendientes, "puesto pendiente", "puestos pendientes")}");
 		}
 
 		if (impacto.LicenciasPendientes > 0)
 		{
-			partes.Add($"{ Verbo(impacto.LicenciasPendientes, "se rechaza", "se rechazan") } { Contar(impacto.LicenciasPendientes, "licencia pendiente", "licencias pendientes") }");
+			partes.Add($"{Verbo(impacto.LicenciasPendientes, "se rechaza", "se rechazan")} {Contar(impacto.LicenciasPendientes, "licencia pendiente", "licencias pendientes")}");
 		}
 
 		if (impacto.LicenciasEnCurso > 0)
 		{
-			partes.Add($"{ Verbo(impacto.LicenciasEnCurso, "se finaliza", "se finalizan") } { Contar(impacto.LicenciasEnCurso, "licencia en curso", "licencias en curso") }, con hoy como reintegro");
+			partes.Add($"{Verbo(impacto.LicenciasEnCurso, "se finaliza", "se finalizan")} {Contar(impacto.LicenciasEnCurso, "licencia en curso", "licencias en curso")}, con hoy como reintegro");
 		}
 
 		string efectos = partes.Count switch
 		{
 			0 => string.Empty,
-			1 => $" Además, { partes[0] }.",
-			_ => $" Además, { string.Join(", ", partes.Take(partes.Count - 1)) } y { partes.Last() }."
+			1 => $" Además, {partes[0]}.",
+			_ => $" Además, {string.Join(", ", partes.Take(partes.Count - 1))} y {partes.Last()}."
 		};
 
-		return $"{ cierre }{ efectos } No se borra nada: el legajo sigue consultable y se puede reactivar. "
+		return $"{cierre}{efectos} No se borra nada: el legajo sigue consultable y se puede reactivar. "
 			 + "Para borrarlo del sistema está la acción Eliminar.";
 	}
 
 	private static string Contar(int cantidad, string singular, string plural) =>
-		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
 
 	private static string Verbo(int cantidad, string singular, string plural) =>
 		cantidad is 1 ? singular : plural;
@@ -436,8 +436,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		string nombre = LegajoDocenteSeleccionado.NombreCompleto;
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-				titulo: $"Reactivar a { nombre }",
-				mensaje: $"El legajo { LegajoDocenteSeleccionado.Legajo } vuelve a estar abierto, con su alta original y sin fecha de baja. "
+				titulo: $"Reactivar a {nombre}",
+				mensaje: $"El legajo {LegajoDocenteSeleccionado.Legajo} vuelve a estar abierto, con su alta original y sin fecha de baja. "
 					   + "Sus puestos anteriores no se reactivan: hay que cargarle los que ejerza ahora desde Puestos.",
 				verbo: "Reactivar")))
 		{
@@ -451,7 +451,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 			await ExecuteCargarCommandAsync();
 
-			_dialogService.MostrarInformacion($"{ nombre } volvió al personal docente.", "Docente reactivado");
+			_dialogService.MostrarInformacion($"{nombre} volvió al personal docente.", "Docente reactivado");
 		}
 		catch (Exception ex)
 		{
@@ -502,7 +502,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Eliminar el legajo de { nombre }",
+				titulo: $"Eliminar el legajo de {nombre}",
 				consecuencia: DescribirConsecuenciaDelDocente(impacto, legajo),
 				verbo: "Eliminar docente")))
 		{
@@ -518,7 +518,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			// alguien vuelva a operar sobre un registro que ya no existe.
 			await ExecuteCargarCommandAsync();
 
-			_dialogService.MostrarInformacion($"{ nombre } ya no figura en el sistema.", "Docente eliminado");
+			_dialogService.MostrarInformacion($"{nombre} ya no figura en el sistema.", "Docente eliminado");
 		}
 		catch (Exception ex)
 		{
@@ -531,7 +531,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	{
 		if (impacto.EsElUltimoAdministrador)
 		{
-			return $"{ nombre } tiene la única cuenta con rol Administrador. Si se elimina, nadie "
+			return $"{nombre} tiene la única cuenta con rol Administrador. Si se elimina, nadie "
 				 + "puede crear usuarios ni asignar roles, y el sistema queda sin forma de "
 				 + "recuperar su administración desde la aplicación. Hay que darle el rol "
 				 + "Administrador a otra cuenta antes.";
@@ -539,9 +539,9 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		string designaciones = impacto.DesignacionesVigentes is 1
 			? "1 designación vigente"
-			: $"{ impacto.DesignacionesVigentes } designaciones vigentes";
+			: $"{impacto.DesignacionesVigentes} designaciones vigentes";
 
-		return $"{ nombre } tiene { designaciones } en cátedras. Hay que finalizarlas o "
+		return $"{nombre} tiene {designaciones} en cátedras. Hay que finalizarlas o "
 			 + "reemplazarlas antes de eliminar el legajo: la cátedra pertenece a la materia y no "
 			 + "al docente, así que el borrado no puede dejarla sin ocupante por su cuenta. "
 			 + "Si lo que buscás es darlo de baja conservando el legajo, usá Desafectar.";
@@ -562,22 +562,22 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		if (!impacto.TieneVinculos)
 		{
-			return $"El legajo { legajo } se borra del sistema, junto con sus puestos. "
-				 + $"{ planillas } Esta acción no se puede deshacer.";
+			return $"El legajo {legajo} se borra del sistema, junto con sus puestos. "
+				 + $"{planillas} Esta acción no se puede deshacer.";
 		}
 
 		var partes = new List<string>();
 
 		if (impacto.Licencias > 0)
 		{
-			partes.Add(impacto.Licencias is 1 ? "1 licencia" : $"{ impacto.Licencias } licencias");
+			partes.Add(impacto.Licencias is 1 ? "1 licencia" : $"{impacto.Licencias} licencias");
 		}
 
 		if (impacto.DesignacionesCerradas > 0)
 		{
 			partes.Add(impacto.DesignacionesCerradas is 1
 				? "1 designación ya finalizada"
-				: $"{ impacto.DesignacionesCerradas } designaciones ya finalizadas");
+				: $"{impacto.DesignacionesCerradas} designaciones ya finalizadas");
 		}
 
 		if (impacto.TieneUsuario)
@@ -589,21 +589,21 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		{
 			0 => string.Empty,
 			1 => partes[0],
-			_ => $"{ string.Join(", ", partes.Take(partes.Count - 1)) } y { partes.Last() }"
+			_ => $"{string.Join(", ", partes.Take(partes.Count - 1))} y {partes.Last()}"
 		};
 
 		string borrado = partes.Count > 0
-			? $"Se borran { lista }, además del legajo { legajo } y sus puestos."
-			: $"Se borra el legajo { legajo } y sus puestos.";
+			? $"Se borran {lista}, además del legajo {legajo} y sus puestos."
+			: $"Se borra el legajo {legajo} y sus puestos.";
 
 		string preceptor = impacto.DivisionesQueQuedanSinPreceptor > 0
 			? " " + (impacto.DivisionesQueQuedanSinPreceptor is 1
 					? "1 división queda sin preceptor"
-					: $"{ impacto.DivisionesQueQuedanSinPreceptor } divisiones quedan sin preceptor")
+					: $"{impacto.DivisionesQueQuedanSinPreceptor} divisiones quedan sin preceptor")
 				  + " y hay que asignarle otro para poder abrir su planilla del día."
 			: string.Empty;
 
-		return $"{ borrado }{ preceptor } { planillas } Esta acción no se puede deshacer.";
+		return $"{borrado}{preceptor} {planillas} Esta acción no se puede deshacer.";
 	}
 	#endregion
 

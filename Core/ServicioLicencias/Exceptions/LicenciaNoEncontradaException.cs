@@ -6,9 +6,9 @@ public class LicenciaNoEncontradaException : Exception
 
 
 	public LicenciaNoEncontradaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public LicenciaNoEncontradaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public LicenciaNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

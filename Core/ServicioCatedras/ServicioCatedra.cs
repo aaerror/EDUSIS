@@ -193,13 +193,13 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			await _unitOfWork.Catedras.AgregarAsync(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } cátedra registrada correctamente.");
+			_logger.LogInformation($"{result} cátedra registrada correctamente.");
 
 			return catedra.Id;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -217,13 +217,13 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } docente designado correctamente.");
+			_logger.LogInformation($"{result} docente designado correctamente.");
 
 			return situacionRevistaID;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -273,7 +273,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -318,11 +318,11 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } docente puesto en funciones correctamente.");
+			_logger.LogInformation($"{result} docente puesto en funciones correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -382,11 +382,11 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } docente relevado de funciones correctamente.");
+			_logger.LogInformation($"{result} docente relevado de funciones correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -405,11 +405,11 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } designación pasada a interina correctamente.");
+			_logger.LogInformation($"{result} designación pasada a interina correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -426,11 +426,11 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } designación finalizada correctamente.");
+			_logger.LogInformation($"{result} designación finalizada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -470,11 +470,11 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } horario agregado correctamente.");
+			_logger.LogInformation($"{result} horario agregado correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -493,11 +493,11 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 			_unitOfWork.Catedras.Modificar(catedra);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } horario quitado correctamente.");
+			_logger.LogInformation($"{result} horario quitado correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -514,7 +514,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -528,7 +528,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -542,7 +542,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -558,7 +558,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -571,7 +571,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -593,7 +593,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -644,7 +644,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -665,7 +665,7 @@ internal class ServicioCatedra : IServicio, IServicioCatedra
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

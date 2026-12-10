@@ -27,7 +27,7 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 	#region Curricula: Listar, Registrar, Eliminar
 	private async Task<Curricula> BuscarCurriculaAsync(CurriculaRequest request)
 	{
-		_logger.LogInformation($"Buscando curricula { request.CurriculaID }...");
+		_logger.LogInformation($"Buscando curricula {request.CurriculaID}...");
 
 		var unaCurricula = await _unitOfWork.Curriculas.BuscarCurriculaAsync(request.CursoID, request.CurriculaID);
 		if (unaCurricula is null)
@@ -66,7 +66,7 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -77,7 +77,7 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 		{
 			var curriculas = await _unitOfWork.Curriculas.CurriculasSegunCursoAsync(request.CursoID);
 
-			_logger.LogInformation($"Se encontraron { curriculas.Count() } curriculas en el diseño curricular.");
+			_logger.LogInformation($"Se encontraron {curriculas.Count()} curriculas en el diseño curricular.");
 
 			return curriculas.Select(x =>
 				new CurriculaResponse(
@@ -90,7 +90,7 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -144,7 +144,7 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -161,11 +161,11 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 			_unitOfWork.Curriculas.Modificar(curricula);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } diseño curricular modificado correctamente.", result);
+			_logger.LogInformation($"{result} diseño curricular modificado correctamente.", result);
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

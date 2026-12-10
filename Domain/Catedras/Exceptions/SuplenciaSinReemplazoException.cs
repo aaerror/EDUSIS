@@ -6,9 +6,9 @@ public class SuplenciaSinReemplazoException : Exception
 
 
 	public SuplenciaSinReemplazoException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public SuplenciaSinReemplazoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public SuplenciaSinReemplazoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

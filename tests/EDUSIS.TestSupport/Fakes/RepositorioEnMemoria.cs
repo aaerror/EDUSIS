@@ -71,7 +71,7 @@ public abstract class RepositorioEnMemoria<TEntity> : IRepository<TEntity>, IRep
 		Task.FromResult(_entidades.FirstOrDefault(x => x.Id.Equals(id)));
 
 	public Task<IReadOnlyCollection<TEntity>> BuscarTodosAsync() =>
-		Task.FromResult((IReadOnlyCollection<TEntity>)_entidades.ToList());
+		Task.FromResult((IReadOnlyCollection<TEntity>) _entidades.ToList());
 
 	public void Modificar(TEntity entity)
 	{

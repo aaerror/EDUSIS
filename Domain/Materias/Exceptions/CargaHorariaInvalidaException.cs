@@ -6,9 +6,9 @@ public class CargaHorariaInvalidaException : Exception
 
 
 	public CargaHorariaInvalidaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CargaHorariaInvalidaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CargaHorariaInvalidaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

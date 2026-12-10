@@ -131,11 +131,11 @@ internal partial class GestionDocumentacionViewModel : ObservableValidator
 				return "Falta elegir el alumno";
 			}
 
-			var alumno = $"{ Alumno.Apellido }, { Alumno.Nombre } · DNI { Alumno.Documento }";
+			var alumno = $"{Alumno.Apellido}, {Alumno.Nombre} · DNI {Alumno.Documento}";
 
 			return string.IsNullOrWhiteSpace(CicloLectivo)
-				? $"{ alumno } · falta el ciclo lectivo"
-				: $"{ alumno } · Ciclo { CicloLectivo }";
+				? $"{alumno} · falta el ciclo lectivo"
+				: $"{alumno} · Ciclo {CicloLectivo}";
 		}
 	}
 
@@ -254,7 +254,7 @@ internal partial class GestionDocumentacionViewModel : ObservableValidator
 
 			Alumno = encontrado;
 			Mensaje = encontrado is null
-				? $"No hay ningún alumno con documento { Documento }. El documento tiene que coincidir exacto."
+				? $"No hay ningún alumno con documento {Documento}. El documento tiene que coincidir exacto."
 				: $"Alumno encontrado. Elegí el documento que necesites emitir.";
 		}
 		catch (Exception ex)
@@ -317,7 +317,7 @@ internal partial class GestionDocumentacionViewModel : ObservableValidator
 
 			if (ruta is not null)
 			{
-				Mensaje = $"Documento guardado en { ruta }";
+				Mensaje = $"Documento guardado en {ruta}";
 			}
 		}
 		catch (Exception ex)

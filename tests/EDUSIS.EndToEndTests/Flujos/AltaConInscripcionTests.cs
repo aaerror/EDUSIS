@@ -25,7 +25,7 @@ public sealed class AltaConInscripcionTests : BaseE2E
 	private static RegistrarAlumnoRequest Alta(string dni) =>
 		new(Apellido: "Gómez", Nombre: "Lucía", DNI: dni, Sexo: "Femenino",
 			FechaNacimiento: DateTime.Today.AddYears(-13), Nacionalidad: "Argentina",
-			Telefono: "3814123456", Email: $"lucia.{ dni }@correo.com",
+			Telefono: "3814123456", Email: $"lucia.{dni}@correo.com",
 			Calle: "San Martín", Altura: "1200", Vivienda: "Casa", Observacion: "",
 			Localidad: "San Miguel de Tucumán", Provincia: "Tucumán", Pais: "Argentina");
 

@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class DivisionRepository : Repository<Division>, IDivisionRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 
 	public DivisionRepository(EdusisDBContext context)

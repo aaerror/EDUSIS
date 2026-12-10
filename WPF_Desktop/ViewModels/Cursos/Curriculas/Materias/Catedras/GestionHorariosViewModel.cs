@@ -313,7 +313,7 @@ internal partial class GestionHorariosViewModel : ObservableValidator, IUbicacio
 
 			// El título lleva la operación y el cuerpo el detalle, nunca "Operación exitosa": el
 			// cartel tiene que decir QUÉ pasó sin que haya que leerlo entero.
-			_dialogService.MostrarInformacion($"{ Dia } a las { HoraInicio }, { DuracionMinutos } minutos en el turno { Turno.ToLower() }.",
+			_dialogService.MostrarInformacion($"{Dia} a las {HoraInicio}, {DuracionMinutos} minutos en el turno {Turno.ToLower()}.",
 											  "Horario agregado");
 
 			await CargarHorariosAsync();
@@ -341,8 +341,8 @@ internal partial class GestionHorariosViewModel : ObservableValidator, IUbicacio
 			}
 
 			if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-					titulo: $"Quitar el horario del { Horario.Dia } a las { Horario.HoraInicio }",
-					consecuencia: $"La cátedra deja de tener esa hora de { Horario.DuracionMinutos } minutos en el turno { Horario.Turno }, "
+					titulo: $"Quitar el horario del {Horario.Dia} a las {Horario.HoraInicio}",
+					consecuencia: $"La cátedra deja de tener esa hora de {Horario.DuracionMinutos} minutos en el turno {Horario.Turno}, "
 								+ "y las horas que queden sin asignar vuelven a estar disponibles para repartir entre los docentes.",
 					verbo: "Quitar horario")))
 			{
@@ -362,7 +362,7 @@ internal partial class GestionHorariosViewModel : ObservableValidator, IUbicacio
 																			   HoraInicio: Horario.HoraInicioValor,
 																			   DuracionHoraCatedra: Horario.DuracionMinutos));
 
-			_dialogService.MostrarInformacion($"La cátedra ya no tiene el { diaQuitado } a las { horaQuitada }.", "Horario quitado");
+			_dialogService.MostrarInformacion($"La cátedra ya no tiene el {diaQuitado} a las {horaQuitada}.", "Horario quitado");
 
 			await CargarHorariosAsync();
 		}

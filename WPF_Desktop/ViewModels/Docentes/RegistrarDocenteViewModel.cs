@@ -169,7 +169,7 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 			Contacto: requestContacto,
 			Puesto: requestPuesto);
 
-		string nombreCompleto = $"{ InformacionPersonal.Apellido }, { InformacionPersonal.Nombre }";
+		string nombreCompleto = $"{InformacionPersonal.Apellido}, {InformacionPersonal.Nombre}";
 
 		try
 		{
@@ -185,7 +185,7 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 
 			Tab = 0;
 
-			_dialogService.MostrarInformacion($"{ nombreCompleto }, legajo { request.Legajo }. Ya figura en el listado de docentes.", "Docente registrado");
+			_dialogService.MostrarInformacion($"{nombreCompleto}, legajo {request.Legajo}. Ya figura en el listado de docentes.", "Docente registrado");
 		}
 		catch (Exception ex)
 		{

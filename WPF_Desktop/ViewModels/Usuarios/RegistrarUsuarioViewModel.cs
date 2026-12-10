@@ -179,8 +179,8 @@ internal partial class RegistrarUsuarioViewModel : ObservableValidator
 			// Las credenciales iniciales no son un aviso al pie que se va solo: es lo único que
 			// el docente necesita para entrar la primera vez, así que el diálogo exige acuse.
 			_dialogService.ConfirmarAccion(SolicitudDeDialogo.Aviso(
-				titulo: $"Usuario creado para { Docente.NombreCompleto }",
-				mensaje: $"Legajo { Docente.Legajo }. Para entrar la primera vez se usa el correo como usuario "
+				titulo: $"Usuario creado para {Docente.NombreCompleto}",
+				mensaje: $"Legajo {Docente.Legajo}. Para entrar la primera vez se usa el correo como usuario "
 					   + "y el número de documento como contraseña."));
 		}
 		catch (Exception ex)

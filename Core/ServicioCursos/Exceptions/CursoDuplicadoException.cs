@@ -1,4 +1,4 @@
-﻿namespace Core.ServicioCursos.Exceptions;
+namespace Core.ServicioCursos.Exceptions;
 
 public class CursoDuplicadoException : Exception
 {

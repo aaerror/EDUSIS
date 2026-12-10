@@ -11,14 +11,14 @@ internal class ArchivoService : IArchivoService
 	public string? GuardarYAbrir(DocumentoGenerado documento)
 	{
 		var dialogo = new SaveFileDialog
-			{
-				AddExtension = true,
-				DefaultExt = ".pdf",
-				FileName = documento.NombreSugerido,
-				Filter = "Documento PDF (*.pdf)|*.pdf",
-				OverwritePrompt = true,
-				Title = "Guardar documento"
-			};
+		{
+			AddExtension = true,
+			DefaultExt = ".pdf",
+			FileName = documento.NombreSugerido,
+			Filter = "Documento PDF (*.pdf)|*.pdf",
+			OverwritePrompt = true,
+			Title = "Guardar documento"
+		};
 
 		if (dialogo.ShowDialog() != true)
 		{

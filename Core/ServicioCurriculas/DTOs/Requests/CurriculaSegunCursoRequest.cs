@@ -1,3 +1,3 @@
-﻿namespace Core.ServicioCurriculas.DTOs.Requests;
+namespace Core.ServicioCurriculas.DTOs.Requests;
 
 public record CurriculaSegunCursoRequest(Guid CursoID);

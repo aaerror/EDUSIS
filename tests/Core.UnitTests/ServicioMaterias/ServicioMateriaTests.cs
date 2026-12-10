@@ -166,7 +166,7 @@ public class ServicioMateriaTests
 		var curricula = SembrarCurriculaVigente();
 		for (var i = 0; i < 14; i++)
 		{
-			SembrarMateria(curricula.Id, $"Materia { i }", horasCatedra: 1);
+			SembrarMateria(curricula.Id, $"Materia {i}", horasCatedra: 1);
 		}
 
 		await Should.ThrowAsync<LimiteEspaciosCurricularesException>(() => _servicio.RegistrarMateriaAsync(

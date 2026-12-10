@@ -1,3 +1,3 @@
-﻿namespace Core.ServicioUsuarios.DTOs.Requests;
+namespace Core.ServicioUsuarios.DTOs.Requests;
 
 public record UsuarioIDRequest(Guid UsuarioID);

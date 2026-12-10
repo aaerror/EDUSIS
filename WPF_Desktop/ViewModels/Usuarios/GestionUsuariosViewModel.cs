@@ -180,12 +180,12 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 
 			if (visibles != total)
 			{
-				return $"{ visibles } de { total }";
+				return $"{visibles} de {total}";
 			}
 
 			return cuentas
-				? $"{ total } { (total is 1 ? "cuenta" : "cuentas") }"
-				: $"{ total } { (total is 1 ? "docente sin cuenta" : "docentes sin cuenta") }";
+				? $"{total} {(total is 1 ? "cuenta" : "cuentas")}"
+				: $"{total} {(total is 1 ? "docente sin cuenta" : "docentes sin cuenta")}";
 		}
 	}
 
@@ -214,7 +214,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 				return "No concede ningún permiso.";
 			}
 
-			return $"{ permisos.Count } { (permisos.Count is 1 ? "permiso" : "permisos") }: "
+			return $"{permisos.Count} {(permisos.Count is 1 ? "permiso" : "permisos")}: "
 				 + string.Join(" · ", permisos.Select(x => x.Descripcion));
 		}
 	}
@@ -242,8 +242,8 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 			}
 
 			return UsuarioSeleccionado.RolesIDs.Contains(RolSeleccionado.Id)
-				? $"La cuenta ya tiene { RolSeleccionado.Descripcion }: sólo se le puede quitar."
-				: $"La cuenta no tiene { RolSeleccionado.Descripcion }: sólo se le puede asignar.";
+				? $"La cuenta ya tiene {RolSeleccionado.Descripcion}: sólo se le puede quitar."
+				: $"La cuenta no tiene {RolSeleccionado.Descripcion}: sólo se le puede asignar.";
 		}
 	}
 
@@ -262,7 +262,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 	public string EstadoDelAlta =>
 		RolSeleccionado is null
 			? "Elegí el rol con el que nace la cuenta: sin rol, entra al sistema con el menú entero apagado."
-			: $"Nace con el rol { RolSeleccionado.Descripcion }.";
+			: $"Nace con el rol {RolSeleccionado.Descripcion}.";
 
 	/// <remarks>
 	/// <c>ICollectionView</c> no expone un contador: lo único que garantiza es que se puede recorrer.
@@ -438,8 +438,8 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 		string rol = RolSeleccionado.Descripcion;
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Crear la cuenta de { nombre }",
-				consecuencia: $"La cuenta nace con el rol { rol } y los permisos que ese rol tenga. "
+				titulo: $"Crear la cuenta de {nombre}",
+				consecuencia: $"La cuenta nace con el rol {rol} y los permisos que ese rol tenga. "
 							+ "El nombre de usuario es el correo del legajo y la clave inicial, su "
 							+ "número de documento.",
 				verbo: "Crear cuenta")))
@@ -462,7 +462,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 			PanelAbierto = PANEL_CUENTAS;
 			UsuarioSeleccionado = Usuarios.FirstOrDefault(x => x.DocenteID == docenteID);
 
-			_dialogService.MostrarInformacion($"{ nombre } ya puede ingresar con el rol { rol }.", "Cuenta creada");
+			_dialogService.MostrarInformacion($"{nombre} ya puede ingresar con el rol {rol}.", "Cuenta creada");
 		}
 		catch (Exception ex)
 		{
@@ -522,7 +522,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 		// —desactivar una cuenta sin borrarla— y la decisión es del administrador.
 		if (UsuarioSeleccionado.RolesIDs.Count is 1
 			&& !_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Quitarle el único rol a { UsuarioSeleccionado.NombreCompleto }",
+				titulo: $"Quitarle el único rol a {UsuarioSeleccionado.NombreCompleto}",
 				consecuencia: "La cuenta queda sin ningún rol, y por lo tanto sin ningún permiso: "
 							+ "puede iniciar sesión pero se encuentra el menú entero deshabilitado. "
 							+ "Se le puede asignar otro rol en cualquier momento.",
@@ -565,7 +565,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 		var cuenta = UsuarioSeleccionado;
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Restablecer la clave de { cuenta.NombreCompleto }",
+				titulo: $"Restablecer la clave de {cuenta.NombreCompleto}",
 				consecuencia: "La clave actual deja de funcionar en el acto y la cuenta vuelve a la clave "
 							+ "inicial: el número de documento del docente. Los roles no cambian.",
 				verbo: "Restablecer clave")))
@@ -577,7 +577,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 		{
 			await _servicioUsuario.RestablecerAccesoAsync(new RestablecerAccesoRequest(cuenta.UsuarioID));
 
-			_dialogService.MostrarInformacion($"{ cuenta.NombreCompleto } ya puede ingresar con su número de documento como clave.",
+			_dialogService.MostrarInformacion($"{cuenta.NombreCompleto} ya puede ingresar con su número de documento como clave.",
 											  "Clave restablecida");
 		}
 		catch (Exception ex)

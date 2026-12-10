@@ -5,7 +5,7 @@ namespace Infrastructure.Repository;
 
 internal class UsuarioRepository : Repository<Usuario>, IUsuarioRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 	public UsuarioRepository(EdusisDBContext context)
 		: base(context) { }

@@ -1,4 +1,4 @@
-﻿using Core.ServicioAutenticaciones.DTOs.Responses;
+using Core.ServicioAutenticaciones.DTOs.Responses;
 using Core.ServicioUsuarios.DTOs.Requests;
 
 namespace Core.ServicioUsuarios;

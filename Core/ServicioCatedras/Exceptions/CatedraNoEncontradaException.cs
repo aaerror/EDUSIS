@@ -6,9 +6,9 @@ public class CatedraNoEncontradaException : Exception
 
 
 	public CatedraNoEncontradaException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CatedraNoEncontradaException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CatedraNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

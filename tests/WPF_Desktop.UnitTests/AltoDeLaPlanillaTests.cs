@@ -240,7 +240,7 @@ public class AltoDeLaPlanillaTests
 		{
 			raiz.MergedDictionaries.Add(new ResourceDictionary
 			{
-				Source = new Uri($"pack://application:,,,/WPF_Desktop;component/{ ruta }", UriKind.Absolute)
+				Source = new Uri($"pack://application:,,,/WPF_Desktop;component/{ruta}", UriKind.Absolute)
 			});
 		}
 

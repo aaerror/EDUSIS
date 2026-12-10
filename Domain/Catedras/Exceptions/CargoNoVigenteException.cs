@@ -6,9 +6,9 @@ public class CargoNoVigenteException : Exception
 
 
 	public CargoNoVigenteException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CargoNoVigenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CargoNoVigenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

@@ -14,8 +14,8 @@ public class SinInscripcionesEnElAlcanceException : Exception
 
 
 	public SinInscripcionesEnElAlcanceException()
-		: base($"{ ERROR }.") { }
+		: base($"{ERROR}.") { }
 
 	public SinInscripcionesEnElAlcanceException(string cicloLectivo)
-		: base($"{ ERROR } en el ciclo lectivo { cicloLectivo }.") { }
+		: base($"{ERROR} en el ciclo lectivo {cicloLectivo}.") { }
 }

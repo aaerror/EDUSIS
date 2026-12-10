@@ -1,4 +1,4 @@
-﻿using Core.Shared.Documentos;
+using Core.Shared.Documentos;
 using Infrastructure.Documentos.Content;
 
 namespace Infrastructure.Documentos;

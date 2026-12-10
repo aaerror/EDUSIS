@@ -101,7 +101,7 @@ internal class ServicioMateria : IServicio, IServicioMateria
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -129,14 +129,14 @@ internal class ServicioMateria : IServicio, IServicioMateria
 			await _unitOfWork.Materias.AgregarAsync(materia);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } materia registrada correctamente.");
+			_logger.LogInformation($"{result} materia registrada correctamente.");
 
 			return materia.Id;
 		}
-		
+
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -177,11 +177,11 @@ internal class ServicioMateria : IServicio, IServicioMateria
 			_unitOfWork.Materias.Modificar(materia);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } materia modificada correctamente.");
+			_logger.LogInformation($"{result} materia modificada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -216,11 +216,11 @@ internal class ServicioMateria : IServicio, IServicioMateria
 			await _unitOfWork.Materias.EliminarAsync(materia.Id);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } materia eliminada correctamente.");
+			_logger.LogInformation($"{result} materia eliminada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

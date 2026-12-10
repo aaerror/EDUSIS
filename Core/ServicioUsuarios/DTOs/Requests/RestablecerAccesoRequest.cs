@@ -1,4 +1,4 @@
-﻿namespace Core.ServicioUsuarios.DTOs.Requests;
+namespace Core.ServicioUsuarios.DTOs.Requests;
 
 /// <summary>
 /// Cuenta a la que un administrador le restablece la clave inicial (el documento del docente).

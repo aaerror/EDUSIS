@@ -638,7 +638,7 @@ internal sealed class Sembradora
 			periodo,
 			esRecuperatorio: true,
 			recuperatorio,
-			observacion: $"Recuperatorio del período { periodo }.");
+			observacion: $"Recuperatorio del período {periodo}.");
 
 		return recuperatorio;
 	}

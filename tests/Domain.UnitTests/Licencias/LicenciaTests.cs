@@ -372,7 +372,7 @@ public class LicenciaTests
 
 			plazo.Denominacion.ShouldNotBeNullOrWhiteSpace();
 			plazo.Norma.ShouldNotBeNullOrWhiteSpace();
-			(plazo.Tipo == TipoDePlazo.Abierto || plazo.Dias > 0).ShouldBeTrue($"{ articulo } tiene plazo sin días");
+			(plazo.Tipo == TipoDePlazo.Abierto || plazo.Dias > 0).ShouldBeTrue($"{articulo} tiene plazo sin días");
 		}
 	}
 

@@ -22,7 +22,7 @@ internal sealed class DatosInstitucionalesConfigurados : IDatosInstitucionales
 		// NullReferenceException en el encabezado de un PDF a medio armar.
 		_seccion = ConfigurationManager.GetSection(InstitucionSection.NOMBRE_SECCION) as InstitucionSection
 			?? throw new ConfigurationErrorsException(
-				$"Falta la sección <{ InstitucionSection.NOMBRE_SECCION }> en App.config: sin los datos del establecimiento no se puede emitir documentación.");
+				$"Falta la sección <{InstitucionSection.NOMBRE_SECCION}> en App.config: sin los datos del establecimiento no se puede emitir documentación.");
 	}
 
 	public string Nombre => _seccion.Nombre;

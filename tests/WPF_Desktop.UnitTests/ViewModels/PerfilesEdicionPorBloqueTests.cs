@@ -82,7 +82,7 @@ public class PerfilesEdicionPorBloqueTests
 
 		foreach (var bloque in BLOQUES)
 		{
-			editar.CanExecute(bloque).ShouldBeFalse($"{ pantalla }: con { abierto } abierto, { bloque } no debería poder abrirse");
+			editar.CanExecute(bloque).ShouldBeFalse($"{pantalla}: con {abierto} abierto, {bloque} no debería poder abrirse");
 		}
 	}
 
@@ -97,7 +97,7 @@ public class PerfilesEdicionPorBloqueTests
 
 		foreach (var bloque in BLOQUES)
 		{
-			editar.CanExecute(bloque).ShouldBeTrue($"{ pantalla }: tras cancelar { abierto }, { bloque } debería poder abrirse");
+			editar.CanExecute(bloque).ShouldBeTrue($"{pantalla}: tras cancelar {abierto}, {bloque} debería poder abrirse");
 		}
 	}
 

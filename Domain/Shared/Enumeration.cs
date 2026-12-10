@@ -69,7 +69,7 @@ public abstract class Enumeration : IComparable
 	}
 
 	public int CompareTo(object other) =>
-		Id.CompareTo(((Enumeration)other).Id);
+		Id.CompareTo(((Enumeration) other).Id);
 
 	public override int GetHashCode() =>
 		Id.GetHashCode();

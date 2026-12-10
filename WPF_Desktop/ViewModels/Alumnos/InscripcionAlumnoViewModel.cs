@@ -184,7 +184,7 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 
 		try
 		{
-			string destino = $"{ Grados.Decir(Curso.Grado) } { Division.Descripcion } ({ Periodo })";
+			string destino = $"{Grados.Decir(Curso.Grado)} {Division.Descripcion} ({Periodo})";
 
 			// El cupo y la inscripción duplicada los valida Core: acá sólo se muestra la excepción.
 			var request = new RegistrarCursanteRequest(Curso.CursoID, Division.DivisionID, _legajoStore.PersonaID.Value, Periodo, FechaInicio, EsRecursante);
@@ -196,7 +196,7 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 			Message = string.Empty;
 			HabilitarMessage = false;
 
-			_dialogService.MostrarInformacion($"Quedó inscripto en { destino }.", "Alumno inscripto");
+			_dialogService.MostrarInformacion($"Quedó inscripto en {destino}.", "Alumno inscripto");
 		}
 		catch (Exception ex)
 		{

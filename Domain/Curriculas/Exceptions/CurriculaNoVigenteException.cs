@@ -6,9 +6,9 @@ public class CurriculaNoVigenteException : Exception
 
 
 	public CurriculaNoVigenteException()
-		: base(ERROR) {}
+		: base(ERROR) { }
 	public CurriculaNoVigenteException(string parametro)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }")) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public CurriculaNoVigenteException(string parametro, Exception exception)
-		: base(string.Format($"{ ERROR }. Parámetro: { parametro }"), exception) {}
+		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
 }

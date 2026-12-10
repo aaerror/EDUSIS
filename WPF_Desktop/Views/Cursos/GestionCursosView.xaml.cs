@@ -19,7 +19,7 @@ public partial class GestionCursosView : UserControl
 			{
 				var firstItem = materiasDG.Items[0];
 				materiasDG.SelectedItem = firstItem;
-				DataGridRow row = (DataGridRow)materiasDG.ItemContainerGenerator.ContainerFromItem(firstItem);
+				DataGridRow row = (DataGridRow) materiasDG.ItemContainerGenerator.ContainerFromItem(firstItem);
 				materiasDG.Focus();
 			}
 		}

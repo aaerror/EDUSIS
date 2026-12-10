@@ -65,7 +65,7 @@ internal partial class MateriaCursadaViewModel : ObservableObject
 	public string Instancias =>
 		AusenciasAExamen is 0
 			? Contar(Rendidas, "instancia rendida", "instancias rendidas")
-			: $"{ Contar(Rendidas, "instancia rendida", "instancias rendidas") } · { Contar(AusenciasAExamen, "ausencia", "ausencias") }";
+			: $"{Contar(Rendidas, "instancia rendida", "instancias rendidas")} · {Contar(AusenciasAExamen, "ausencia", "ausencias")}";
 
 	private const string GUION = "—";
 
@@ -94,5 +94,5 @@ internal partial class MateriaCursadaViewModel : ObservableObject
 		nota is null ? GUION : nota.Value.ToString("0.00", CultureInfo.CurrentCulture);
 
 	private static string Contar(int cantidad, string singular, string plural) =>
-		cantidad is 1 ? $"1 { singular }" : $"{ cantidad } { plural }";
+		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
 }

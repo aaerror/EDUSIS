@@ -2,10 +2,10 @@ namespace Domain.Shared.Exceptions;
 
 public class ExcesoCaracteresException : Exception
 {
-    private const string ERROR = "El texto excede el límite de caracteres permitidos.";
+	private const string ERROR = "El texto excede el límite de caracteres permitidos.";
 
 
-    public ExcesoCaracteresException() : base(ERROR) { }
-    public ExcesoCaracteresException(string mensaje) : base(string.Format($"{ERROR}\n{mensaje}")) { }
-    public ExcesoCaracteresException(string mensaje, Exception exception) : base(string.Format($"{ERROR}\n{mensaje}"), exception) { }
+	public ExcesoCaracteresException() : base(ERROR) { }
+	public ExcesoCaracteresException(string mensaje) : base(string.Format($"{ERROR}\n{mensaje}")) { }
+	public ExcesoCaracteresException(string mensaje, Exception exception) : base(string.Format($"{ERROR}\n{mensaje}"), exception) { }
 }

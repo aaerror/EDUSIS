@@ -74,11 +74,11 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			await _unitOfWork.Cursantes.AgregarAsync(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } cursante inscripto correctamente.");
+			_logger.LogInformation($"{result} cursante inscripto correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -97,11 +97,11 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			_unitOfWork.Cursantes.Modificar(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } condición de recursante modificada correctamente.");
+			_logger.LogInformation($"{result} condición de recursante modificada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -120,11 +120,11 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			_unitOfWork.Cursantes.Modificar(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } baja del cursante registrada correctamente.");
+			_logger.LogInformation($"{result} baja del cursante registrada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -185,11 +185,11 @@ internal class ServicioCursante : IServicio, IServicioCursante
 
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } cursante trasladado de división correctamente.");
+			_logger.LogInformation($"{result} cursante trasladado de división correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -231,7 +231,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -273,7 +273,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -311,7 +311,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -336,13 +336,13 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			_unitOfWork.Cursantes.Modificar(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } calificación registrada correctamente.");
+			_logger.LogInformation($"{result} calificación registrada correctamente.");
 
 			return calificacionID;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -365,13 +365,13 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			_unitOfWork.Cursantes.Modificar(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } inasistencia a examen registrada correctamente.");
+			_logger.LogInformation($"{result} inasistencia a examen registrada correctamente.");
 
 			return calificacionID;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -394,11 +394,11 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			_unitOfWork.Cursantes.Modificar(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } calificación eliminada correctamente.");
+			_logger.LogInformation($"{result} calificación eliminada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -421,11 +421,11 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			_unitOfWork.Cursantes.Modificar(cursante);
 			var result = await _unitOfWork.GuardarCambiosAsync();
 
-			_logger.LogInformation($"{ result } observación de calificación modificada correctamente.");
+			_logger.LogInformation($"{result} observación de calificación modificada correctamente.");
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

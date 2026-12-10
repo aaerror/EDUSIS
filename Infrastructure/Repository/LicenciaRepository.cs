@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class LicenciaRepository : Repository<Licencia>, ILicenciaRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 	public LicenciaRepository(EdusisDBContext context)
 		: base(context) { }

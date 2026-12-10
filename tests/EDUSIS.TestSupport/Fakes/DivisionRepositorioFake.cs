@@ -22,18 +22,18 @@ public sealed class DivisionRepositorioFake : RepositorioEnMemoria<Division>, ID
 		Task.FromResult(_entidades.Any(x => x.Preceptor.Equals(docenteID)));
 
 	public Task<IReadOnlyCollection<Division>> BuscarPorPreceptorAsync(Guid docenteID) =>
-		Task.FromResult((IReadOnlyCollection<Division>)_entidades
+		Task.FromResult((IReadOnlyCollection<Division>) _entidades
 			.Where(x => x.Preceptor.Equals(docenteID))
 			.ToList());
 
 	public Task<IReadOnlyCollection<string>> DescripcionesDelCursoAsync(Guid cursoID) =>
-		Task.FromResult((IReadOnlyCollection<string>)_entidades
+		Task.FromResult((IReadOnlyCollection<string>) _entidades
 			.Where(x => x.CursoID.Equals(cursoID))
 			.Select(x => x.Descripcion)
 			.ToList());
 
 	public Task<IReadOnlyCollection<Division>> DivisionesDelCursoAsync(Guid cursoID) =>
-		Task.FromResult((IReadOnlyCollection<Division>)_entidades
+		Task.FromResult((IReadOnlyCollection<Division>) _entidades
 			.Where(x => x.CursoID.Equals(cursoID))
 			.ToList());
 
@@ -41,12 +41,12 @@ public sealed class DivisionRepositorioFake : RepositorioEnMemoria<Division>, ID
 		Task.FromResult(_entidades.FirstOrDefault(x => x.CursoID.Equals(cursoID) && x.Descripcion == descripcion));
 
 	public Task<IReadOnlyDictionary<Guid, string>> DescripcionesAsync(IEnumerable<Guid> divisionesID) =>
-		Task.FromResult((IReadOnlyDictionary<Guid, string>)_entidades
+		Task.FromResult((IReadOnlyDictionary<Guid, string>) _entidades
 			.Where(x => divisionesID.Contains(x.Id))
 			.ToDictionary(x => x.Id, x => x.Descripcion));
 
 	public Task<IReadOnlyCollection<Division>> BuscarPorIDsAsync(IEnumerable<Guid> divisionesID) =>
-		Task.FromResult((IReadOnlyCollection<Division>)_entidades
+		Task.FromResult((IReadOnlyCollection<Division>) _entidades
 			.Where(x => divisionesID.Contains(x.Id))
 			.ToList());
 }

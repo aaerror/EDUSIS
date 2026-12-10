@@ -62,7 +62,7 @@ internal partial class RegistroAsistenciaViewModel : ObservableObject
 		{
 			CursanteID = registro.CursanteID;
 			Estado = registro.Tipo.ToString();
-			Minutos = registro.Minutos is null ? string.Empty : $"{ (int)registro.Minutos.Value.TotalMinutes } min";
+			Minutos = registro.Minutos is null ? string.Empty : $"{(int) registro.Minutos.Value.TotalMinutes} min";
 			Observacion = registro.Observacion ?? string.Empty;
 			EsFalta = registro.Tipo is TipoAsistencia.Ausencia or TipoAsistencia.Inasistencia;
 		}

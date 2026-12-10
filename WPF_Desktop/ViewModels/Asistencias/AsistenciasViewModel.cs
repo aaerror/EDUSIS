@@ -161,7 +161,7 @@ internal partial class AsistenciasViewModel : ObservableObject
 			}
 
 			Mensaje = Divisiones.Count is 0
-				? $"El curso elegido no tiene divisiones en el ciclo { _cicloLectivoStore.CicloLectivo }."
+				? $"El curso elegido no tiene divisiones en el ciclo {_cicloLectivoStore.CicloLectivo}."
 				: string.Empty;
 		}
 		catch (Exception ex)

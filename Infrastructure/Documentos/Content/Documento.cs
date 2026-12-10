@@ -1,4 +1,4 @@
-﻿namespace Infrastructure.Documentos.Content;
+namespace Infrastructure.Documentos.Content;
 
 /// <summary>Orientación de la hoja.</summary>
 /// <remarks>

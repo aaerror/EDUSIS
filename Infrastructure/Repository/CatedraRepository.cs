@@ -6,7 +6,7 @@ namespace Infrastructure.Repository;
 
 internal class CatedraRepository : Repository<Catedra>, ICatedraRepository
 {
-	private EdusisDBContext _context => (EdusisDBContext)Context;
+	private EdusisDBContext _context => (EdusisDBContext) Context;
 
 
 	public CatedraRepository(EdusisDBContext context)

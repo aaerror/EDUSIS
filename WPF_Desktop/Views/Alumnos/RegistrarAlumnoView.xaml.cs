@@ -4,8 +4,8 @@ namespace WPF_Desktop.Views.Alumnos;
 
 public partial class RegistrarAlumnoView : UserControl
 {
-    public RegistrarAlumnoView()
-    {
-        InitializeComponent();
-    }
+	public RegistrarAlumnoView()
+	{
+		InitializeComponent();
+	}
 }

@@ -77,7 +77,7 @@ public class GuardasEstaticasW5Tests
 
 		documento.Descendants()
 				 .Any(e => e.Name.LocalName == "Array" && (string?) e.Attribute(Xaml + "Key") == "horasCatedra")
-				 .ShouldBeFalse($"{ vista } volvió a declarar la lista fija de horas cátedra");
+				 .ShouldBeFalse($"{vista} volvió a declarar la lista fija de horas cátedra");
 
 		var combo = Combos(documento).Single(c => ((string?) c.Attribute("SelectedItem") ?? string.Empty).Contains("Binding"));
 
@@ -366,7 +366,7 @@ public class GuardasEstaticasW5Tests
 
 		var xaml = File.ReadAllText(RaizDelRepositorio.Resolver(PerfilAlumno));
 
-		var sinBindear = propiedades.Where(p => !Regex.IsMatch(xaml, $@"Path={ p }\b")).ToList();
+		var sinBindear = propiedades.Where(p => !Regex.IsMatch(xaml, $@"Path={p}\b")).ToList();
 		sinBindear.ShouldBeEmpty("propiedades que la tabla de materias del perfil dejó de bindear");
 
 		DebenExistirEn(typeof(MateriaCursadaViewModel), propiedades);

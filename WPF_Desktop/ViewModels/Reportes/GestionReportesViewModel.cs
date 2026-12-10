@@ -130,8 +130,8 @@ internal partial class GestionReportesViewModel : ObservableValidator
 			}
 
 			return Division is not null && Curso is not null
-				? $"Ciclo { CicloLectivo } · { Describir(Curso) } · División { Division.Descripcion }"
-				: $"Ciclo { CicloLectivo } · Institución completa";
+				? $"Ciclo {CicloLectivo} · {Describir(Curso)} · División {Division.Descripcion}"
+				: $"Ciclo {CicloLectivo} · Institución completa";
 		}
 	}
 
@@ -346,7 +346,7 @@ internal partial class GestionReportesViewModel : ObservableValidator
 
 			if (ruta is not null)
 			{
-				Mensaje = $"Reporte guardado en { ruta }";
+				Mensaje = $"Reporte guardado en {ruta}";
 			}
 		}
 		catch (Exception ex)
@@ -365,6 +365,6 @@ internal partial class GestionReportesViewModel : ObservableValidator
 	{
 		var grado = Grados.Decir(curso.Grado);
 
-		return string.IsNullOrEmpty(grado) ? curso.NivelEducativo : $"{ grado } { curso.NivelEducativo }";
+		return string.IsNullOrEmpty(grado) ? curso.NivelEducativo : $"{grado} {curso.NivelEducativo}";
 	}
 }

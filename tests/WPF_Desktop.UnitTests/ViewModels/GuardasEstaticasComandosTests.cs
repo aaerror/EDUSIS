@@ -68,7 +68,7 @@ public class GuardasEstaticasComandosTests
 
 		var infracciones = ViewModels()
 			.SelectMany(archivo => NotificaAUnComando.Matches(CodigoVivo(archivo))
-												     .Select(m => $"{Path.GetRelativePath(raiz, archivo)} → {m.Groups["objetivo"].Value}"))
+													 .Select(m => $"{Path.GetRelativePath(raiz, archivo)} → {m.Groups["objetivo"].Value}"))
 			.ToList();
 
 		infracciones.ShouldBeEmpty("NotifyPropertyChangedFor no refresca el CanExecute de un comando: "

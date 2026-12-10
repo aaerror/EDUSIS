@@ -26,7 +26,7 @@ public abstract class ValueObject : IEquatable<ValueObject>
 	public override int GetHashCode() =>
 		GetEqualityCommponents()
 			.Select(x => x?.GetHashCode() ?? 0)
-			.Aggregate((x, y) => x^y);
+			.Aggregate((x, y) => x ^ y);
 
 	public abstract IEnumerable<object> GetEqualityCommponents();
 }
