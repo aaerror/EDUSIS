@@ -42,6 +42,25 @@ public class LicenciaTests
 
 		ex.GetType().Name.ShouldBe("FechaDeInicioDeLicenciaFuturaException");
 	}
+
+	/// <remarks>
+	/// Regresión: el constructor con fecha de fin no validaba el inicio, y con él se armaba una
+	/// licencia aprobada por adelantado.
+	/// </remarks>
+	[Fact]
+	public void Una_licencia_con_fecha_de_fin_e_inicio_futuro_lanza_FechaDeInicioDeLicenciaFuturaException()
+	{
+		var builder = new LicenciaBuilder().ConFechaInicio(DateTime.Today.AddDays(5)).ConFechaFin(DateTime.Today.AddDays(10));
+
+		Should.Throw<FechaDeInicioDeLicenciaFuturaException>(() => builder.Build());
+	}
+
+	[Fact]
+	public void Una_licencia_por_dias_con_inicio_futuro_lanza_FechaDeInicioDeLicenciaFuturaException()
+	{
+		Should.Throw<FechaDeInicioDeLicenciaFuturaException>(() =>
+			new Licencia(Guid.NewGuid(), nameof(Articulo.AtencionDeFamiliar), DateTime.Today.AddDays(1), 5, null));
+	}
 	#endregion
 
 	#region Transiciones de estado
@@ -250,6 +269,22 @@ public class LicenciaTests
 		{
 			Should.Throw<LicenciaNoPendienteException>(() => licencia.ModificarSolicitud(nameof(Articulo.OtrasCausas), DateTime.Today, 5));
 		}
+	}
+
+	/// <remarks>
+	/// Regresión: la corrección de la solicitud no validaba el inicio y movía a futuro una licencia
+	/// que el alta había rechazado.
+	/// </remarks>
+	[Fact]
+	public void ModificarSolicitud_con_inicio_futuro_lanza_FechaDeInicioDeLicenciaFutura_y_no_cambia_la_licencia()
+	{
+		var licencia = new LicenciaBuilder().Build();
+
+		Should.Throw<FechaDeInicioDeLicenciaFuturaException>(() =>
+			licencia.ModificarSolicitud(nameof(Articulo.EnfermedadCortoTratamiento), DateTime.Today.AddDays(1), 10));
+
+		licencia.Articulo.ShouldBe(Articulo.AccidenteDeTrabajo);
+		licencia.Periodo.FechaInicio.ShouldBe(DateTime.Today);
 	}
 
 	[Fact]

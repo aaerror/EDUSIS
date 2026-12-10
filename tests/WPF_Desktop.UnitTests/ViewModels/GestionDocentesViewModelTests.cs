@@ -55,7 +55,7 @@ public class GestionDocentesViewModelTests
 			activo ? null : DateTime.Today, activo);
 
 	private static ImpactoDesafectacionDocenteResponse Impacto(int divisiones = 0) =>
-		new(DesignacionesVigentes: 0, DivisionesACargo: divisiones, EsElUltimoAdministrador: false, LicenciasAprobadasSinIniciar: 0,
+		new(DesignacionesVigentes: 0, DivisionesACargo: divisiones, EsElUltimoAdministrador: false,
 			PuestosActivos: 1, PuestosPendientes: 0, LicenciasPendientes: 0, LicenciasEnCurso: 0);
 
 	/// <remarks>
@@ -140,7 +140,7 @@ public class GestionDocentesViewModelTests
 	public void La_consecuencia_de_la_baja_enumera_lo_que_se_cierra()
 	{
 		var texto = GestionDocentesViewModel.DescribirConsecuenciaDeDesafectacion(
-			new ImpactoDesafectacionDocenteResponse(0, 0, false, 0, PuestosActivos: 2, PuestosPendientes: 1, LicenciasPendientes: 0, LicenciasEnCurso: 1),
+			new ImpactoDesafectacionDocenteResponse(0, 0, false, PuestosActivos: 2, PuestosPendientes: 1, LicenciasPendientes: 0, LicenciasEnCurso: 1),
 			"100001");
 
 		texto.ShouldContain("se rescinden 2 puestos activos");

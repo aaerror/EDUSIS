@@ -30,6 +30,7 @@ public sealed class Licencia : Entity
 		string? observacion)
 			: this(licenciaID)
 	{
+		ValidarInicioNoFuturo(intervalo.FechaInicio);
 		ValidarPlazo(articulo, intervalo);
 
 		DocenteID = docenteID;
@@ -49,12 +50,7 @@ public sealed class Licencia : Entity
 			Estado.Pendiente,
 			RangoFechas.Create(fechaInicio),
 			observacion)
-	{
-		if (fechaInicio.Date > Reloj.Hoy)
-		{
-			throw new FechaDeInicioDeLicenciaFuturaException();
-		}
-	}
+	{ }
 
 	public Licencia(
 		Guid docenteID,
@@ -89,12 +85,7 @@ public sealed class Licencia : Entity
 				Estado.Pendiente,
 				PeriodoSegun(fechaInicio, cantidadDias),
 				observacion)
-	{
-		if (fechaInicio.Date > Reloj.Hoy)
-		{
-			throw new FechaDeInicioDeLicenciaFuturaException();
-		}
-	}
+	{ }
 
 	private static Articulo ConvertirArticulo(string articulo) =>
 		Enumerados.Convertir<Articulo>(articulo, valor => new ArticuloInexistenteException(valor));
@@ -120,6 +111,28 @@ public sealed class Licencia : Entity
 			? 0
 			: (periodo.FechaFin!.Value.Date - periodo.FechaInicio.Date).Days + 1;
 	#endregion
+
+	/// <summary>
+	/// Una licencia se registra el día que empieza o después, nunca antes.
+	/// </summary>
+	/// <remarks>
+	/// Aprobar una licencia releva al docente de funciones en sus cátedras en ese mismo guardado
+	/// (<c>LicenciaActivadaEventHandler</c>), y no hay nada que lo difiera hasta la fecha de inicio:
+	/// una licencia aprobada por adelantado sacaría al docente de funciones antes de tiempo.
+	/// <para>
+	/// La validan el constructor privado, por el que pasan todos los públicos, y
+	/// <see cref="ModificarSolicitud"/>: antes la tenían sólo dos de los tres constructores y la
+	/// corrección de la solicitud la eludía.
+	/// </para>
+	/// </remarks>
+	/// <exception cref="FechaDeInicioDeLicenciaFuturaException">El inicio es posterior a hoy.</exception>
+	private static void ValidarInicioNoFuturo(DateTime fechaInicio)
+	{
+		if (fechaInicio.Date > Reloj.Hoy)
+		{
+			throw new FechaDeInicioDeLicenciaFuturaException();
+		}
+	}
 
 	public PlazoLegal PlazoLegal =>
 		PlazoLegal.De(Articulo);
@@ -345,6 +358,8 @@ public sealed class Licencia : Entity
 		{
 			throw new LicenciaNoPendienteException();
 		}
+
+		ValidarInicioNoFuturo(fechaInicio);
 
 		var nuevoArticulo = ConvertirArticulo(articulo);
 		var nuevoPeriodo = PeriodoSegun(fechaInicio, cantidadDias);

@@ -7,7 +7,6 @@ namespace Core.ServicioDocentes.DTOs.Responses;
 /// <param name="DesignacionesVigentes">Bloquea: la cátedra quedaría sin ocupante.</param>
 /// <param name="DivisionesACargo">Bloquea: la división quedaría sin preceptor.</param>
 /// <param name="EsElUltimoAdministrador">Bloquea: nadie podría administrar usuarios ni roles.</param>
-/// <param name="LicenciasAprobadasSinIniciar">Bloquea: no hay reintegro que registrar.</param>
 /// <param name="PuestosActivos">Se rescinden con la fecha de hoy.</param>
 /// <param name="PuestosPendientes">Se eliminan: nunca entraron en vigencia.</param>
 /// <param name="LicenciasPendientes">Se rechazan.</param>
@@ -16,7 +15,6 @@ public record ImpactoDesafectacionDocenteResponse(
 	int DesignacionesVigentes,
 	int DivisionesACargo,
 	bool EsElUltimoAdministrador,
-	int LicenciasAprobadasSinIniciar,
 	int PuestosActivos,
 	int PuestosPendientes,
 	int LicenciasPendientes,
@@ -27,7 +25,7 @@ public record ImpactoDesafectacionDocenteResponse(
 	/// resolver antes, en lugar de ofrecer una confirmación condenada a fallar.
 	/// </summary>
 	public bool EstaBloqueado =>
-		DesignacionesVigentes > 0 || DivisionesACargo > 0 || EsElUltimoAdministrador || LicenciasAprobadasSinIniciar > 0;
+		DesignacionesVigentes > 0 || DivisionesACargo > 0 || EsElUltimoAdministrador;
 
 	/// <summary>La baja cierra algo más que el legajo.</summary>
 	public bool TieneVinculos =>

@@ -92,21 +92,6 @@ public class CicloDeVidaDelDocenteTests
 	}
 
 	[Fact]
-	public async Task Desafectar_con_una_licencia_aprobada_que_no_empezo_lanza_DesafectacionConLicenciaAprobadaFutura()
-	{
-		var docente = SembrarDocente();
-		_host.UnidadDeTrabajo.LicenciasFake.Sembrar(new LicenciaBuilder()
-			.ConDocente(docente.Id)
-			.ConFechaInicio(DateTime.Today.AddDays(5))
-			.ConFechaFin(DateTime.Today.AddDays(10))
-			.Aprobada()
-			.Build());
-
-		await Should.ThrowAsync<DesafectacionConLicenciaAprobadaFuturaException>(
-			() => _servicio.DesafectarDocenteAsync(new DocenteIDRequest(docente.Id)));
-	}
-
-	[Fact]
 	public async Task Desafectar_sin_bloqueos_cierra_el_legajo_y_sus_puestos_y_guarda()
 	{
 		var docente = SembrarDocente(x => x.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Activo), DateTime.Today));

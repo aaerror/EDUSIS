@@ -364,12 +364,6 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 					  + "hay que darle ese rol a otra cuenta antes.");
 		}
 
-		if (impacto.LicenciasAprobadasSinIniciar > 0)
-		{
-			motivos.Add($"Tiene {Contar(impacto.LicenciasAprobadasSinIniciar, "licencia aprobada", "licencias aprobadas")} que todavía no empezó: "
-					  + "una licencia aprobada se cierra con el reintegro, y antes de su inicio no hay reintegro que registrar.");
-		}
-
 		return $"{nombre} no se puede desafectar todavía.\n\n• {string.Join("\n• ", motivos)}";
 	}
 

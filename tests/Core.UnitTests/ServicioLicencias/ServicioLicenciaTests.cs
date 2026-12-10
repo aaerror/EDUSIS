@@ -196,12 +196,16 @@ public class ServicioLicenciaTests
 		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(1);
 	}
 
+	/// <remarks>
+	/// Ninguna licencia empieza en el futuro, así que la siguiente ya inició: la que se prorroga es
+	/// una aprobada vencida y sin finalizar.
+	/// </remarks>
 	[Fact]
 	public async Task ExtenderLicencia_sobre_el_periodo_de_la_siguiente_lanza_LicenciaSuperpuesta()
 	{
 		var docente = Guid.NewGuid();
-		var activa = SembrarLicenciaDe(docente, DateTime.Today.AddDays(-5), DateTime.Today.AddDays(2), aprobada: true);
-		SembrarLicenciaDe(docente, DateTime.Today.AddDays(3), DateTime.Today.AddDays(6));
+		var activa = SembrarLicenciaDe(docente, DateTime.Today.AddDays(-20), DateTime.Today.AddDays(-10), aprobada: true);
+		SembrarLicenciaDe(docente, DateTime.Today.AddDays(-9), DateTime.Today.AddDays(-6));
 
 		await Should.ThrowAsync<LicenciaSuperpuestaException>(() => _servicio.ExtenderLicencia(
 			new ExtenderLicenciaRequest(activa.Id, docente, Dias: 1)));
@@ -213,8 +217,8 @@ public class ServicioLicenciaTests
 	public async Task DeclararLicenciaIndefinida_con_una_licencia_posterior_lanza_LicenciaSuperpuesta()
 	{
 		var docente = Guid.NewGuid();
-		var activa = SembrarLicenciaDe(docente, DateTime.Today.AddDays(-5), DateTime.Today.AddDays(2), aprobada: true);
-		SembrarLicenciaDe(docente, DateTime.Today.AddDays(30), DateTime.Today.AddDays(31));
+		var activa = SembrarLicenciaDe(docente, DateTime.Today.AddDays(-20), DateTime.Today.AddDays(-10), aprobada: true);
+		SembrarLicenciaDe(docente, DateTime.Today.AddDays(-5), DateTime.Today.AddDays(-4));
 
 		await Should.ThrowAsync<LicenciaSuperpuestaException>(() => _servicio.DeclararLicenciaIndefinida(
 			new DeclararLicenciaIndefinidaRequest(activa.Id, docente)));

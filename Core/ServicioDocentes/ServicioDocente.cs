@@ -572,8 +572,9 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	/// <para>
 	/// <strong>Rechaza lo que cruza a otros agregados y no se puede cerrar solo</strong>, con el mismo
 	/// criterio que el borrado: designaciones vigentes (la cátedra quedaría sin ocupante sin pasar por
-	/// sus reglas), divisiones a cargo como preceptor, la única cuenta de administrador (el desafectado
-	/// ya no ingresa) y una licencia aprobada que todavía no empezó (no tiene reintegro que registrar).
+	/// sus reglas), divisiones a cargo como preceptor y la única cuenta de administrador (el desafectado
+	/// ya no ingresa). Una licencia aprobada siempre está en curso o vencida: el dominio no admite
+	/// registrarla con inicio futuro, así que toda licencia aprobada tiene reintegro que registrar.
 	/// Antes no tenía ninguna guarda y era más permisiva que el borrado físico.
 	/// </para>
 	/// <para>
@@ -603,11 +604,6 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			if (impacto.EsElUltimoAdministrador)
 			{
 				throw new DesafectacionDelUltimoAdministradorException();
-			}
-
-			if (impacto.LicenciasAprobadasSinIniciar > 0)
-			{
-				throw new DesafectacionConLicenciaAprobadaFuturaException();
 			}
 
 			unDocente.Desafectar();
@@ -665,17 +661,15 @@ internal class ServicioDocente : IServicio, IServicioDocente
 								   && await _unitOfWork.Usuarios.ContarUsuariosConRolAsync(Rol.Admin.Id) <= 1;
 
 		var licencias = await _unitOfWork.Licencias.BuscarLicenciasDeDocenteAsync(unDocente.Id);
-		var aprobadas = licencias.Where(x => x.Estado == EstadoLicencia.Activa).ToList();
 
 		return new ImpactoDesafectacionDocenteResponse(
 			DesignacionesVigentes: designacionesVigentes,
 			DivisionesACargo: divisiones.Count,
 			EsElUltimoAdministrador: esElUltimoAdministrador,
-			LicenciasAprobadasSinIniciar: aprobadas.Count(x => !x.Periodo.HaIniciado()),
 			PuestosActivos: unDocente.Puestos.Count(x => x.Estado == EstadoPuesto.Activo),
 			PuestosPendientes: unDocente.Puestos.Count(x => x.Estado == EstadoPuesto.Pendiente),
 			LicenciasPendientes: licencias.Count(x => x.Estado == EstadoLicencia.Pendiente),
-			LicenciasEnCurso: aprobadas.Count(x => x.Periodo.HaIniciado()));
+			LicenciasEnCurso: licencias.Count(x => x.Estado == EstadoLicencia.Activa));
 	}
 
 	/// <summary>
