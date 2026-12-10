@@ -1,5 +1,6 @@
 using Core.Shared.Documentos;
 using Domain.Cursantes.Calificaciones;
+using Domain.Shared;
 using Infrastructure.Documentos.Content;
 using Infrastructure.Documentos.Plantilla;
 
@@ -32,13 +33,13 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 		const string TITULO = "Certificado de alumno regular";
 
 		var cuerpo = Parrafo.Crear(
-			$"Se certifica que { documento.Alumno.NombreCompleto }, D.N.I. { documento.Alumno.Documento }, " +
+			$"Se certifica que {documento.Alumno.NombreCompleto}, D.N.I. {documento.Alumno.Documento}, " +
 			$"es alumno/a regular de este establecimiento, en el que se encuentra escolarizado/a desde el " +
-			$"{ PlantillaDocumento.EnLetras(documento.FechaIngreso) }, y cursa durante el ciclo lectivo " +
-			$"{ documento.CicloLectivo } el { Trayectoria(documento.Alumno) }.")
+			$"{documento.FechaIngreso.EnFormatoLargo()}, y cursa durante el ciclo lectivo " +
+			$"{documento.CicloLectivo} el {Trayectoria(documento.Alumno)}.")
 			.ConSangria();
 
-		var pdf = Armar(TITULO, $"Ciclo lectivo { documento.CicloLectivo }", documento.Alumno, documento.Emision, cuerpo);
+		var pdf = Armar(TITULO, $"Ciclo lectivo {documento.CicloLectivo}", documento.Alumno, documento.Emision, cuerpo);
 
 		return Task.FromResult(Entregar(TITULO, documento.Alumno.Legajo, documento.CicloLectivo, pdf));
 	}
@@ -50,13 +51,13 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 		const string TITULO = "Constancia de escolaridad";
 
 		var cuerpo = Parrafo.Crear(
-			$"Se hace constar que { documento.Alumno.NombreCompleto }, D.N.I. { documento.Alumno.Documento }, " +
-			$"legajo { documento.Alumno.Legajo }, se encuentra escolarizado/a en este establecimiento desde el " +
-			$"{ PlantillaDocumento.EnLetras(documento.FechaIngreso) }, cursando el { Trayectoria(documento.Alumno) } " +
-			$"correspondiente al ciclo lectivo { documento.CicloLectivo }.")
+			$"Se hace constar que {documento.Alumno.NombreCompleto}, D.N.I. {documento.Alumno.Documento}, " +
+			$"legajo {documento.Alumno.Legajo}, se encuentra escolarizado/a en este establecimiento desde el " +
+			$"{documento.FechaIngreso.EnFormatoLargo()}, cursando el {Trayectoria(documento.Alumno)} " +
+			$"correspondiente al ciclo lectivo {documento.CicloLectivo}.")
 			.ConSangria();
 
-		var pdf = Armar(TITULO, $"Ciclo lectivo { documento.CicloLectivo }", documento.Alumno, documento.Emision, cuerpo);
+		var pdf = Armar(TITULO, $"Ciclo lectivo {documento.CicloLectivo}", documento.Alumno, documento.Emision, cuerpo);
 
 		return Task.FromResult(Entregar(TITULO, documento.Alumno.Legajo, documento.CicloLectivo, pdf));
 	}
@@ -68,14 +69,14 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 		const string TITULO = "Certificado de asistencia";
 
 		var cuerpo = Parrafo.Crear(
-			$"Se certifica que { documento.Alumno.NombreCompleto }, D.N.I. { documento.Alumno.Documento }, " +
+			$"Se certifica que {documento.Alumno.NombreCompleto}, D.N.I. {documento.Alumno.Documento}, " +
 			$"concurrió a este establecimiento durante el período comprendido entre el " +
-			$"{ PlantillaDocumento.EnLetras(documento.Periodo.Desde) } y el " +
-			$"{ PlantillaDocumento.EnLetras(documento.Periodo.Hasta) }, cursando el { Trayectoria(documento.Alumno) } " +
-			$"correspondiente al ciclo lectivo { documento.CicloLectivo }.")
+			$"{documento.Periodo.Desde.EnFormatoLargo()} y el " +
+			$"{documento.Periodo.Hasta.EnFormatoLargo()}, cursando el {Trayectoria(documento.Alumno)} " +
+			$"correspondiente al ciclo lectivo {documento.CicloLectivo}.")
 			.ConSangria();
 
-		var subtitulo = $"Período del { PlantillaDocumento.Corta(documento.Periodo.Desde) } al { PlantillaDocumento.Corta(documento.Periodo.Hasta) }";
+		var subtitulo = $"Período del {documento.Periodo.Desde.EnFormatoCorto()} al {documento.Periodo.Hasta.EnFormatoCorto()}";
 		var pdf = Armar(TITULO, subtitulo, documento.Alumno, documento.Emision, cuerpo);
 
 		return Task.FromResult(Entregar(TITULO, documento.Alumno.Legajo, documento.CicloLectivo, pdf));
@@ -89,14 +90,14 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 		var titulo = aprobadas ? "Constancia de materias aprobadas" : "Constancia de materias pendientes";
 
 		var introduccion = aprobadas
-			? $"Se hace constar que { documento.Alumno.NombreCompleto }, D.N.I. { documento.Alumno.Documento }, " +
-			  $"registra como aprobados, al { PlantillaDocumento.EnLetras(documento.Emision.Fecha) }, los espacios " +
-			  $"curriculares que se detallan, correspondientes al { Trayectoria(documento.Alumno) } del ciclo lectivo " +
-			  $"{ documento.CicloLectivo }:"
-			: $"Se hace constar que { documento.Alumno.NombreCompleto }, D.N.I. { documento.Alumno.Documento }, " +
-			  $"registra como pendientes de aprobación, al { PlantillaDocumento.EnLetras(documento.Emision.Fecha) }, " +
-			  $"los espacios curriculares que se detallan, correspondientes al { Trayectoria(documento.Alumno) } del " +
-			  $"ciclo lectivo { documento.CicloLectivo }:";
+			? $"Se hace constar que {documento.Alumno.NombreCompleto}, D.N.I. {documento.Alumno.Documento}, " +
+			  $"registra como aprobados, al {documento.Emision.Fecha.EnFormatoLargo()}, los espacios " +
+			  $"curriculares que se detallan, correspondientes al {Trayectoria(documento.Alumno)} del ciclo lectivo " +
+			  $"{documento.CicloLectivo}:"
+			: $"Se hace constar que {documento.Alumno.NombreCompleto}, D.N.I. {documento.Alumno.Documento}, " +
+			  $"registra como pendientes de aprobación, al {documento.Emision.Fecha.EnFormatoLargo()}, " +
+			  $"los espacios curriculares que se detallan, correspondientes al {Trayectoria(documento.Alumno)} del " +
+			  $"ciclo lectivo {documento.CicloLectivo}:";
 
 		var sinDatos = aprobadas
 			? "El estudiante no registra espacios curriculares aprobados en el ciclo lectivo."
@@ -115,7 +116,7 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 			.ConMensajeSinDatos(sinDatos);
 
 		var pdf = Armar(titulo,
-						$"Ciclo lectivo { documento.CicloLectivo }",
+						$"Ciclo lectivo {documento.CicloLectivo}",
 						documento.Alumno,
 						documento.Emision,
 						Parrafo.Crear(introduccion).ConSangria(),
@@ -132,8 +133,8 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 		const string TITULO = "Boletín de calificaciones";
 
 		var introduccion = Parrafo.Crear(
-			$"Calificaciones registradas de { documento.Alumno.NombreCompleto }, D.N.I. { documento.Alumno.Documento }, " +
-			$"en el { Trayectoria(documento.Alumno) } correspondiente al ciclo lectivo { documento.CicloLectivo }. " +
+			$"Calificaciones registradas de {documento.Alumno.NombreCompleto}, D.N.I. {documento.Alumno.Documento}, " +
+			$"en el {Trayectoria(documento.Alumno)} correspondiente al ciclo lectivo {documento.CicloLectivo}. " +
 			$"En cada cuatrimestre se informa la nota vigente del período: la del recuperatorio cuando lo hubo.")
 			.ConSangria();
 
@@ -153,7 +154,7 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 			.ConMensajeSinDatos("El curso no tiene una currícula vigente con espacios curriculares.");
 
 		var pdf = Armar(TITULO,
-						$"Ciclo lectivo { documento.CicloLectivo }",
+						$"Ciclo lectivo {documento.CicloLectivo}",
 						documento.Alumno,
 						documento.Emision,
 						introduccion,
@@ -173,7 +174,7 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 			.Agregar(_plantilla.BloqueInstitucional())
 			.Agregar(_plantilla.Titulo(documento.Titulo, documento.Alcance))
 			.Agregar(Tabla.Crear(documento.Columnas, documento.Filas))
-			.Agregar(Parrafo.Crear($"Total de filas informadas: { documento.Filas.Count }.")
+			.Agregar(Parrafo.Crear($"Total de filas informadas: {documento.Filas.Count}.")
 				.ALaIzquierda()
 				.EnItalica()
 				.ConTamano(9f)
@@ -182,7 +183,7 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 
 		var pdf = _pdf.Generar(pdfDocumento);
 
-		return Task.FromResult(new DocumentoGenerado(NombreArchivo($"{ documento.Titulo } - { documento.Alcance }"), pdf));
+		return Task.FromResult(new DocumentoGenerado(NombreArchivo($"{documento.Titulo} - {documento.Alcance}"), pdf));
 	}
 	#endregion
 
@@ -222,11 +223,11 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 
 	private static string Trayectoria(IdentificacionAlumno alumno) =>
 		string.IsNullOrWhiteSpace(alumno.Division)
-			? $"{ alumno.Curso } del nivel { alumno.NivelEducativo }"
-			: $"{ alumno.Curso } división { alumno.Division } del nivel { alumno.NivelEducativo }";
+			? $"{alumno.Curso} del nivel {alumno.NivelEducativo}"
+			: $"{alumno.Curso} división {alumno.Division} del nivel {alumno.NivelEducativo}";
 
 	private static DocumentoGenerado Entregar(string titulo, string legajo, string cicloLectivo, byte[] pdf) =>
-		new(NombreArchivo($"{ titulo } - { legajo } - { cicloLectivo }"), pdf);
+		new(NombreArchivo($"{titulo} - {legajo} - {cicloLectivo}"), pdf);
 
 	/// <summary>
 	/// Nombre sugerido para el cuadro de guardado, sin los caracteres que Windows no admite en
@@ -238,7 +239,7 @@ internal sealed class GeneradorDocumentos : IGeneradorDocumentos
 			.Select(caracter => Path.GetInvalidFileNameChars().Contains(caracter) ? '-' : caracter)
 			.ToArray());
 
-		return $"{ limpio.Trim() }.pdf";
+		return $"{limpio.Trim()}.pdf";
 	}
 	#endregion
 }

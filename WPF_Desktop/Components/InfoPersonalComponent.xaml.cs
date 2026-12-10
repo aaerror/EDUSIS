@@ -1,3 +1,4 @@
+using Domain.Shared;
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,8 +12,8 @@ public partial class InfoPersonalComponent : UserControl
 	public static readonly DependencyProperty NombreProperty = DependencyProperty.Register(nameof(Nombre), typeof(string), typeof(InfoPersonalComponent), new PropertyMetadata(string.Empty));
 	public static readonly DependencyProperty DocumentoProperty = DependencyProperty.Register(nameof(Documento), typeof(string), typeof(InfoPersonalComponent), new PropertyMetadata(string.Empty));
 	public static readonly DependencyProperty SexoProperty = DependencyProperty.Register(nameof(Sexo), typeof(string), typeof(InfoPersonalComponent), new PropertyMetadata(string.Empty));
-	public static readonly DependencyProperty FechaNacimientoProperty = DependencyProperty.Register(nameof(FechaNacimiento), typeof(string), typeof(InfoPersonalComponent), new PropertyMetadata(DateTime.Now.ToString("D")));
-	public static readonly DependencyProperty NacionalidadProperty = DependencyProperty.Register(nameof(Nacionalidad), typeof(string),typeof(InfoPersonalComponent), new PropertyMetadata(string.Empty));
+	public static readonly DependencyProperty FechaNacimientoProperty = DependencyProperty.Register(nameof(FechaNacimiento), typeof(string), typeof(InfoPersonalComponent), new PropertyMetadata(DateTime.Now.EnFormatoLargo()));
+	public static readonly DependencyProperty NacionalidadProperty = DependencyProperty.Register(nameof(Nacionalidad), typeof(string), typeof(InfoPersonalComponent), new PropertyMetadata(string.Empty));
 	public static readonly DependencyProperty EstaHabilitadoProperty = DependencyProperty.Register(nameof(EstaHabilitado), typeof(bool), typeof(InfoPersonalComponent), new PropertyMetadata(false));
 
 

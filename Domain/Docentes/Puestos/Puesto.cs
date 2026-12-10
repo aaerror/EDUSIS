@@ -221,6 +221,6 @@ public sealed class Puesto : Entity
 	/// </summary>
 	private string MotivoInactivo() =>
 		Periodo.HaFinalizado()
-			? $"finalizó el { Periodo.FechaFin!.Value.ToString("D") }"
-			: $"todavía no inició, comienza el { Periodo.FechaInicio.ToString("D") }";
+			? $"finalizó el {Periodo.FechaFin!.Value.EnFormatoLargo()}"
+			: $"todavía no inició, comienza el {Periodo.FechaInicio.EnFormatoLargo()}";
 }

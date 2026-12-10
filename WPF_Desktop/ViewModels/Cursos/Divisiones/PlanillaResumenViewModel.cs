@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioAsistencias.DTOs.Responses;
+using Domain.Shared;
 using System;
 using System.Globalization;
 
@@ -61,7 +62,7 @@ internal partial class PlanillaResumenViewModel : ObservableObject
 		}
 
 		Fecha = planilla.Fecha;
-		Dia = planilla.Fecha.ToString("ddd dd/MM", CultureInfo.CurrentCulture);
+		Dia = planilla.Fecha.ToString("ddd dd/MM", Fechas.Cultura);
 		Cerrada = planilla.Cerrada;
 		Estado = planilla.Cerrada ? "Cerrada" : "Abierta";
 		Alumnos = planilla.Registros;

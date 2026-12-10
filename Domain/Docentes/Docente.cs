@@ -38,7 +38,7 @@ public sealed class Docente : Persona
 
 		if (fechaAlta.Date > Reloj.Hoy)
 		{
-			throw new FechaAltaDocenteFuturaException(fechaAlta.Date.ToString("D"));
+			throw new FechaAltaDocenteFuturaException(fechaAlta.Date.EnFormatoLargo());
 		}
 
 		ValidarLegajo(legajo);

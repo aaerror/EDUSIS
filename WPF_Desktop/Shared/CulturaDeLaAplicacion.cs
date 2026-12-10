@@ -1,4 +1,4 @@
-using System.Globalization;
+using Domain.Shared;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Markup;
@@ -29,14 +29,12 @@ namespace WPF_Desktop.Shared;
 /// constructor de <c>App</c>, y la suite de presentación en un inicializador de módulo.
 /// </para>
 /// <para>
-/// Es <c>es-AR</c> fijo y no la cultura de Windows, con el mismo criterio que los PDF
-/// (<c>PlantillaDocumento</c>): la escuela es argentina aunque la máquina esté en otro idioma.
+/// Es la cultura de <see cref="Fechas"/> y no la de Windows, la misma de los PDF: la escuela es
+/// argentina aunque la máquina esté en otro idioma. Los patrones de fecha también salen de ahí.
 /// </para>
 /// </remarks>
 public static class CulturaDeLaAplicacion
 {
-	public static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-AR");
-
 	private static readonly object _cerrojo = new();
 	private static bool _aplicada;
 
@@ -50,7 +48,7 @@ public static class CulturaDeLaAplicacion
 				return;
 			}
 
-			var idioma = XmlLanguage.GetLanguage(Cultura.IetfLanguageTag);
+			var idioma = XmlLanguage.GetLanguage(Fechas.Cultura.IetfLanguageTag);
 
 			FrameworkElement.LanguageProperty.OverrideMetadata(
 				typeof(FrameworkElement),

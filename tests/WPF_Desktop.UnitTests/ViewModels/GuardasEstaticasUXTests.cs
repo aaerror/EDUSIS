@@ -235,7 +235,8 @@ public class GuardasEstaticasUXTests
 	/// </remarks>
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public void Toda_grilla_y_lista_del_sistema_declara_su_estado_vacio(){
+	public void Toda_grilla_y_lista_del_sistema_declara_su_estado_vacio()
+	{
 		var sinEstadoVacio = new List<string>();
 
 		foreach (var archivo in ArchivosDeVistas())
@@ -252,7 +253,7 @@ public class GuardasEstaticasUXTests
 
 				if (string.IsNullOrWhiteSpace((string?) lista.Attribute("Tag")))
 				{
-					sinEstadoVacio.Add($"{ NombreCorto(archivo) }: { (string?) lista.Attribute(Xaml + "Name") ?? lista.Name.LocalName }");
+					sinEstadoVacio.Add($"{NombreCorto(archivo)}: {(string?) lista.Attribute(Xaml + "Name") ?? lista.Name.LocalName}");
 				}
 			}
 		}
@@ -299,7 +300,7 @@ public class GuardasEstaticasUXTests
 					continue;
 				}
 
-				centradosSinQuererlo.Add($"{ NombreCorto(archivo) }: { elemento.Name.LocalName }");
+				centradosSinQuererlo.Add($"{NombreCorto(archivo)}: {elemento.Name.LocalName}");
 			}
 		}
 
@@ -377,6 +378,39 @@ public class GuardasEstaticasUXTests
 	}
 	#endregion
 
+	#region Las fechas se escriben con Fechas
+	/// <summary>
+	/// Ningún archivo de producción formatea una fecha por su cuenta: todo pasa por
+	/// <c>Domain.Shared.Fechas</c> (<c>EnFormatoCorto</c>, <c>EnFormatoLargo</c> o sus patrones).
+	/// </summary>
+	/// <remarks>
+	/// <c>"d"</c> y <c>"D"</c> dependen de la cultura de la máquina ("Thursday, December 10, 2026" en
+	/// una en inglés), y un <c>"dd/MM/yyyy"</c> sin cultura también: la barra es el separador de la
+	/// cultura. Antes de unificarlos convivían tres criterios en las cuatro capas.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Ningun_archivo_formatea_una_fecha_por_su_cuenta()
+	{
+		var enCodigo = new Regex(@"ToString\(""[dD]""|ToShortDateString|ToLongDateString|""dd/MM/yyyy""|:dd/MM/yyyy\s*\}|""MMMM""|\{[^{}""]+:[dD]\s*\}");
+		// \b deja pasar "StringFormat=DNI {0}".
+		var enXaml = new Regex(@"StringFormat=[dD]\b|\{0:[dD]\}|dd/MM/yyyy");
+
+		var codigo = new[] { "Domain", "Core", "Infrastructure", "WPF_Desktop" }
+			.SelectMany(carpeta => ArchivosBajo(carpeta, ".cs"))
+			.Where(archivo => Path.GetFileName(archivo) != "Fechas.cs")
+			.Where(archivo => enCodigo.IsMatch(CodigoVivo(archivo)));
+
+		var vistas = ArchivosBajo("WPF_Desktop", ".xaml")
+			.Where(archivo => enXaml.IsMatch(XamlVivo(archivo)));
+
+		codigo.Concat(vistas)
+			  .Select(NombreCorto)
+			  .ToList()
+			  .ShouldBeEmpty("archivos que formatean fechas sin Domain.Shared.Fechas");
+	}
+	#endregion
+
 	#region Infraestructura
 	private static XDocument Cargar(string rutaRelativa) =>
 		XDocument.Load(RaizDelRepositorio.Resolver(rutaRelativa));
@@ -392,7 +426,7 @@ public class GuardasEstaticasUXTests
 		var raiz = RaizDelRepositorio.Resolver(carpeta);
 		var separador = Path.DirectorySeparatorChar;
 
-		return Directory.EnumerateFiles(raiz, $"*{ extension }", SearchOption.AllDirectories)
+		return Directory.EnumerateFiles(raiz, $"*{extension}", SearchOption.AllDirectories)
 						.Where(f => !f.Contains($"{separador}obj{separador}") && !f.Contains($"{separador}bin{separador}"));
 	}
 

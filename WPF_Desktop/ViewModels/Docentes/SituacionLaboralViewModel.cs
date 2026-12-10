@@ -1,5 +1,6 @@
 using Core.ServicioCatedras.DTOs.Responses;
 using Core.ServicioDocentes.DTOs.Responses;
+using Domain.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,8 +27,8 @@ internal sealed class SituacionLaboralViewModel
 		Cuenta = resumen.Cuenta is null
 			? "Sin cuenta"
 			: resumen.Cuenta.Roles.Count == 0
-				? $"{ resumen.Cuenta.Usuario } (sin rol)"
-				: $"{ resumen.Cuenta.Usuario } ({ string.Join(", ", resumen.Cuenta.Roles) })";
+				? $"{resumen.Cuenta.Usuario} (sin rol)"
+				: $"{resumen.Cuenta.Usuario} ({string.Join(", ", resumen.Cuenta.Roles)})";
 
 		Puestos = resumen.Puestos.Select(x => new PuestoDeLaSituacion(
 			Posicion: x.Posicion,
@@ -47,7 +48,7 @@ internal sealed class SituacionLaboralViewModel
 
 		CargaHoraria = resumen.Designaciones.Count == 0
 			? "Sin designaciones vigentes"
-			: $"{ resumen.HorasDesignadas } horas cátedra designadas, { resumen.HorasEnFunciones } en funciones";
+			: $"{resumen.HorasDesignadas} horas cátedra designadas, {resumen.HorasEnFunciones} en funciones";
 	}
 
 	public string Legajo { get; }
@@ -59,13 +60,13 @@ internal sealed class SituacionLaboralViewModel
 	public IReadOnlyList<DesignacionDeLaSituacion> Designaciones { get; }
 
 	private static string DescribirPeriodo(DateTime inicio, DateTime? fin) =>
-		fin.HasValue ? $"{ inicio:dd/MM/yyyy} al { fin:dd/MM/yyyy}" : $"Desde el { inicio:dd/MM/yyyy}";
+		fin.HasValue ? $"{inicio.EnFormatoCorto()} al {fin.Value.EnFormatoCorto()}" : $"Desde el {inicio.EnFormatoCorto()}";
 
 	/// <summary>"Lun 07:30–08:10 · Mié 09:00–09:40". El día llega como nombre del enumerado, sin acento.</summary>
 	private static string DescribirHorarios(IReadOnlyCollection<HorarioResponse> horarios) =>
 		horarios.Count == 0
 			? "Sin horarios"
-			: string.Join(" · ", horarios.Select(h => $"{ AbreviarDia(h.Dia) } { h.HoraInicio:HH\\:mm}–{ h.HoraFin:HH\\:mm}"));
+			: string.Join(" · ", horarios.Select(h => $"{AbreviarDia(h.Dia)} {h.HoraInicio:HH\\:mm}–{h.HoraFin:HH\\:mm}"));
 
 	private static string AbreviarDia(string dia) => dia switch
 	{

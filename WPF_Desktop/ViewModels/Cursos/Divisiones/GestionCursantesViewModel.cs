@@ -1,3 +1,4 @@
+using Domain.Shared;
 using WPF_Desktop.Security;
 using Domain.Usuarios;
 using Core.Shared.Seguridad;
@@ -79,7 +80,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 	/// <summary>Ciclo lectivo con el que se obtuvo el listado vigente: es el que viaja en los requests de calificación.</summary>
 	private string _periodoListado = string.Empty;
 
-	[Required(AllowEmptyStrings=false, ErrorMessage="Debe ingresar el año para buscar el listado de alumnos de dicho ciclo lectivo.")]
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Debe ingresar el año para buscar el listado de alumnos de dicho ciclo lectivo.")]
 	[NotifyCanExecuteChangedFor(nameof(BuscarCommandAsync))]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
@@ -406,7 +407,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		catch (Exception ex)
 		{
 			DivisionesDestino = new ObservableCollection<DivisionViewModel>();
-			_dialogService.MostrarAdvertencia($"No se pudieron cargar las divisiones de destino: no se van a poder registrar traslados.\nError: { ex.Message }", "Divisiones no disponibles");
+			_dialogService.MostrarAdvertencia($"No se pudieron cargar las divisiones de destino: no se van a poder registrar traslados.\nError: {ex.Message}", "Divisiones no disponibles");
 		}
 	}
 
@@ -486,8 +487,8 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		// preguntaba.
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
 				titulo: EsRecursante
-					? $"Marcar a { Cursante.NombreCompleto } como recursante"
-					: $"Quitar la condición de recursante de { Cursante.NombreCompleto }",
+					? $"Marcar a {Cursante.NombreCompleto} como recursante"
+					: $"Quitar la condición de recursante de {Cursante.NombreCompleto}",
 				mensaje: "La condición sale impresa en el boletín y en el reporte de trayectoria académica.",
 				verbo: "Guardar condición")))
 		{
@@ -499,7 +500,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 			await _servicioCursante.ModificarCondicionDeRecursanteAsync(new ModificarCondicionRecursanteRequest(Cursante.CursanteID, EsRecursante));
 
 			await BuscarCursantesAsync();
-			_dialogService.MostrarInformacion($"{ Cursante.NombreCompleto }{ (EsRecursante ? " figura como recursante." : " ya no figura como recursante.") }", "Condición guardada");
+			_dialogService.MostrarInformacion($"{Cursante.NombreCompleto}{(EsRecursante ? " figura como recursante." : " ya no figura como recursante.")}", "Condición guardada");
 		}
 		catch (Exception ex)
 		{
@@ -515,8 +516,8 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Dar de baja a { Cursante.NombreCompleto }",
-				consecuencia: $"La inscripción se cierra con fecha { FechaBaja.ToString("d") }. El alumno deja de figurar "
+				titulo: $"Dar de baja a {Cursante.NombreCompleto}",
+				consecuencia: $"La inscripción se cierra con fecha {FechaBaja.EnFormatoCorto()}. El alumno deja de figurar "
 							+ "en el listado de la división y de sus planillas de asistencia; la inscripción queda como "
 							+ "registro histórico con sus calificaciones.",
 				verbo: "Dar de baja")))
@@ -557,8 +558,8 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Pasar a { Cursante.NombreCompleto } a la división { DivisionDestino.Descripcion }",
-				consecuencia: $"La inscripción actual se cierra con fecha { FechaCambio.ToString("d") } y se abre una nueva "
+				titulo: $"Pasar a {Cursante.NombreCompleto} a la división {DivisionDestino.Descripcion}",
+				consecuencia: $"La inscripción actual se cierra con fecha {FechaCambio.EnFormatoCorto()} y se abre una nueva "
 							+ "en la división de destino. Las calificaciones ya cargadas quedan en la inscripción cerrada "
 							+ "y siguen saliendo impresas en el boletín.",
 				verbo: "Cambiar de división")))
@@ -773,7 +774,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		}
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Quitar la calificación de { CalificacionSeleccionada.Materia }",
+				titulo: $"Quitar la calificación de {CalificacionSeleccionada.Materia}",
 				consecuencia: "La nota se borra de la inscripción y deja de salir en el boletín. "
 							+ "Para corregir una nota hay que quitarla y volver a cargarla.",
 				verbo: "Quitar calificación")))

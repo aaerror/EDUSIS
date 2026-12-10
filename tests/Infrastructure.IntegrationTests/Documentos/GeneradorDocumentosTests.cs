@@ -142,8 +142,8 @@ public sealed class GeneradorDocumentosTests
 				Alumno(), CICLO, new DateTime(2024, 3, 4), Emision()))
 			.Result;
 
-		// Sin cultura explícita, "MMMM" sale en el idioma de la máquina que corre la prueba.
-		TextoDe(generado).ShouldContain("4 de marzo de 2024");
+		// Formato largo de Fechas: con día de la semana y en español aunque la máquina esté en otro idioma.
+		TextoDe(generado).ShouldContain("lunes, 4 de marzo de 2024");
 	}
 	#endregion
 
@@ -173,10 +173,12 @@ public sealed class GeneradorDocumentosTests
 
 		DebeSerUnPdfValido(generado);
 
-		var texto = TextoDe(generado);
+		// La fecha larga es lo bastante extensa como para caer en un corte de renglón, y el extractor
+		// lo devuelve como salto de línea: se comparan las palabras, no los renglones.
+		var texto = System.Text.RegularExpressions.Regex.Replace(TextoDe(generado), @"\s+", " ");
 		texto.ShouldContain("CERTIFICADO DE ASISTENCIA");
-		texto.ShouldContain("2 de marzo de 2026");
-		texto.ShouldContain("30 de junio de 2026");
+		texto.ShouldContain("lunes, 2 de marzo de 2026");
+		texto.ShouldContain("martes, 30 de junio de 2026");
 	}
 
 	[Fact]
@@ -249,7 +251,7 @@ public sealed class GeneradorDocumentosTests
 		var generado = _generador
 			.GenerarReporteAsync(new ReporteTabularDocumento(
 				Titulo: "Reporte de matrículas",
-				Alcance: $"Ciclo lectivo { CICLO } · Institución completa",
+				Alcance: $"Ciclo lectivo {CICLO} · Institución completa",
 				Columnas: new[] { "Curso", "Div.", "Legajo", "Alumno" },
 				Filas: new[]
 					{
@@ -291,7 +293,7 @@ public sealed class GeneradorDocumentosTests
 		var generado = _generador
 			.GenerarReporteAsync(new ReporteTabularDocumento(
 				Titulo: "Reporte de matrículas",
-				Alcance: $"Ciclo lectivo { CICLO } · Institución completa",
+				Alcance: $"Ciclo lectivo {CICLO} · Institución completa",
 				Columnas: new[] { "Curso", "Div.", "Legajo", "Alumno" },
 				Filas: filas,
 				Emision: Emision()))

@@ -1,3 +1,4 @@
+using Domain.Shared;
 using WPF_Desktop.Security;
 using Domain.Usuarios;
 using Core.Shared.Seguridad;
@@ -305,7 +306,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 	private void ExecuteBuscarDocenteCommand()
 	{
 		_buscarContextoStore.Declarar(new BuscarContexto(
-			Titulo: $"Docente para { Materia?.Descripcion ?? "la cátedra" }",
+			Titulo: $"Docente para {Materia?.Descripcion ?? "la cátedra"}",
 			Detalle: "Elegilo de la lista y después cargá su cargo y su período en la cátedra.",
 			Verbo: "Elegir docente"));
 
@@ -371,7 +372,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 		{
 			// Un fallo de carga es un error y no una advertencia: es la única pista de por qué la
 			// grilla está vacía.
-			_dialogService.MostrarError($"No se pudieron traer los docentes de la cátedra. { ex.Message }", "Docentes de la cátedra");
+			_dialogService.MostrarError($"No se pudieron traer los docentes de la cátedra. {ex.Message}", "Docentes de la cátedra");
 
 			HabilitarGestionSituacionRevista = true;
 			HabilitarInfoSituacionRevista = true;
@@ -472,9 +473,9 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 		{
 			case "Docente":
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Quitar del aula a { SituacionRevistaUPDATE.Docente }",
-						consecuencia: $"La cátedra queda sin docente en funciones y { SituacionRevistaUPDATE.Docente } deja de figurar "
-									+ $"frente al curso. El cargo de { SituacionRevistaUPDATE.Cargo.ToLower() } sigue siendo suyo: "
+						titulo: $"Quitar del aula a {SituacionRevistaUPDATE.Docente}",
+						consecuencia: $"La cátedra queda sin docente en funciones y {SituacionRevistaUPDATE.Docente} deja de figurar "
+									+ $"frente al curso. El cargo de {SituacionRevistaUPDATE.Cargo.ToLower()} sigue siendo suyo: "
 									+ "para liberarlo hay que poner fin a la designación.",
 						verbo: "Quitar del aula")))
 				{
@@ -483,7 +484,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 						var request = new RelevarDeFuncionesRequest(CatedraID: CatedraElegida);
 						await _servicioCatedra.RelevarDeFuncionesAsync(request);
 
-						_dialogService.MostrarInformacion($"{ SituacionRevistaUPDATE.Docente } ya no está en funciones.", "Docente relevado");
+						_dialogService.MostrarInformacion($"{SituacionRevistaUPDATE.Docente} ya no está en funciones.", "Docente relevado");
 					}
 					catch (Exception ex)
 					{
@@ -509,10 +510,10 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 				// rojo estaba diciendo "esto no se puede deshacer" sobre algo que sí se puede volver
 				// a designar.
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Pasar a interino a { SituacionRevistaUPDATE.Docente }",
-						mensaje: $"La designación de { SituacionRevistaUPDATE.Cargo.ToLower() }, vigente desde el "
-							   + $"{ SituacionRevistaUPDATE.FechaInicio.ToString("D") }, pasa a ser un cargo interino "
-							   + $"que vence el { TerminoDeLaDesignacion.Value.ToString("D") }. "
+						titulo: $"Pasar a interino a {SituacionRevistaUPDATE.Docente}",
+						mensaje: $"La designación de {SituacionRevistaUPDATE.Cargo.ToLower()}, vigente desde el "
+							   + $"{SituacionRevistaUPDATE.FechaInicio.EnFormatoLargo()}, pasa a ser un cargo interino "
+							   + $"que vence el {TerminoDeLaDesignacion.Value.EnFormatoLargo()}. "
 							   + "Hasta esa fecha el docente sigue en el cargo; después, la cátedra queda libre para designar a otro.",
 						verbo: "Pasar a interino")))
 				{
@@ -528,7 +529,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 																FechaFin: termino);
 						await _servicioCatedra.PasarAInterinoAsync(request);
 
-						_dialogService.MostrarInformacion($"{ docenteInterino } queda como interino hasta el { termino.ToString("d") }.",
+						_dialogService.MostrarInformacion($"{docenteInterino} queda como interino hasta el {termino.EnFormatoCorto()}.",
 														  "Designación a término");
 					}
 					catch (Exception ex)
@@ -563,13 +564,13 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 		{
 			case "Docente":
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Finalizar la designación de { SituacionRevistaUPDATE.Docente }",
+						titulo: $"Finalizar la designación de {SituacionRevistaUPDATE.Docente}",
 						// NO DICE QUE LAS HORAS VUELVEN A ESTAR SIN ASIGNAR, que es lo que decía y era falso.
 						// Catedra.HorasAsignadas es _horarios.Count y HorasSinAsignar es
 						// CargaHoraria - HorasAsignadas: lo que se asigna ahí es el lugar en el horario
 						// semanal, y finalizar una designación no toca ningún horario. Una consecuencia
 						// inventada en un diálogo destructivo es peor que ninguna.
-						consecuencia: $"La designación vigente desde el { SituacionRevistaUPDATE.FechaInicio.ToString("D") } queda finalizada "
+						consecuencia: $"La designación vigente desde el {SituacionRevistaUPDATE.FechaInicio.EnFormatoLargo()} queda finalizada "
 									+ "y el cargo deja de estar vigente en la cátedra, así que se puede designar a otro docente en su lugar. "
 									+ "Los horarios de la cátedra no cambian.",
 						verbo: "Finalizar designación")))
@@ -585,7 +586,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 																	  SituacionRevistaID: SituacionRevistaUPDATE.SituacionRevistaID);
 						await _servicioCatedra.FinalizarDesignacionAsync(request);
 
-						_dialogService.MostrarInformacion($"{ docenteFinalizado } ya no está designado en la cátedra.", "Designación finalizada");
+						_dialogService.MostrarInformacion($"{docenteFinalizado} ya no está designado en la cátedra.", "Designación finalizada");
 					}
 					catch (Exception ex)
 					{
@@ -635,9 +636,9 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 		{
 			case "Docente":
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Poner en aula a { SituacionRevistaUPDATE.Docente }",
-						mensaje: $"Pasa a estar frente al curso en { _materiaStore.Materia.Descripcion } con el cargo de "
-							   + $"{ SituacionRevistaUPDATE.Cargo.ToLower() }. Si ya había alguien en funciones, lo reemplaza.",
+						titulo: $"Poner en aula a {SituacionRevistaUPDATE.Docente}",
+						mensaje: $"Pasa a estar frente al curso en {_materiaStore.Materia.Descripcion} con el cargo de "
+							   + $"{SituacionRevistaUPDATE.Cargo.ToLower()}. Si ya había alguien en funciones, lo reemplaza.",
 						verbo: "Poner en aula")))
 				{
 					try
@@ -646,7 +647,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 																  SituacionRevistaID: SituacionRevistaUPDATE.SituacionRevistaID);
 						await _servicioCatedra.PonerEnFuncionesAsync(request);
 
-						_dialogService.MostrarInformacion($"{ SituacionRevistaUPDATE.Docente } está frente al curso.", "Docente en aula");
+						_dialogService.MostrarInformacion($"{SituacionRevistaUPDATE.Docente} está frente al curso.", "Docente en aula");
 					}
 					catch (Exception ex)
 					{
@@ -676,7 +677,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 				var terminoDelAlta = SituacionRevistaINSERT.ExigeFechaFin ? SituacionRevistaINSERT.FechaFin : null;
 
 				var hastaCuando = terminoDelAlta.HasValue
-					? $" hasta el { terminoDelAlta.Value.ToString("D") }"
+					? $" hasta el {terminoDelAlta.Value.EnFormatoLargo()}"
 					: " por tiempo indeterminado";
 
 				var tambienAlAula = SituacionRevistaINSERT.EnFunciones
@@ -684,8 +685,8 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 					: " No queda frente al curso: para eso está “Poner en aula”.";
 
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Designar a { SituacionRevistaINSERT.Docente } en { _materiaStore.Materia.Descripcion }",
-						mensaje: $"Cargo: { SituacionRevistaINSERT.Cargo }. Desde el { SituacionRevistaINSERT.FechaInicio.ToString("D") }{ hastaCuando }. "
+						titulo: $"Designar a {SituacionRevistaINSERT.Docente} en {_materiaStore.Materia.Descripcion}",
+						mensaje: $"Cargo: {SituacionRevistaINSERT.Cargo}. Desde el {SituacionRevistaINSERT.FechaInicio.EnFormatoLargo()}{hastaCuando}. "
 							   + "La designación ocupa horas de la cátedra."
 							   + tambienAlAula,
 						verbo: "Designar docente")))
@@ -710,7 +711,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 							await _servicioCatedra.DesignarDocenteAsync(request);
 						}
 
-						_dialogService.MostrarInformacion($"{ SituacionRevistaINSERT.Docente } como { SituacionRevistaINSERT.Cargo.ToLower() }.", "Docente designado");
+						_dialogService.MostrarInformacion($"{SituacionRevistaINSERT.Docente} como {SituacionRevistaINSERT.Cargo.ToLower()}.", "Docente designado");
 					}
 					catch (Exception ex)
 					{

@@ -4,6 +4,7 @@ using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioLicencias.DTOs.Requests;
 using Core.ServicioLicencias;
 using Domain.Licencias;
+using Domain.Shared;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -319,8 +320,8 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		{
 			case "Aprobar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Aprobar la licencia por { LicenciaSeleccionada.Denominacion.ToLowerInvariant() }",
-						mensaje: $"Quedan concedidos { LicenciaSeleccionada.Dias } días desde el { LicenciaSeleccionada.FechaInicio:dd/MM/yyyy}. "
+						titulo: $"Aprobar la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
+						mensaje: $"Quedan concedidos {LicenciaSeleccionada.Dias} días desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()}. "
 							   + "La licencia deja de estar pendiente y ya no se puede editar ni rechazar.",
 						verbo: "Aprobar licencia")))
 				{
@@ -334,7 +335,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 																	  Observacion: LicenciaSeleccionada.Observacion);
 					await _servicioLicencia.AprobarLicencia(request);
 
-					var aprobada = $"{ LicenciaSeleccionada.Denominacion }, { LicenciaSeleccionada.Dias } días desde el { LicenciaSeleccionada.FechaInicio:dd/MM/yyyy}.";
+					var aprobada = $"{LicenciaSeleccionada.Denominacion}, {LicenciaSeleccionada.Dias} días desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()}.";
 					var impacto = await DescribirCatedrasSinCubrirAsync();
 
 					_dialogService.MostrarInformacion(aprobada + impacto, "Licencia aprobada");
@@ -348,10 +349,10 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 			case "Finalizar":
 				var mensajeDeReintegro = LicenciaSeleccionada.Vencida
-					? $"La licencia terminó el { LicenciaSeleccionada.FechaFin:dd/MM/yyyy} y queda finalizada con esa fecha. "
+					? $"La licencia terminó el {LicenciaSeleccionada.FechaFin?.EnFormatoCorto()} y queda finalizada con esa fecha. "
 					: "Hoy queda como su último día de licencia. ";
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Registrar el reintegro de la licencia por { LicenciaSeleccionada.Denominacion.ToLowerInvariant() }",
+						titulo: $"Registrar el reintegro de la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
 						mensaje: mensajeDeReintegro
 							   + "El docente vuelve a estar al frente de las cátedras que lo esperaban: las que quedaron sin nadie en funciones y las que cubría su suplente.",
 						verbo: "Registrar reintegro")))
@@ -386,7 +387,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 			case "Rechazar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Rechazar la licencia por { LicenciaSeleccionada.Denominacion.ToLowerInvariant() }",
+						titulo: $"Rechazar la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
 						mensaje: "La solicitud queda rechazada y deja de estar pendiente: no se puede editar ni aprobar después. "
 							   + "La observación que escribas queda como motivo.",
 						verbo: "Rechazar licencia")))
@@ -401,7 +402,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 																	  Observacion: LicenciaSeleccionada.Observacion);
 					await _servicioLicencia.RechazarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{ LicenciaSeleccionada.Denominacion }.", "Licencia rechazada");
+					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}.", "Licencia rechazada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -421,7 +422,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 															   Observacion: LicenciaSeleccionada.Observacion);
 					await _servicioLicencia.ModificarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{ LicenciaSeleccionada.Denominacion }, { LicenciaSeleccionada.Dias } días.", "Licencia actualizada");
+					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}, {LicenciaSeleccionada.Dias} días.", "Licencia actualizada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -444,7 +445,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 																	Observacion: LicenciaSeleccionada.Observacion);
 					await _servicioLicencia.SolicitarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{ LicenciaSeleccionada.Denominacion }, { LicenciaSeleccionada.Dias } días desde el { LicenciaSeleccionada.FechaInicio:dd/MM/yyyy}. Queda pendiente de aprobación.", "Licencia registrada");
+					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}, {LicenciaSeleccionada.Dias} días desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()}. Queda pendiente de aprobación.", "Licencia registrada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -459,8 +460,8 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 			case "Eliminar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Eliminar la licencia por { LicenciaSeleccionada.Denominacion.ToLowerInvariant() }",
-						consecuencia: $"Se borran los { LicenciaSeleccionada.Dias } días solicitados desde el { LicenciaSeleccionada.FechaInicio:dd/MM/yyyy} "
+						titulo: $"Eliminar la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
+						consecuencia: $"Se borran los {LicenciaSeleccionada.Dias} días solicitados desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()} "
 									+ "y la licencia desaparece del legajo. Esta acción no se puede deshacer.",
 						verbo: "Eliminar licencia")))
 				{
@@ -473,7 +474,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 															  DocenteID: _docenteID);
 					await _servicioLicencia.EliminarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{ LicenciaSeleccionada.Denominacion }.", "Licencia eliminada");
+					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}.", "Licencia eliminada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -522,7 +523,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		{
 			await operacion();
 
-			_dialogService.MostrarInformacion($"{ denominacion }.", tituloExito);
+			_dialogService.MostrarInformacion($"{denominacion}.", tituloExito);
 			await ExecuteCargarLicenciasCommand();
 		}
 		catch (Exception ex)

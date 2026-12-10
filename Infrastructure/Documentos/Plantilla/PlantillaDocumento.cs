@@ -1,5 +1,5 @@
-using System.Globalization;
 using Core.Shared.Documentos;
+using Domain.Shared;
 using Infrastructure.Documentos.Content;
 
 namespace Infrastructure.Documentos.Plantilla;
@@ -16,12 +16,6 @@ namespace Infrastructure.Documentos.Plantilla;
 /// </remarks>
 internal sealed class PlantillaDocumento
 {
-	/// <summary>
-	/// Las fechas de un documento en español se escriben en español. Sin cultura explícita,
-	/// <c>ToString("MMMM")</c> devuelve el mes en el idioma de la máquina que lo emitió.
-	/// </summary>
-	private static readonly CultureInfo CULTURA = CultureInfo.GetCultureInfo("es-AR");
-
 	private readonly IDatosInstitucionales _institucion;
 
 
@@ -35,21 +29,21 @@ internal sealed class PlantillaDocumento
 	{
 		var cue = string.IsNullOrWhiteSpace(_institucion.CueAnexo)
 			? _institucion.CUE
-			: $"{ _institucion.CUE } · Anexo { _institucion.CueAnexo }";
+			: $"{_institucion.CUE} · Anexo {_institucion.CueAnexo}";
 
 		var localidad = string.IsNullOrWhiteSpace(_institucion.CodigoPostal)
 			? _institucion.Localidad
-			: $"{ _institucion.Localidad } (CP { _institucion.CodigoPostal })";
+			: $"{_institucion.Localidad} (CP {_institucion.CodigoPostal})";
 
 		var jurisdiccion = string.IsNullOrWhiteSpace(_institucion.Departamento)
 			? _institucion.Jurisdiccion
-			: $"{ _institucion.Departamento }, { _institucion.Jurisdiccion }";
+			: $"{_institucion.Departamento}, {_institucion.Jurisdiccion}";
 
 		return Ficha.Crear()
 			.Con("Establecimiento", _institucion.Nombre)
 			.Con("CUE", cue)
 			.Con("Domicilio", _institucion.Direccion)
-			.Con("Localidad", $"{ localidad } · { jurisdiccion }")
+			.Con("Localidad", $"{localidad} · {jurisdiccion}")
 			.Con("Oferta", Unir(_institucion.Modalidad, _institucion.NivelesEnsenanza))
 			.Con("Contacto", Unir(_institucion.Telefono, Unir(_institucion.Sector, _institucion.Ambito)));
 	}
@@ -77,12 +71,12 @@ internal sealed class PlantillaDocumento
 	public IContenido BloqueAlumno(IdentificacionAlumno alumno)
 	{
 		var trayectoria = string.IsNullOrWhiteSpace(alumno.Division)
-			? $"{ alumno.NivelEducativo } · { alumno.Curso }"
-			: $"{ alumno.NivelEducativo } · { alumno.Curso } división { alumno.Division }";
+			? $"{alumno.NivelEducativo} · {alumno.Curso}"
+			: $"{alumno.NivelEducativo} · {alumno.Curso} división {alumno.Division}";
 
 		return Ficha.Crear()
 			.Con("Estudiante", alumno.NombreCompleto)
-			.Con("Documento", $"DNI { alumno.Documento }")
+			.Con("Documento", $"DNI {alumno.Documento}")
 			.Con("Legajo", alumno.Legajo)
 			.Con("Trayectoria", trayectoria);
 	}
@@ -95,25 +89,17 @@ internal sealed class PlantillaDocumento
 	{
 		if (!string.IsNullOrWhiteSpace(emision.Finalidad))
 		{
-			yield return Parrafo.Crear($"Se extiende la presente a los efectos de: { emision.Finalidad }.")
+			yield return Parrafo.Crear($"Se extiende la presente a los efectos de: {emision.Finalidad}.")
 				.ConSangria()
 				.ConEspacio(6f, 10f);
 		}
 
-		yield return Parrafo.Crear($"{ emision.Localidad }, { EnLetras(emision.Fecha) }.")
+		yield return Parrafo.Crear($"{emision.Localidad}, {emision.Fecha.EnFormatoLargo()}.")
 			.ALaDerecha()
 			.ConEspacio(16f, 0f);
 
 		yield return Firma.Crear();
 	}
-
-	/// <summary>Fecha en palabras: "18 de octubre de 2026".</summary>
-	public static string EnLetras(DateTime fecha) =>
-		$"{ fecha.Day } de { fecha.ToString("MMMM", CULTURA) } de { fecha.Year }";
-
-	/// <summary>Fecha corta, para los rangos y las tablas.</summary>
-	public static string Corta(DateTime fecha) =>
-		fecha.ToString("dd/MM/yyyy", CULTURA);
 
 	/// <summary>Une dos datos con un separador, descartando los que no estén.</summary>
 	private static string Unir(string? izquierda, string? derecha)

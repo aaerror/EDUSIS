@@ -2,6 +2,7 @@
 			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Cursos.Curriculas.Materias.SituacionRevista"
+			 xmlns:dominio="clr-namespace:Domain.Shared;assembly=Domain"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
 			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
 			 xmlns:shared="clr-namespace:WPF_Desktop.Shared"
@@ -130,7 +131,7 @@
 									   Text="{ Binding Path=Docente, Mode=OneWay, FallbackValue='Sin datos', TargetNullValue='Sin datos' }"
 									   TextTrimming="CharacterEllipsis"/>
 							<TextBlock Margin="0 4 0 0" Style="{ StaticResource ResourceKey=Txt.Detalle }">
-								<Run Text="{ Binding Path=Cargo, Mode=OneWay }"/><Run Text=" · desde el "/><Run Text="{ Binding Path=FechaInicio, Mode=OneWay, StringFormat=d }"/>
+								<Run Text="{ Binding Path=Cargo, Mode=OneWay }"/><Run Text=" · desde el "/><Run Text="{ Binding Path=FechaInicio, Mode=OneWay, StringFormat={ x:Static dominio:Fechas.PATRON_CORTO } }"/>
 							</TextBlock>
 						</StackPanel>
 					</StackPanel>
@@ -335,7 +336,7 @@
 						<HeaderedContentControl Grid.Column="2"
 												Header="Desde"
 												Style="{ StaticResource ResourceKey=Dato.Centro }">
-							<TextBlock Text="{ Binding Path=FechaInicio, Mode=OneWay, StringFormat=d }"/>
+							<TextBlock Text="{ Binding Path=FechaInicio, Mode=OneWay, StringFormat={ x:Static dominio:Fechas.PATRON_CORTO } }"/>
 						</HeaderedContentControl>
 						<!--
 							Una designación sin fecha de fin no es un dato que falte: es un titular
@@ -345,7 +346,7 @@
 						<HeaderedContentControl Grid.Column="3"
 												Header="Hasta"
 												Style="{ StaticResource ResourceKey=Dato.Derecha }">
-							<TextBlock Text="{ Binding Path=FechaFin, Mode=OneWay, StringFormat=d, TargetNullValue='Sin fecha de fin' }"/>
+							<TextBlock Text="{ Binding Path=FechaFin, Mode=OneWay, StringFormat={ x:Static dominio:Fechas.PATRON_CORTO }, TargetNullValue='Sin fecha de fin' }"/>
 						</HeaderedContentControl>
 					</Grid>
 

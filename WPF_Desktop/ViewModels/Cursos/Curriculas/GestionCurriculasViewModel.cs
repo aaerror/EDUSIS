@@ -1,3 +1,4 @@
+using Domain.Shared;
 using WPF_Desktop.Security;
 using Domain.Usuarios;
 using Core.Shared.Seguridad;
@@ -76,7 +77,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	/// </remarks>
 	private const int MAXIMO_HORAS_POR_MATERIA = 5;
 
-	public string Curso => $"{ _cursoStore.Curso.Grado } año de { _cursoStore.Curso.NivelEducativo }".ToUpper();
+	public string Curso => $"{_cursoStore.Curso.Grado} año de {_cursoStore.Curso.NivelEducativo}".ToUpper();
 
 	#region Ocupacion de la curricula
 	/// <remarks>
@@ -144,7 +145,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	#endregion
 
 	#region Registrar Materia
-	[Required(AllowEmptyStrings=true, ErrorMessage="Se debe especificar el nombre de la materia.")]
+	[Required(AllowEmptyStrings = true, ErrorMessage = "Se debe especificar el nombre de la materia.")]
 	[NotifyDataErrorInfo]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	[ObservableProperty]
@@ -343,7 +344,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 
 			// Un fallo de carga es un error, no una advertencia: es la única pista de por qué la
 			// pantalla está vacía, y un aviso al pie de 8 segundos se pierde de vista.
-			_dialogService.MostrarError($"No se pudieron traer los diseños curriculares del curso. { ex.Message }", "Diseño curricular");
+			_dialogService.MostrarError($"No se pudieron traer los diseños curriculares del curso. {ex.Message}", "Diseño curricular");
 
 			HabilitarCurriculas = true;
 		}
@@ -416,7 +417,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				return;
 			}
 
-			_dialogService.MostrarError($"No se pudo calcular el cupo de la currícula. { ex.Message }", "Diseño curricular");
+			_dialogService.MostrarError($"No se pudo calcular el cupo de la currícula. {ex.Message}", "Diseño curricular");
 		}
 	}
 
@@ -454,7 +455,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 					return;
 				}
 
-				_dialogService.MostrarError($"No se pudieron traer las materias de la currícula. { ex.Message }", "Diseño curricular");
+				_dialogService.MostrarError($"No se pudieron traer las materias de la currícula. {ex.Message}", "Diseño curricular");
 
 			}
 		}
@@ -521,9 +522,9 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				// La carga horaria viaja en el texto y la guarda estática W5 lo comprueba: el
 				// número que el usuario lee en el diálogo tiene que ser el que sale en el request.
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Agregar { Descripcion } al diseño curricular",
-						mensaje: $"Queda en { Grados.Decir(_cursoStore.Curso.Grado) } de { _cursoStore.Curso.NivelEducativo }. "
-							   + $"Carga horaria: { CargaHoraria } horas cátedra.",
+						titulo: $"Agregar {Descripcion} al diseño curricular",
+						mensaje: $"Queda en {Grados.Decir(_cursoStore.Curso.Grado)} de {_cursoStore.Curso.NivelEducativo}. "
+							   + $"Carga horaria: {CargaHoraria} horas cátedra.",
 						verbo: "Agregar materia")))
 				{
 					try
@@ -534,7 +535,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 																  HorasCatedra: CargaHoraria);
 						await _servicioMateria.RegistrarMateriaAsync(request);
 
-						_dialogService.MostrarInformacion($"{ Descripcion }, { CargaHoraria } horas cátedra.", "Materia agregada");
+						_dialogService.MostrarInformacion($"{Descripcion}, {CargaHoraria} horas cátedra.", "Materia agregada");
 
 						// El formulario se vacía y se cierra SÓLO si el alta salió bien.
 						Descripcion = string.Empty;
@@ -560,8 +561,8 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				break;
 			case "Update":
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Guardar los cambios de { Materia.Descripcion }",
-						mensaje: $"Carga horaria: { Materia.HorasCatedra?.ToString() ?? "sin definir" } horas cátedra. "
+						titulo: $"Guardar los cambios de {Materia.Descripcion}",
+						mensaje: $"Carga horaria: {Materia.HorasCatedra?.ToString() ?? "sin definir"} horas cátedra. "
 							   + "La carga horaria es la que reparten las cátedras de la materia entre sus docentes.",
 						verbo: "Guardar materia")))
 				{
@@ -574,7 +575,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 																  HorasCatedra: Materia.HorasCatedra.HasValue ? Materia.HorasCatedra.Value : 0);
 						await _servicioMateria.ModificarMateriaAsync(request);
 
-						_dialogService.MostrarInformacion($"{ Materia.Descripcion }.", "Materia actualizada");
+						_dialogService.MostrarInformacion($"{Materia.Descripcion}.", "Materia actualizada");
 
 						HabilitarEditarMateria = false;
 						await CargarMateriasAsync();
@@ -640,7 +641,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				// son las materias —quedan como registro— sino la posibilidad de seguir editándolas.
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
 						titulo: "Abrir un diseño curricular nuevo",
-						consecuencia: $"El diseño curricular vigente se cierra hoy, { DateTime.Today.ToString("D") }, y deja de aceptar cambios: "
+						consecuencia: $"El diseño curricular vigente se cierra hoy, {DateTime.Today.EnFormatoLargo()}, y deja de aceptar cambios: "
 									+ "sus materias quedan como registro de los años anteriores y ya no se podrán agregar, editar ni quitar. "
 									+ "El diseño nuevo empieza vacío.",
 						verbo: "Crear currícula")))
@@ -652,7 +653,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 																	FechaFin: null);
 						await _servicioCurricula.RegistrarCurriculaAsync(request);
 
-						_dialogService.MostrarInformacion($"Vigente desde hoy, { DateTime.Today.ToString("d") }. Ya podés agregarle materias.", "Currícula creada");
+						_dialogService.MostrarInformacion($"Vigente desde hoy, {DateTime.Today.EnFormatoCorto()}. Ya podés agregarle materias.", "Currícula creada");
 
 						HabilitarEditarMateria = false;
 						await CargarCurriculasAsync();
@@ -713,7 +714,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		{
 			case "Materia":
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Quitar { Materia.Descripcion } del diseño curricular",
+						titulo: $"Quitar {Materia.Descripcion} del diseño curricular",
 						consecuencia: "La materia deja de figurar en el diseño curricular del curso y no se le podrán cargar "
 									+ "calificaciones. Core rechaza la operación si la materia ya tiene cátedras con docentes designados.",
 						verbo: "Quitar materia")))
@@ -725,7 +726,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 																 MateriaID: Materia.MateriaID);
 						await _servicioMateria.EliminarMateriaAsync(request);
 
-						_dialogService.MostrarInformacion($"{ Materia.Descripcion }.", "Materia quitada");
+						_dialogService.MostrarInformacion($"{Materia.Descripcion}.", "Materia quitada");
 
 						await CargarMateriasAsync();
 					}

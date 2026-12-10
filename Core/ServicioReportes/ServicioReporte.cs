@@ -64,7 +64,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 						x.Alumno.Legajo,
 						x.Alumno.DatosPersonales.NombreCompleto(),
 						x.Alumno.DatosPersonales.Documento,
-						x.Cursante.FechaInicio.ToString("dd/MM/yyyy"),
+						x.Cursante.FechaInicio.EnFormatoCorto(),
 						x.Cursante.EsRecursante ? "Recursante" : "Regular"
 					})
 				.ToList();
@@ -78,7 +78,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -144,20 +144,20 @@ internal class ServicioReporte : IServicio, IServicioReporte
 
 			var documento = new ReporteTabularDocumento(
 				Titulo: "Reporte de asistencias",
-				Alcance: $"{ DescribirAlcance(request.Periodo, request.DivisionID, inscripciones) } · Período del {request.Desde:dd/MM/yyyy} al {request.Hasta:dd/MM/yyyy}",
+				Alcance: $"{DescribirAlcance(request.Periodo, request.DivisionID, inscripciones)} · Período del {request.Desde.EnFormatoCorto()} al {request.Hasta.EnFormatoCorto()}",
 				Columnas: new[] { "Curso", "Div.", "Legajo", "Alumno", "Computadas", "Presentes", "Ausencias", "Inasist.", "Tardanzas", "Asistencia" },
 				Filas: filas.AsReadOnly(),
 				Emision: Emitir());
 
 			var generado = await _generadorDocumentos.GenerarReporteAsync(documento);
 
-			_logger.LogInformation($"Reporte de asistencias emitido con { filas.Count } filas.");
+			_logger.LogInformation($"Reporte de asistencias emitido con {filas.Count} filas.");
 
 			return generado;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -202,7 +202,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -249,7 +249,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -296,7 +296,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -318,7 +318,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -344,7 +344,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 
 		var generado = await _generadorDocumentos.GenerarReporteAsync(documento);
 
-		_logger.LogInformation($"{ titulo } emitido con { filas.Count } filas.");
+		_logger.LogInformation($"{titulo} emitido con {filas.Count} filas.");
 
 		return generado;
 	}
@@ -355,19 +355,19 @@ internal class ServicioReporte : IServicio, IServicioReporte
 	/// </summary>
 	private static string DescribirAlcance(string periodo, Guid? divisionID, IReadOnlyList<Inscripcion> inscripciones)
 	{
-		var alcance = $"Ciclo lectivo { periodo }";
+		var alcance = $"Ciclo lectivo {periodo}";
 
 		if (!divisionID.HasValue)
 		{
-			return $"{ alcance } · Institución completa";
+			return $"{alcance} · Institución completa";
 		}
 
 		var division = inscripciones.FirstOrDefault()?.Division;
 		var curso = inscripciones.FirstOrDefault()?.Curso;
 
 		return division is null || curso is null
-			? $"{ alcance } · División seleccionada"
-			: $"{ alcance } · { ContextoAcademico.Describir(curso.Grado) } { division.Descripcion }";
+			? $"{alcance} · División seleccionada"
+			: $"{alcance} · {ContextoAcademico.Describir(curso.Grado)} {division.Descripcion}";
 	}
 
 	private MetadatosEmision Emitir() =>
@@ -411,7 +411,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 				!divisiones.TryGetValue(cursante.DivisionID, out var division) ||
 				!cursos.TryGetValue(division.CursoID, out var curso))
 			{
-				_logger.LogWarning($"Inscripción { cursante.Id } omitida del reporte: no se pudieron resolver sus datos académicos.");
+				_logger.LogWarning($"Inscripción {cursante.Id} omitida del reporte: no se pudieron resolver sus datos académicos.");
 				continue;
 			}
 

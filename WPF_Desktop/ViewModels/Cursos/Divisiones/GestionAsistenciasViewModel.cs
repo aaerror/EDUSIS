@@ -1,3 +1,4 @@
+using Domain.Shared;
 using WPF_Desktop.Security;
 using Domain.Usuarios;
 using Core.Shared.Seguridad;
@@ -850,8 +851,8 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 			}
 
 			if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-					titulo: $"Cerrar la planilla del { Fecha.ToString("D") }",
-					mensaje: $"Quedan firmados { Presentes } presentes, { Ausencias } ausencias, { Inasistencias } inasistencias y { Tardanzas } tardanzas. "
+					titulo: $"Cerrar la planilla del {Fecha.EnFormatoLargo()}",
+					mensaje: $"Quedan firmados {Presentes} presentes, {Ausencias} ausencias, {Inasistencias} inasistencias y {Tardanzas} tardanzas. "
 						   + "Con la planilla cerrada no se puede marcar asistencia ni incorporar alumnos; se puede reabrir después.",
 					verbo: "Cerrar planilla")))
 			{
@@ -859,7 +860,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 																						Fecha: Fecha));
 
 				await CargarPlanillaAsync();
-				_dialogService.MostrarInformacion($"Planilla del { Fecha.ToString("d") }: { Presentes } presentes y { Ausencias + Inasistencias } ausencias.", "Planilla cerrada");
+				_dialogService.MostrarInformacion($"Planilla del {Fecha.EnFormatoCorto()}: {Presentes} presentes y {Ausencias + Inasistencias} ausencias.", "Planilla cerrada");
 			}
 		}
 		catch (Exception ex)
@@ -890,7 +891,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 			}
 
 			if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-					titulo: $"Reabrir la planilla del { Fecha.ToString("D") }",
+					titulo: $"Reabrir la planilla del {Fecha.EnFormatoLargo()}",
 					mensaje: "La planilla vuelve a aceptar marcas y la firma del cierre deja de valer. "
 						   + "Los registros ya cargados se conservan.",
 					verbo: "Reabrir planilla")))
@@ -902,7 +903,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 																					  Fecha: Fecha));
 
 			await CargarPlanillaAsync();
-			_dialogService.MostrarInformacion($"La planilla del { Fecha.ToString("d") } vuelve a aceptar marcas.", "Planilla reabierta");
+			_dialogService.MostrarInformacion($"La planilla del {Fecha.EnFormatoCorto()} vuelve a aceptar marcas.", "Planilla reabierta");
 		}
 		catch (Exception ex)
 		{
@@ -933,8 +934,8 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 			}
 
 			if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-					titulo: $"Eliminar la planilla del { Fecha.ToString("D") }",
-					consecuencia: $"Se borran los { Presentes + Ausencias + Inasistencias + Tardanzas } registros del día "
+					titulo: $"Eliminar la planilla del {Fecha.EnFormatoLargo()}",
+					consecuencia: $"Se borran los {Presentes + Ausencias + Inasistencias + Tardanzas} registros del día "
 								+ "y las inasistencias dejan de contar para el legajo de los alumnos. "
 								+ "Esta acción no se puede deshacer: la planilla hay que volver a abrirla y marcarla de cero.",
 					verbo: "Eliminar planilla")))
@@ -944,7 +945,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 
 				// Deja la pantalla en estado "sin planilla": es lo que corresponde después de eliminarla.
 				await CargarPlanillaAsync();
-				_dialogService.MostrarInformacion($"Planilla del { Fecha.ToString("d") }.", "Planilla eliminada");
+				_dialogService.MostrarInformacion($"Planilla del {Fecha.EnFormatoCorto()}.", "Planilla eliminada");
 			}
 		}
 		catch (Exception ex)
@@ -1072,7 +1073,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 			AusenciasDelPeriodo = resumen.Ausencias;
 			InasistenciasDelPeriodo = resumen.Inasistencias;
 			TardanzasDelPeriodo = resumen.Tardanzas;
-			AsistenciaDelPeriodo = $"{ resumen.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture) }%";
+			AsistenciaDelPeriodo = $"{resumen.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture)}%";
 
 			// El período que informa el resumen es el que Core consultó, no el que tiene el formulario:
 			// si los extremos venían al revés, Core los dio vuelta y la pantalla tiene que mostrar eso.

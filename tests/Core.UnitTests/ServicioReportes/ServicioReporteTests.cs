@@ -1,3 +1,4 @@
+using Domain.Shared;
 using Domain.Shared.Exceptions;
 using Core.ServicioReportes.Exceptions;
 using Core.ServicioReportes;
@@ -285,7 +286,7 @@ public class ServicioReporteTests
 		var desde = new DateTime(DateTime.Today.Year, 3, 1);
 		await _servicio.GenerarReporteAsistenciasAsync(new ReporteAsistenciasRequest(CICLO, desde, DateTime.Today, null));
 
-		_host.Generador.Reporte.ShouldNotBeNull().Alcance.ShouldContain(desde.ToString("dd/MM/yyyy"));
+		_host.Generador.Reporte.ShouldNotBeNull().Alcance.ShouldContain(desde.EnFormatoCorto());
 	}
 
 	[Fact]

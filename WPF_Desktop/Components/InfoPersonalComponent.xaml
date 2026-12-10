@@ -84,7 +84,7 @@
 							   Header="Fecha de nacimiento"
 							   Style="{ StaticResource ResourceKey=Campo.Centro }">
 			<TextBox IsEnabled="False"
-					 Text="{ Binding Path=FechaNacimiento, ElementName=personaData, StringFormat=D }"
+					 Text="{ Binding Path=FechaNacimiento, ElementName=personaData }"
 					 Style="{ StaticResource ResourceKey=Txb.Dato }"/>
 		</HeaderedContentControl>
 

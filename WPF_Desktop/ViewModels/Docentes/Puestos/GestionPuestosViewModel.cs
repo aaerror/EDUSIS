@@ -1,3 +1,4 @@
+using Domain.Shared;
 using WPF_Desktop.Security;
 using Domain.Usuarios;
 using Core.Shared.Seguridad;
@@ -49,7 +50,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(CancelarCommandAsync))]
-	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]	
+	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	private bool _habilitarRegistro;
 
 	[ObservableProperty]
@@ -150,7 +151,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 			var puestos = await _servicioDocentes.ListarPuestosDocentesAsync(docenteID);
 			if (puestos.IsNullOrEmpty())
 			{
-				Mensaje = $"{ NombreCompleto } todavía no tiene puestos registrados. Agregá el primero con «Agregar puesto».";
+				Mensaje = $"{NombreCompleto} todavía no tiene puestos registrados. Agregá el primero con «Agregar puesto».";
 				HabilitarMensaje = true;
 				HabilitarListadoPuestos = false;
 			}
@@ -186,7 +187,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	private async Task ExecuteActivarCommandAsync()
 	{
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-				titulo: $"Activar el puesto { PuestoDocente.Posicion } de { NombreCompleto }",
+				titulo: $"Activar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
 				mensaje: "El docente toma posesión del puesto. A partir de ahora el puesto ya no se puede editar ni eliminar; sólo revocar.",
 				verbo: "Activar puesto")))
 		{
@@ -199,7 +200,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 														  PuestoID: PuestoDocente.PuestoID);
 			await _servicioDocentes.ActivarPuestoDocenteAsync(request);
 
-			_dialogService.MostrarInformacion($"{ PuestoDocente.Posicion } de { NombreCompleto }.", "Puesto activado");
+			_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto activado");
 		}
 		catch (Exception ex)
 		{
@@ -256,7 +257,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	{
 		switch (obj)
 		{
-			case "Revocar": 
+			case "Revocar":
 				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(Enum.GetName(EstadoPuesto.Activo));
 
 			case "Eliminar":
@@ -284,7 +285,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 		{
 			case "Revocar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Revocar el puesto { PuestoDocente.Posicion } de { NombreCompleto }",
+						titulo: $"Revocar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
 						consecuencia: "El puesto se cierra con fecha de hoy y deja de contar como activo. "
 									+ "Queda registrado en el legajo con su período, así que la antigüedad ya cumplida no se pierde.",
 						verbo: "Revocar puesto")))
@@ -299,7 +300,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 																  FechaFin: null);
 					await _servicioDocentes.RevocarPuestoDocenteAsync(request);
 
-					_dialogService.MostrarInformacion($"{ PuestoDocente.Posicion } de { NombreCompleto }.", "Puesto revocado");
+					_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto revocado");
 				}
 				catch (Exception ex)
 				{
@@ -311,7 +312,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 
 			case "Eliminar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Eliminar el puesto { PuestoDocente.Posicion } de { NombreCompleto }",
+						titulo: $"Eliminar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
 						consecuencia: "El puesto está pendiente, así que se borra del legajo sin dejar registro. "
 									+ "Esta acción no se puede deshacer.",
 						verbo: "Eliminar puesto")))
@@ -325,7 +326,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 																   PuestoID: PuestoDocente.PuestoID);
 					await _servicioDocentes.EliminarPuestoDocenteAsync(request);
 
-					_dialogService.MostrarInformacion($"{ PuestoDocente.Posicion } de { NombreCompleto }.", "Puesto eliminado");
+					_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto eliminado");
 				}
 				catch (Exception ex)
 				{
@@ -378,7 +379,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 																		FechaFin: PuestoDocente.FechaFin);
 						await _servicioDocentes.AgregarPuestoDocenteAsync(request);
 
-						_dialogService.MostrarInformacion($"{ PuestoDocente.Posicion } para { NombreCompleto }, desde el { PuestoDocente.FechaInicio:dd/MM/yyyy}.", "Puesto agregado");
+						_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} para {NombreCompleto}, desde el {PuestoDocente.FechaInicio.EnFormatoCorto()}.", "Puesto agregado");
 					}
 					else
 					{
@@ -389,7 +390,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 																	 FechaFin: PuestoDocente.FechaFin);
 						await _servicioDocentes.EditarPuestoDocenteAsync(request);
 
-						_dialogService.MostrarInformacion($"{ PuestoDocente.Posicion } de { NombreCompleto }.", "Puesto actualizado");
+						_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto actualizado");
 					}
 				}
 				catch (Exception ex)

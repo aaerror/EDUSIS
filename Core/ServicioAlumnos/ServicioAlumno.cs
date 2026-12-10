@@ -1,4 +1,4 @@
-﻿using Core.ServicioAlumnos.DTOs.Requests;
+using Core.ServicioAlumnos.DTOs.Requests;
 using Core.ServicioAlumnos.Exceptions;
 using Core.ServicioAlumnos.DTOs.Responses;
 using Core.Shared.DTOs.Cursadas;
@@ -62,7 +62,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 			Nombre: response.DatosPersonales.Nombre,
 			Documento: response.DatosPersonales.Documento,
 			Sexo: response.DatosPersonales.Sexo.ToString(),
-			FechaNacimiento: response.DatosPersonales.FechaNacimiento.ToString("D"),
+			FechaNacimiento: response.DatosPersonales.FechaNacimiento.EnFormatoLargo(),
 			Nacionalidad: response.DatosPersonales.Nacionalidad,
 			Telefono: response.Telefono,
 			Email: response.Email,
@@ -116,13 +116,13 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 
 			var encontrados = await _unitOfWork.Alumnos.BuscarSegunNombreCompletoAsync(termino);
 
-			_logger.LogInformation($"Se encontraron { encontrados.Count } alumnos con coincidencias en el nombre o el apellido.");
+			_logger.LogInformation($"Se encontraron {encontrados.Count} alumnos con coincidencias en el nombre o el apellido.");
 
 			return encontrados.Select(Describir).ToList();
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -144,7 +144,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 			Nombre: alumno.DatosPersonales.Nombre,
 			Documento: alumno.DatosPersonales.Documento,
 			Sexo: alumno.DatosPersonales.Sexo.ToString(),
-			FechaNacimiento: alumno.DatosPersonales.FechaNacimiento.ToString("D"),
+			FechaNacimiento: alumno.DatosPersonales.FechaNacimiento.EnFormatoLargo(),
 			Nacionalidad: alumno.DatosPersonales.Nacionalidad);
 
 	#region Resumen académico
@@ -229,7 +229,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -440,7 +440,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -489,7 +489,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -542,9 +542,9 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 
 			_logger.LogInformation($"Sexo actualizado correctamente.");
 		}
-		catch(Exception ex)
+		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -610,7 +610,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}
@@ -702,7 +702,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 
 				await _unitOfWork.CommitTransactionAsync();
 
-				_logger.LogInformation($"Alumno { alumno.Id } eliminado con { cursantes.Count } inscripciones.");
+				_logger.LogInformation($"Alumno {alumno.Id} eliminado con {cursantes.Count} inscripciones.");
 			}
 			catch
 			{
@@ -712,7 +712,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: { ex.Message }\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
 	}

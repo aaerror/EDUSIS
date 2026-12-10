@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Core.ServicioLicencias;
 using Core.ServicioLicencias.DTOs.Requests;
 using Core.Shared.Seguridad;
+using Domain.Shared;
 using Domain.Usuarios;
 using System;
 using System.Collections.ObjectModel;
@@ -138,8 +139,8 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 		var licencia = Seleccionada!;
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-				titulo: $"Aprobar la licencia de { licencia.Docente }",
-				mensaje: $"{ licencia.Denominacion }: { DescribirPeriodo(licencia) }. "
+				titulo: $"Aprobar la licencia de {licencia.Docente}",
+				mensaje: $"{licencia.Denominacion}: {DescribirPeriodo(licencia)}. "
 					   + "La licencia deja de estar pendiente y el docente deja de estar en funciones en sus cátedras.",
 				verbo: "Aprobar licencia")))
 		{
@@ -169,7 +170,7 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 			impacto = " No se pudo consultar qué cátedras quedaron sin docente en funciones: revisalo en Docentes.";
 		}
 
-		_dialogService.MostrarInformacion($"{ licencia.Docente }: { licencia.Denominacion }." + impacto, "Licencia aprobada");
+		_dialogService.MostrarInformacion($"{licencia.Docente}: {licencia.Denominacion}." + impacto, "Licencia aprobada");
 		await ExecuteCargarCommandAsync();
 	}
 
@@ -178,8 +179,8 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 		var licencia = Seleccionada!;
 
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-				titulo: $"Rechazar la licencia de { licencia.Docente }",
-				mensaje: $"{ licencia.Denominacion }: { DescribirPeriodo(licencia) }. "
+				titulo: $"Rechazar la licencia de {licencia.Docente}",
+				mensaje: $"{licencia.Denominacion}: {DescribirPeriodo(licencia)}. "
 					   + "La solicitud queda rechazada y no se puede aprobar después. La observación queda como motivo.",
 				verbo: "Rechazar licencia")))
 		{
@@ -197,7 +198,7 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 		{
 			await decision();
 
-			_dialogService.MostrarInformacion($"{ licencia.Docente }: { licencia.Denominacion }.", tituloExito);
+			_dialogService.MostrarInformacion($"{licencia.Docente}: {licencia.Denominacion}.", tituloExito);
 			await ExecuteCargarCommandAsync();
 		}
 		catch (Exception ex)
@@ -208,6 +209,6 @@ internal partial class LicenciasPendientesViewModel : ObservableObject
 
 	private static string DescribirPeriodo(LicenciaPendienteViewModel licencia) =>
 		licencia.FechaFin.HasValue
-			? $"{ licencia.Dias } días, del { licencia.FechaInicio:dd/MM/yyyy} al { licencia.FechaFin:dd/MM/yyyy}"
-			: $"indefinida desde el { licencia.FechaInicio:dd/MM/yyyy}";
+			? $"{licencia.Dias} días, del {licencia.FechaInicio.EnFormatoCorto()} al {licencia.FechaFin.Value.EnFormatoCorto()}"
+			: $"indefinida desde el {licencia.FechaInicio.EnFormatoCorto()}";
 }

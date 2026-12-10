@@ -90,12 +90,12 @@ public class DatosPersonales : ValueObject
 	{
 		if (fechaNacimiento.Date > Reloj.Hoy)
 		{
-			throw new FechaNacimientoFuturaException(fechaNacimiento.ToString("d"));
+			throw new FechaNacimientoFuturaException(fechaNacimiento.EnFormatoCorto());
 		}
 
 		FechaNacimiento = fechaNacimiento.Date;
 	}
-	
+
 	internal DatosPersonales CambiarNombreCompleto(string apellido, string nombre)
 	{
 		return new(apellido, nombre, Documento, Sexo, FechaNacimiento, Nacionalidad);
@@ -125,7 +125,7 @@ public class DatosPersonales : ValueObject
 		new(Apellido, Nombre, documento, Sexo, FechaNacimiento, Nacionalidad);
 
 	public string NombreCompleto() => $"{Apellido}, {Nombre}";
-	
+
 	/// <summary>
 	/// Edad cumplida al día de hoy a partir de una fecha de nacimiento.
 	/// </summary>
