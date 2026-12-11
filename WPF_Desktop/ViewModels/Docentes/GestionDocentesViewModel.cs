@@ -57,6 +57,25 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			? "1 cátedra sin docente en funciones"
 			: $"{CatedrasSinDocente} cátedras sin docente en funciones";
 
+	/// <summary>
+	/// Panel de alertas (UI-84): sólo las que tienen algún docente. Se carga aparte del listado y,
+	/// como el indicador de cátedras, un fallo lo deja vacío sin estorbar al índice.
+	/// </summary>
+	public ObservableCollection<AlertaDocentesViewModel> Alertas { get; } = new();
+
+	public bool HayAlertas => Alertas.Count > 0;
+
+	/// <summary>
+	/// La alerta que filtra el índice, o ninguna. Sólo cubre docentes activos, así que con una
+	/// alerta aplicada los desafectados no aparecen aunque se pidan.
+	/// </summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HayAlertaAplicada))]
+	[NotifyCanExecuteChangedFor(nameof(QuitarAlertaCommand))]
+	private AlertaDocentesViewModel? _alertaAplicada;
+
+	public bool HayAlertaAplicada => AlertaAplicada is not null;
+
 	private LegajoStore _perfilBuscadoStore;
 
 	/// <summary>
@@ -131,6 +150,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public IAsyncRelayCommand EliminarCommand { get; }
 	public IRelayCommand NavigationCommand { get; }
 	public IRelayCommand VerCatedrasSinDocenteCommand { get; }
+	public IRelayCommand<AlertaDocentesViewModel> AplicarAlertaCommand { get; }
+	public IRelayCommand QuitarAlertaCommand { get; }
 	#endregion
 
 
@@ -156,6 +177,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		_perfilBuscadoStore = perfilBuscadoStore;
 
 		VerCatedrasSinDocenteCommand = new RelayCommand(_catedrasSinDocenteNavigationService.Navigate, () => HayCatedrasSinDocente);
+		AplicarAlertaCommand = new RelayCommand<AlertaDocentesViewModel>(ExecuteAplicarAlertaCommand);
+		QuitarAlertaCommand = new RelayCommand(() => AlertaAplicada = null, () => HayAlertaAplicada);
 
 		DocentesFiltrados = CollectionViewSource.GetDefaultView(LegajosDocentes);
 		DocentesFiltrados.Filter = CoincideConFiltro;
@@ -181,6 +204,11 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		}
 
 		if (!MostrarDesafectados && !docente.EstaActivo)
+		{
+			return false;
+		}
+
+		if (AlertaAplicada is not null && !AlertaAplicada.Docentes.Contains(docente.DocenteID))
 		{
 			return false;
 		}
@@ -216,6 +244,53 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		DocentesFiltrados.Refresh();
 		OnPropertyChanged(nameof(Resumen));
+	}
+
+	partial void OnAlertaAplicadaChanged(AlertaDocentesViewModel? value)
+	{
+		// El seleccionado que la alerta oculta no puede seguir siendo el sujeto de la ficha.
+		if (value is not null && LegajoDocenteSeleccionado is not null && !value.Docentes.Contains(LegajoDocenteSeleccionado.DocenteID))
+		{
+			LegajoDocenteSeleccionado = null;
+		}
+
+		DocentesFiltrados.Refresh();
+		OnPropertyChanged(nameof(Resumen));
+	}
+	#endregion
+
+	#region Alertas
+	/// <summary>Elegir la alerta aplicada la quita: el chip funciona como interruptor.</summary>
+	private void ExecuteAplicarAlertaCommand(AlertaDocentesViewModel? alerta) =>
+		AlertaAplicada = alerta is null || ReferenceEquals(alerta, AlertaAplicada) ? null : alerta;
+
+	/// <remarks>
+	/// Sin diálogo de error, como el indicador de cátedras: el panel es secundario. Tras recargar,
+	/// la alerta aplicada se busca por clave entre las nuevas; si se quedó sin docentes, el filtro
+	/// se levanta en lugar de dejar el índice vacío.
+	/// </remarks>
+	private async Task CargarAlertasAsync()
+	{
+		string? claveAplicada = AlertaAplicada?.Clave;
+		IReadOnlyList<AlertaDocentesViewModel> nuevas;
+
+		try
+		{
+			nuevas = AlertaDocentesViewModel.Desde(await _servicioDocentes.ConsultarAlertasDocentesAsync());
+		}
+		catch (Exception)
+		{
+			nuevas = Array.Empty<AlertaDocentesViewModel>();
+		}
+
+		Alertas.Clear();
+		foreach (var alerta in nuevas)
+		{
+			Alertas.Add(alerta);
+		}
+
+		OnPropertyChanged(nameof(HayAlertas));
+		AlertaAplicada = nuevas.FirstOrDefault(x => x.Clave == claveAplicada);
 	}
 	#endregion
 
@@ -256,6 +331,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		}
 
 		await CargarCatedrasSinDocenteAsync();
+		await CargarAlertasAsync();
 	}
 
 	/// <remarks>

@@ -136,6 +136,121 @@ public class GestionDocentesViewModelTests
 		await contexto.Servicio.DidNotReceive().DesafectarDocenteAsync(Arg.Any<DocenteIDRequest>());
 	}
 
+	#region Panel de alertas (UI-84)
+	private static AlertasDocentesResponse Alertas(Guid[]? sinPuesto = null, Guid[]? licenciasVencidas = null) =>
+		new(PuestosPendientesDeActivar: Array.Empty<Guid>(),
+			PuestosPendientesAFuturo: Array.Empty<Guid>(),
+			LicenciasVencidas: licenciasVencidas ?? Array.Empty<Guid>(),
+			LicenciasPorVencer: Array.Empty<Guid>(),
+			SinPuesto: sinPuesto ?? Array.Empty<Guid>(),
+			ProximosAJubilarse: Array.Empty<Guid>(),
+			DiasDeAvisoDeVencimiento: 7,
+			MesesDeAvisoDeJubilacion: 12);
+
+	[Fact]
+	public async Task El_panel_muestra_solo_las_alertas_con_algun_docente()
+	{
+		var contexto = new Contexto();
+		var legajo = Legajo("100001", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(Task.FromResult(Alertas(sinPuesto: new[] { legajo.DocenteID })));
+
+		await contexto.CargarAsync(legajo);
+
+		contexto.ViewModel.HayAlertas.ShouldBeTrue();
+		var alerta = contexto.ViewModel.Alertas.ShouldHaveSingleItem();
+		alerta.Leyenda.ShouldBe("Sin puesto");
+		alerta.Cantidad.ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task Aplicar_una_alerta_filtra_el_indice_y_volver_a_elegirla_lo_levanta()
+	{
+		var contexto = new Contexto();
+		var afectado = Legajo("100001", activo: true);
+		var otro = Legajo("100002", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(Task.FromResult(Alertas(sinPuesto: new[] { afectado.DocenteID })));
+		await contexto.CargarAsync(afectado, otro);
+		var alerta = contexto.ViewModel.Alertas.Single();
+
+		contexto.ViewModel.AplicarAlertaCommand.Execute(alerta);
+
+		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Single().DocenteID.ShouldBe(afectado.DocenteID);
+		contexto.ViewModel.Resumen.ShouldBe("1 de 2");
+
+		contexto.ViewModel.AplicarAlertaCommand.Execute(alerta);
+
+		contexto.ViewModel.HayAlertaAplicada.ShouldBeFalse();
+		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Count().ShouldBe(2);
+	}
+
+	[Fact]
+	public async Task Aplicar_una_alerta_que_no_incluye_al_seleccionado_lo_deselecciona()
+	{
+		var contexto = new Contexto();
+		var afectado = Legajo("100001", activo: true);
+		var otro = Legajo("100002", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(Task.FromResult(Alertas(sinPuesto: new[] { afectado.DocenteID })));
+		await contexto.CargarAsync(afectado, otro);
+		contexto.ViewModel.LegajoDocenteSeleccionado = contexto.ViewModel.LegajosDocentes.Single(x => x.DocenteID == otro.DocenteID);
+
+		contexto.ViewModel.AplicarAlertaCommand.Execute(contexto.ViewModel.Alertas.Single());
+
+		contexto.ViewModel.LegajoDocenteSeleccionado.ShouldBeNull();
+	}
+
+	/// <remarks>
+	/// Después de desafectar o reactivar el índice se recarga: el filtro elegido sobrevive si la
+	/// alerta sigue teniendo docentes, y se levanta si se quedó sin ninguno.
+	/// </remarks>
+	[Fact]
+	public async Task Al_recargar_la_alerta_aplicada_se_conserva_si_sigue_teniendo_docentes()
+	{
+		var contexto = new Contexto();
+		var a = Legajo("100001", activo: true);
+		var b = Legajo("100002", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(
+			Task.FromResult(Alertas(sinPuesto: new[] { a.DocenteID }, licenciasVencidas: new[] { b.DocenteID })),
+			Task.FromResult(Alertas(sinPuesto: new[] { a.DocenteID })));
+		await contexto.CargarAsync(a, b);
+		contexto.ViewModel.AplicarAlertaCommand.Execute(contexto.ViewModel.Alertas.Single(x => x.Leyenda == "Sin puesto"));
+
+		await contexto.CargarAsync(a, b);
+
+		contexto.ViewModel.AlertaAplicada.ShouldNotBeNull().Leyenda.ShouldBe("Sin puesto");
+		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Single().DocenteID.ShouldBe(a.DocenteID);
+	}
+
+	[Fact]
+	public async Task Al_recargar_una_alerta_que_quedo_sin_docentes_se_levanta_el_filtro()
+	{
+		var contexto = new Contexto();
+		var a = Legajo("100001", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(
+			Task.FromResult(Alertas(sinPuesto: new[] { a.DocenteID })),
+			Task.FromResult(Alertas()));
+		await contexto.CargarAsync(a);
+		contexto.ViewModel.AplicarAlertaCommand.Execute(contexto.ViewModel.Alertas.Single());
+
+		await contexto.CargarAsync(a);
+
+		contexto.ViewModel.HayAlertas.ShouldBeFalse();
+		contexto.ViewModel.HayAlertaAplicada.ShouldBeFalse();
+		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Count().ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task Si_la_consulta_de_alertas_falla_el_panel_queda_oculto_sin_dialogo_de_error()
+	{
+		var contexto = new Contexto();
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(Task.FromException<AlertasDocentesResponse>(new InvalidOperationException("sin base")));
+
+		await contexto.CargarAsync(Legajo("100001", activo: true));
+
+		contexto.ViewModel.HayAlertas.ShouldBeFalse();
+		contexto.Dialogos.Errores.ShouldBeEmpty();
+	}
+	#endregion
+
 	[Fact]
 	public void La_consecuencia_de_la_baja_enumera_lo_que_se_cierra()
 	{
