@@ -491,6 +491,34 @@ public class ServicioCursanteTests
 	}
 
 	[Fact]
+	public async Task ListarCursantesAsync_ordena_por_apellido_y_luego_por_nombre()
+	{
+		var curso = SembrarCurso();
+		var division = SembrarDivision(curso.Id);
+		var cicloLectivo = new CicloLectivoBuilder().Build();
+		var sembrados = new[] { ("Pérez", "Lucía"), ("Álvarez", "Tomás"), ("Pérez", "Ana"), ("Gómez", "Juan") };
+		foreach (var (apellido, nombre) in sembrados)
+		{
+			var alumno = new AlumnoBuilder()
+				.ConDatosPersonales(new DatosPersonalesBuilder().ConApellidoYNombre(apellido, nombre))
+				.Build();
+			_host.UnidadDeTrabajo.AlumnosFake.Sembrar(alumno);
+			SembrarCursante(division.Id, alumno.Id, cicloLectivo);
+		}
+
+		var cursantes = await _servicio.ListarCursantesAsync(new BuscarListadoRequest(curso.Id, division.Id, cicloLectivo.Periodo));
+
+		// "Álvarez" va primero: la tilde no la manda al final, como haría una comparación ordinal.
+		cursantes.Select(x => x.NombreCompleto).ShouldBe(new[]
+		{
+			"Álvarez, Tomás",
+			"Gómez, Juan",
+			"Pérez, Ana",
+			"Pérez, Lucía"
+		});
+	}
+
+	[Fact]
 	public async Task ListarCursantesAsync_con_un_curso_inexistente_lanza_CursoNoEncontrado()
 	{
 		var periodo = new CicloLectivoBuilder().Build().Periodo;

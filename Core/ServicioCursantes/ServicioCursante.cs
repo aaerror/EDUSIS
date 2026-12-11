@@ -6,6 +6,7 @@ using Core.Shared.DTOs.Cursadas;
 using Core.ServicioCursantes.Exceptions;
 using Core.Shared;
 using Core.Shared.Seguridad;
+using Domain.Alumnos;
 using Domain.Cursantes;
 using Domain.Cursantes.Calificaciones;
 using Domain.Shared;
@@ -209,7 +210,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 			var cicloLectivo = CicloLectivo.Crear(request.Periodo);
 			var cursantes = await _unitOfWork.Cursantes.BuscarPorDivisionAsync(request.DivisionID, cicloLectivo);
 
-			var respuesta = new List<CursanteResponse>();
+			var inscriptos = new List<(Cursante Cursante, Alumno Alumno)>();
 			foreach (var cursante in cursantes)
 			{
 				var alumno = await _unitOfWork.Alumnos.BuscarPorIDAsync(cursante.AlumnoID);
@@ -218,16 +219,24 @@ internal class ServicioCursante : IServicio, IServicioCursante
 					continue;
 				}
 
-				respuesta.Add(new CursanteResponse(
-					CursanteID: cursante.Id,
-					AlumnoID: cursante.AlumnoID,
-					NombreCompleto: alumno.DatosPersonales.NombreCompleto(),
-					Documento: alumno.DatosPersonales.Documento,
-					Edad: alumno.DatosPersonales.Edad(),
-					EsRecursante: cursante.EsRecursante));
+				inscriptos.Add((cursante, alumno));
 			}
 
-			return respuesta.AsReadOnly();
+			// Orden de lista de clase: por apellido y luego por nombre, con las dos claves por separado
+			// y no sobre "Apellido, Nombre" ya armado. La comparación es de la cultura actual, así
+			// "Álvarez" queda entre las A y no después de la Z.
+			return inscriptos
+				.OrderBy(x => x.Alumno.DatosPersonales.Apellido, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(x => x.Alumno.DatosPersonales.Nombre, StringComparer.CurrentCultureIgnoreCase)
+				.Select(x => new CursanteResponse(
+					CursanteID: x.Cursante.Id,
+					AlumnoID: x.Cursante.AlumnoID,
+					NombreCompleto: x.Alumno.DatosPersonales.NombreCompleto(),
+					Documento: x.Alumno.DatosPersonales.Documento,
+					Edad: x.Alumno.DatosPersonales.Edad(),
+					EsRecursante: x.Cursante.EsRecursante))
+				.ToList()
+				.AsReadOnly();
 		}
 		catch (Exception ex)
 		{
