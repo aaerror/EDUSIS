@@ -13,6 +13,7 @@ public interface IServicioDocente
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarDocentesActivosAsync();
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> BuscarDocenteSegunNombreCompletoAsync(NombreCompletoRequest request);
 	Task<IReadOnlyCollection<LegajoDocenteResponse>> ListarPreceptoresActivosAsync();
+	Task<AlertasDocentesResponse> ConsultarAlertasDocentesAsync();
 
 	Task<LegajoDocenteResponse> MostrarLegajoDocenteAsync(DocenteIDRequest request);
 	Task RegistrarDocenteAsync(RegistrarDocenteRequest request);

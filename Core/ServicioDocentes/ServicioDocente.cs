@@ -18,6 +18,7 @@ using Core.Shared.Seguridad;
 using Domain.Usuarios;
 using Domain.Usuarios.Exceptions;
 using EstadoLicencia = Domain.Licencias.Estado;
+using Licencia = Domain.Licencias.Licencia;
 
 namespace Core.ServicioDocentes;
 
@@ -232,6 +233,45 @@ internal class ServicioDocente : IServicio, IServicioDocente
 						FechaFin: x.Periodo.FechaFin,
 						Activo: x.Activo))
 				.ToList();
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// Las alertas del panel de Docentes (UI-84), sobre el personal activo. Cada criterio es un
+	/// método del dominio: la consulta sólo agrupa.
+	/// </summary>
+	/// <remarks>
+	/// Dos lecturas: los docentes activos con sus puestos y sus licencias aprobadas. Vencida y por
+	/// vencer las decide <c>Licencia</c> sobre el resultado, como en el resumen del docente, para no
+	/// reescribir la vigencia de <c>RangoFechas</c> en la consulta.
+	/// </remarks>
+	public async Task<AlertasDocentesResponse> ConsultarAlertasDocentesAsync()
+	{
+		try
+		{
+			var docentes = await _unitOfWork.Docentes.BuscarActivosAsync();
+			var licencias = await _unitOfWork.Licencias.BuscarAprobadasDeDocentesAsync(docentes.Select(x => x.Id));
+
+			IReadOnlyCollection<Guid> DocentesQue(Func<Docente, bool> criterio) =>
+				docentes.Where(criterio).Select(x => x.Id).ToList();
+
+			IReadOnlyCollection<Guid> DocentesConLicenciaQue(Func<Licencia, bool> criterio) =>
+				licencias.Where(criterio).Select(x => x.DocenteID).Distinct().ToList();
+
+			return new AlertasDocentesResponse(
+				PuestosPendientesDeActivar: DocentesQue(x => x.Puestos.Any(p => p.EstaPendienteDeActivar())),
+				PuestosPendientesAFuturo: DocentesQue(x => x.Puestos.Any(p => p.EstaPendienteAFuturo())),
+				LicenciasVencidas: DocentesConLicenciaQue(x => x.EstaVencida()),
+				LicenciasPorVencer: DocentesConLicenciaQue(x => x.EstaPorVencer()),
+				SinPuesto: DocentesQue(x => x.NoTienePuestos()),
+				ProximosAJubilarse: DocentesQue(x => x.EstaProximoAJubilarse()),
+				DiasDeAvisoDeVencimiento: Licencia.DiasDeAvisoDeVencimiento,
+				MesesDeAvisoDeJubilacion: Docente.MesesDeAvisoDeJubilacion);
 		}
 		catch (Exception ex)
 		{
