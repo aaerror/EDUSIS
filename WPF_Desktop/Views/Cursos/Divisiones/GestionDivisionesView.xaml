@@ -235,13 +235,20 @@
 
 						<StackPanel DataContext="{ Binding Path=Resumen, Mode=OneWay }"
 									Visibility="{ Binding Mode=OneWay, Converter={ StaticResource ResourceKey=visibleSiHay } }">
+							<!--
+								LAS CUATRO CIFRAS SE REPARTEN EL ANCHO. Las tres primeras iban en Auto con
+								detalles sin wrap: crecían lo que pedía su texto y la cuarta, en *, recibía
+								el sobrante; con el ancho de ventana por defecto quedaba "PLANILL" y "S…".
+								Ahora cada cifra es un cuarto y el detalle baja de línea; las reglas siguen
+								en Auto.
+							-->
 							<Grid>
 								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*"/>
 									<ColumnDefinition Width="Auto"/>
+									<ColumnDefinition Width="*"/>
 									<ColumnDefinition Width="Auto"/>
-									<ColumnDefinition Width="Auto"/>
-									<ColumnDefinition Width="Auto"/>
-									<ColumnDefinition Width="Auto"/>
+									<ColumnDefinition Width="*"/>
 									<ColumnDefinition Width="Auto"/>
 									<ColumnDefinition Width="*"/>
 								</Grid.ColumnDefinitions>
@@ -254,7 +261,8 @@
 											   Text="{ Binding Path=Matricula, Mode=OneWay }"
 											   ToolTip="Alumnos inscriptos sobre el cupo de la división"/>
 									<TextBlock Style="{ StaticResource ResourceKey=Txt.Detalle }"
-											   Text="{ Binding Path=DetalleMatricula, Mode=OneWay }"/>
+											   Text="{ Binding Path=DetalleMatricula, Mode=OneWay }"
+											   TextWrapping="Wrap"/>
 								</StackPanel>
 
 								<Rectangle Grid.Column="1"
@@ -268,7 +276,8 @@
 											   Style="{ StaticResource ResourceKey=Txt.Display }"
 											   Text="{ Binding Path=PorcentajeAsistencia, Mode=OneWay }"/>
 									<TextBlock Style="{ StaticResource ResourceKey=Txt.Detalle }"
-											   Text="{ Binding Path=DetalleAsistencia, Mode=OneWay }"/>
+											   Text="{ Binding Path=DetalleAsistencia, Mode=OneWay }"
+											   TextWrapping="Wrap"/>
 								</StackPanel>
 
 								<Rectangle Grid.Column="3"
@@ -282,7 +291,8 @@
 											   Style="{ StaticResource ResourceKey=Txt.Display }"
 											   Text="{ Binding Path=Promedio, Mode=OneWay }"/>
 									<TextBlock Style="{ StaticResource ResourceKey=Txt.Detalle }"
-											   Text="{ Binding Path=DetalleRendimiento, Mode=OneWay }"/>
+											   Text="{ Binding Path=DetalleRendimiento, Mode=OneWay }"
+											   TextWrapping="Wrap"/>
 								</StackPanel>
 
 								<Rectangle Grid.Column="5"
