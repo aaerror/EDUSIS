@@ -186,6 +186,22 @@ public sealed class Licencia : Entity
 	public bool EstaVencida() =>
 		Estado.Equals(Estado.Activa) && Periodo.HaFinalizado();
 
+	/// <summary>
+	/// Días corridos antes de la fecha de fin en que una licencia aprobada se informa como por
+	/// vencer: una semana para gestionar la prórroga o el reintegro.
+	/// </summary>
+	public const int DiasDeAvisoDeVencimiento = 7;
+
+	/// <summary>
+	/// Aprobada, sin vencer y con la fecha de fin dentro de los próximos
+	/// <see cref="DiasDeAvisoDeVencimiento"/> días, hoy incluido. Una indefinida no vence.
+	/// </summary>
+	public bool EstaPorVencer() =>
+		Estado.Equals(Estado.Activa)
+		&& !Periodo.EsIndeterminado()
+		&& !Periodo.HaFinalizado()
+		&& Periodo.FechaFin!.Value.Date <= Reloj.Hoy.AddDays(DiasDeAvisoDeVencimiento);
+
 	public bool EsIndefinida() =>
 		Periodo.EsIndeterminado();
 

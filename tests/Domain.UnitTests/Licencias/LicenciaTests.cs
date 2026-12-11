@@ -177,6 +177,42 @@ public class LicenciaTests
 	}
 	#endregion
 
+	#region Por vencer (UI-84)
+	private static Licencia AprobadaHasta(DateTime fechaFin) =>
+		new LicenciaBuilder().ConFechaInicio(DateTime.Today.AddDays(-3)).ConFechaFin(fechaFin).Aprobada().Build();
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(3)]
+	[InlineData(Licencia.DiasDeAvisoDeVencimiento)]
+	public void Una_licencia_aprobada_que_termina_dentro_del_aviso_esta_por_vencer(int dias) =>
+		AprobadaHasta(DateTime.Today.AddDays(dias)).EstaPorVencer().ShouldBeTrue();
+
+	[Fact]
+	public void Una_licencia_que_termina_despues_del_aviso_no_esta_por_vencer() =>
+		AprobadaHasta(DateTime.Today.AddDays(Licencia.DiasDeAvisoDeVencimiento + 1)).EstaPorVencer().ShouldBeFalse();
+
+	/// <remarks>La vencida tiene su propia alerta: no se cuenta dos veces.</remarks>
+	[Fact]
+	public void Una_licencia_vencida_no_esta_por_vencer()
+	{
+		var licencia = new LicenciaBuilder()
+			.ConFechaInicio(DateTime.Today.AddDays(-10))
+			.ConFechaFin(DateTime.Today.AddDays(-1))
+			.Aprobada()
+			.Build();
+
+		licencia.EstaPorVencer().ShouldBeFalse();
+	}
+
+	[Fact]
+	public void Ni_una_indefinida_ni_una_pendiente_estan_por_vencer()
+	{
+		new LicenciaBuilder().Aprobada().Build().EstaPorVencer().ShouldBeFalse();
+		new LicenciaBuilder().ConFechaInicio(DateTime.Today.AddDays(-3)).ConFechaFin(DateTime.Today.AddDays(2)).Build().EstaPorVencer().ShouldBeFalse();
+	}
+	#endregion
+
 	#region Días y superposición
 	[Fact]
 	public void La_fecha_de_fin_es_el_ultimo_dia_de_licencia()

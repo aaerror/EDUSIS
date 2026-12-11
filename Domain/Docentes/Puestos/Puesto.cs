@@ -214,6 +214,19 @@ public sealed class Puesto : Entity
 		Periodo.EstaVigente();
 
 	/// <summary>
+	/// Pendiente con el inicio ya alcanzado: el docente tendría que haber tomado posesión y nadie
+	/// lo activó. Incluye al eventual que venció sin activarse, que hay que eliminar.
+	/// </summary>
+	public bool EstaPendienteDeActivar() =>
+		Estado == EstadoPuesto.Pendiente && Periodo.HaIniciado();
+
+	/// <summary>
+	/// Pendiente con inicio posterior a hoy: todavía no corresponde activarlo.
+	/// </summary>
+	public bool EstaPendienteAFuturo() =>
+		Estado == EstadoPuesto.Pendiente && !Periodo.HaIniciado();
+
+	/// <summary>
 	/// Por qué un puesto está fuera de vigencia. Se discrimina en lugar de leer FechaFin a ciegas:
 	/// interpolar <c>Periodo.FechaFin.Value</c> daría por hecho que un puesto no vigente es un
 	/// puesto finalizado, y uno por tiempo indeterminado que todavía no inició tiene FechaFin nulo

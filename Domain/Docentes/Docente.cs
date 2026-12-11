@@ -54,6 +54,23 @@ public sealed class Docente : Persona
 	#endregion
 
 	/// <summary>
+	/// Cuántos meses antes de cumplir la edad jubilatoria el docente se informa como próximo a
+	/// jubilarse: un año alcanza para planificar su reemplazo.
+	/// </summary>
+	public const int MesesDeAvisoDeJubilacion = 12;
+
+	/// <summary>
+	/// Edad a partir de la cual el docente ya no puede darse de alta ni reactivarse: 65 años los
+	/// varones y 60 las mujeres.
+	/// </summary>
+	/// <remarks>
+	/// Única fuente de la regla: la usan la validación del alta y el aviso de próximos a jubilarse.
+	/// Antes vivía como dos literales (<c>&gt; 64</c> y <c>&gt; 59</c>) dentro de la validación.
+	/// </remarks>
+	private static int EdadJubilatoria(Sexo sexo) =>
+		sexo.Equals(Sexo.Masculino) ? 65 : 60;
+
+	/// <summary>
 	/// Edad para estar en actividad: mayor de edad y por debajo de la edad jubilatoria. La exigen el
 	/// alta y la reactivación.
 	/// </summary>
@@ -64,11 +81,33 @@ public sealed class Docente : Persona
 			throw new DocenteMenorDeEdadException();
 		}
 
-		if ((datosPersonales.Sexo.Equals(Sexo.Masculino) && datosPersonales.Edad() > 64) || (datosPersonales.Sexo.Equals(Sexo.Femenino) && datosPersonales.Edad() > 59))
+		if (datosPersonales.Edad() >= EdadJubilatoria(datosPersonales.Sexo))
 		{
 			throw new DocenteEnEdadJubilatoriaException();
 		}
 	}
+
+	/// <summary>
+	/// El docente cumple la edad jubilatoria dentro de los próximos
+	/// <see cref="MesesDeAvisoDeJubilacion"/> meses, o ya la cumplió y sigue en actividad.
+	/// </summary>
+	/// <remarks>
+	/// Compara la fecha en que cumple la edad, no años enteros: con <c>Edad() + 1</c> a quien le
+	/// faltan trece meses entraría o no según el día del año. <c>AddYears</c> lleva el 29 de febrero
+	/// al 28 en los años no bisiestos. Un desafectado no tiene nada que planificar.
+	/// </remarks>
+	public bool EstaProximoAJubilarse()
+	{
+		var cumpleEdadJubilatoria = DatosPersonales.FechaNacimiento.Date.AddYears(EdadJubilatoria(DatosPersonales.Sexo));
+
+		return Activo && cumpleEdadJubilatoria <= Reloj.Hoy.AddMonths(MesesDeAvisoDeJubilacion);
+	}
+
+	/// <summary>
+	/// Ningún puesto ocupa una posición: ni pendiente ni activo sin vencer.
+	/// </summary>
+	public bool NoTienePuestos() =>
+		!_puestos.Any(x => x.OcupaPosicion());
 
 	private void ValidarLegajo(string legajoDocente)
 	{
