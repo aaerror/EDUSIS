@@ -659,6 +659,49 @@ public class GestionSituacionRevistaViewModelTests
 		await contexto.ServicioCatedra.DidNotReceive().PonerEnFuncionesAsync(Arg.Any<PonerEnFuncionesRequest>());
 	}
 
+	// Un rechazo se corrige cambiando el cargo: cerrar el formulario obligaba a volver a buscar al docente.
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Si_el_servicio_rechaza_la_designacion_el_formulario_queda_abierto_con_lo_cargado()
+	{
+		var contexto = new Contexto();
+		var alta = contexto.PrepararAlta("Titular");
+		contexto.ServicioCatedra.DesignarDocenteAsync(Arg.Any<DesignarDocenteRequest>())
+				.Returns(Task.FromException<Guid>(new InvalidOperationException("Cargo ocupado")));
+
+		await contexto.ViewModel.GuardarCommand.ExecuteAsync("Insert");
+
+		contexto.ViewModel.HabilitarNuevaSituacionRevista.ShouldBeTrue();
+		contexto.ViewModel.SituacionRevistaINSERT.ShouldBeSameAs(alta);
+		alta.Cargo.ShouldBe("Titular");
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Si_la_designacion_se_guarda_el_formulario_se_cierra()
+	{
+		var contexto = new Contexto();
+		contexto.PrepararAlta("Titular");
+
+		await contexto.ViewModel.GuardarCommand.ExecuteAsync("Insert");
+
+		contexto.ViewModel.HabilitarNuevaSituacionRevista.ShouldBeFalse();
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Designar_no_se_habilita_hasta_elegir_el_cargo()
+	{
+		var contexto = new Contexto();
+		var alta = contexto.PrepararAlta(cargo: "");
+
+		contexto.ViewModel.GuardarCommand.CanExecute("Insert").ShouldBeFalse();
+
+		alta.Cargo = "Titular";
+
+		contexto.ViewModel.GuardarCommand.CanExecute("Insert").ShouldBeTrue();
+	}
+
 	[Fact]
 	[Trait("Categoria", "Unidad")]
 	public async Task Si_el_usuario_no_confirma_la_designacion_no_se_llama_al_servicio()

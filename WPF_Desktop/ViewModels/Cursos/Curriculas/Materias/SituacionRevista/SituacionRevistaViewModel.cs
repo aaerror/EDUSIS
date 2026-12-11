@@ -144,6 +144,12 @@ internal partial class SituacionRevistaViewModel : ObservableValidator
 		}
 	}
 
+	/// <summary>
+	/// Se eligió un cargo. El alta nace con el cargo vacío y sin esto el botón se habilitaba: la
+	/// confirmación decía "Cargo: ." y Core lo rechazaba al convertir el enumerado.
+	/// </summary>
+	public bool TieneCargo => !string.IsNullOrWhiteSpace(Cargo);
+
 	/// <summary>Este cargo exige fecha de fin: el dominio rechaza un interino o un suplente sin ella.</summary>
 	public bool ExigeFechaFin =>
 		string.Equals("Suplente", Cargo) || string.Equals("Interino", Cargo);

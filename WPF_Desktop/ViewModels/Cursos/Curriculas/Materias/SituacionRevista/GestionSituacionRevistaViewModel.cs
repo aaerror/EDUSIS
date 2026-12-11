@@ -623,6 +623,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 	private bool CanExecuteGuardarCommand(object? obj) => obj switch
 	{
 		"Insert" => SituacionRevistaINSERT is not null
+				 && SituacionRevistaINSERT.TieneCargo
 				 && !SituacionRevistaINSERT.HasErrors
 				 && (!SituacionRevistaINSERT.ExigeFechaFin || SituacionRevistaINSERT.FechaFin is not null)
 				 && (!SituacionRevistaINSERT.ExigeReemplazo || SituacionRevistaINSERT.ReemplazaA is not null),
@@ -715,13 +716,15 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 					}
 					catch (Exception ex)
 					{
+						// El formulario queda abierto y sin recargar: un rechazo ("El cargo ya se
+						// encuentra ocupado") se corrige cambiando el cargo, y cerrarlo obligaba a volver
+						// a buscar al docente. Recargar vaciaría además el combo de a quién reemplaza.
 						_dialogService.MostrarError(ex.Message, "No se pudo designar el docente");
+						return;
 					}
-					finally
-					{
-						HabilitarInsert = false;
-						HabilitarNuevaSituacionRevista = false;
-					}
+
+					HabilitarInsert = false;
+					HabilitarNuevaSituacionRevista = false;
 
 					await CargarSituacionRevistasAsync();
 				}
