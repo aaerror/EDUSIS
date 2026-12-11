@@ -9,4 +9,5 @@ public interface IServicioMateria
 	Task<Guid> RegistrarMateriaAsync(RegistrarMateriaRequest request);
 	Task ModificarMateriaAsync(ModificarMateriaRequest request);
 	Task EliminarMateriaAsync(EliminarMateriaRequest request);
+	Task<ImpactoEliminacionMateriaResponse> ConsultarImpactoEliminacionMateriaAsync(EliminarMateriaRequest request);
 }

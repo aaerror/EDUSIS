@@ -44,6 +44,12 @@ public sealed class CursanteRepositorioFake : RepositorioEnMemoria<Cursante>, IC
 			.Where(x => x.CicloLectivo.Periodo == cicloLectivo.Periodo && x.FechaFin == null)
 			.ToList());
 
+	// Cualquier ciclo e inscripción: misma semántica que el repositorio real.
+	public Task<int> ContarCalificacionesDeMateriaAsync(Guid materiaID) =>
+		Task.FromResult(_entidades
+			.SelectMany(x => x.Calificaciones)
+			.Count(x => x.MateriaID.Equals(materiaID)));
+
 	public Task<IReadOnlyCollection<Cursante>> BuscarInscripcionesDelAlumnoAsync(Guid alumnoID) =>
 		Task.FromResult((IReadOnlyCollection<Cursante>) _entidades
 			.Where(x => x.AlumnoID.Equals(alumnoID))

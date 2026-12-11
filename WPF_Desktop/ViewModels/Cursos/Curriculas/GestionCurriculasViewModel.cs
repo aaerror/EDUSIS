@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Core.ServicioCurriculas.DTOs.Requests;
 using Core.ServicioMaterias.DTOs.Requests;
+using Core.ServicioMaterias.DTOs.Responses;
 using Core.ServicioCurriculas;
 using Core.ServicioMaterias;
 using System.Collections.Generic;
@@ -713,30 +714,90 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		switch (obj)
 		{
 			case "Materia":
-				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Quitar {Materia.Descripcion} del diseño curricular",
-						consecuencia: "La materia deja de figurar en el diseño curricular del curso y no se le podrán cargar "
-									+ "calificaciones. Core rechaza la operación si la materia ya tiene cátedras con docentes designados.",
+				// El texto que había acá decía que Core rechazaba la operación con docentes
+				// designados, y no era cierto: el borrado se llevaba las designaciones en cascada y
+				// callaba que las cátedras sin docente se iban con la materia. Ahora la regla la
+				// aplica Core y las cifras salen de su consulta de impacto.
+				var request = new EliminarMateriaRequest(CursoID: Curricula.CursoID,
+														 CurriculaID: Curricula.CurriculaID,
+														 MateriaID: Materia.MateriaID);
+				var materia = Materia.Descripcion;
+
+				ImpactoEliminacionMateriaResponse impacto;
+				try
+				{
+					impacto = await _servicioMateria.ConsultarImpactoEliminacionMateriaAsync(request);
+				}
+				catch (Exception ex)
+				{
+					_dialogService.MostrarError(ex.Message, "No se pudo averiguar qué se perdería");
+					return;
+				}
+
+				// Bloqueada, el borrado está condenado a fallar: no se pregunta, se dice por qué.
+				if (impacto.EstaBloqueada)
+				{
+					_dialogService.MostrarAdvertencia(DescribirBloqueoDeLaMateria(materia, impacto), "No se puede quitar la materia");
+					return;
+				}
+
+				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
+						titulo: $"Quitar {materia} del diseño curricular",
+						consecuencia: DescribirConsecuenciaDeLaMateria(impacto),
 						verbo: "Quitar materia")))
 				{
-					try
-					{
-						var request = new EliminarMateriaRequest(CursoID: Curricula.CursoID,
-																 CurriculaID: Curricula.CurriculaID,
-																 MateriaID: Materia.MateriaID);
-						await _servicioMateria.EliminarMateriaAsync(request);
+					return;
+				}
 
-						_dialogService.MostrarInformacion($"{Materia.Descripcion}.", "Materia quitada");
+				try
+				{
+					await _servicioMateria.EliminarMateriaAsync(request);
 
-						await CargarMateriasAsync();
-					}
-					catch (Exception ex)
-					{
-						_dialogService.MostrarError(ex.Message, "Error en la operación");
-					}
+					_dialogService.MostrarInformacion($"{materia} ya no figura en el diseño curricular.", "Materia quitada");
+
+					await CargarMateriasAsync();
+				}
+				catch (Exception ex)
+				{
+					_dialogService.MostrarError(ex.Message, "No se pudo quitar la materia");
 				}
 				break;
 		}
+	}
+
+	/// <summary>
+	/// Por qué no se puede quitar la materia. Nombra las dos causas cuando están las dos: resolver
+	/// una sola y volver a intentar terminaría en el mismo cartel.
+	/// </summary>
+	internal static string DescribirBloqueoDeLaMateria(string materia, ImpactoEliminacionMateriaResponse impacto)
+	{
+		var causas = new List<string>();
+
+		if (impacto.Calificaciones > 0)
+		{
+			causas.Add(Cantidades.Contar(impacto.Calificaciones, "calificación registrada", "calificaciones registradas"));
+		}
+
+		if (impacto.Designaciones > 0)
+		{
+			causas.Add(Cantidades.Contar(impacto.Designaciones, "designación docente", "designaciones docentes") + " en sus cátedras");
+		}
+
+		return $"{materia} tiene {string.Join(" y ", causas)}. Son parte de la trayectoria de los alumnos "
+			 + "y de la historia de servicio de los docentes, y quitar la materia las borraría.";
+	}
+
+	/// <summary>
+	/// La consecuencia cuando la materia <strong>sí</strong> se puede quitar: sin calificaciones ni
+	/// designaciones, lo único que se lleva son sus cátedras vacías.
+	/// </summary>
+	internal static string DescribirConsecuenciaDeLaMateria(ImpactoEliminacionMateriaResponse impacto)
+	{
+		var catedras = impacto.Catedras > 0
+			? $" Se eliminan también {Cantidades.Contar(impacto.Catedras, "cátedra sin docente", "cátedras sin docente")}, con sus horarios."
+			: string.Empty;
+
+		return $"La materia deja de figurar en el diseño curricular del curso.{catedras} Esta acción no se puede deshacer.";
 	}
 	#endregion
 

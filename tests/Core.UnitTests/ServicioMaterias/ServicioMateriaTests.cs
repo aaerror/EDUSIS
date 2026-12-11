@@ -1,8 +1,12 @@
 using Core.ServicioMaterias;
 using Core.ServicioMaterias.DTOs.Requests;
+using Core.ServicioMaterias.DTOs.Responses;
 using Core.ServicioCurriculas.Exceptions;
 using Core.ServicioMaterias.Exceptions;
 using Core.UnitTests.Infraestructura;
+using Domain.Catedras;
+using Domain.Catedras.SituacionesRevista;
+using Domain.Cursantes.Calificaciones;
 using Domain.Curriculas;
 using Domain.Curriculas.Exceptions;
 using Domain.Materias;
@@ -46,6 +50,20 @@ public class ServicioMateriaTests
 			.Build();
 		_host.UnidadDeTrabajo.MateriasFake.Sembrar(materia);
 		return materia;
+	}
+
+	private Catedra SembrarCatedra(Guid materiaID)
+	{
+		var catedra = new CatedraBuilder().ConMateria(materiaID).ConDivision(Guid.NewGuid()).Build();
+		_host.UnidadDeTrabajo.CatedrasFake.Sembrar(catedra);
+		return catedra;
+	}
+
+	private void SembrarCalificacion(Guid materiaID)
+	{
+		var cursante = new CursanteBuilder().Build();
+		cursante.RegistrarCalificacion(materiaID, DateTime.Today, Periodo.PrimerCuatrimestre, false, 8, null);
+		_host.UnidadDeTrabajo.CursantesFake.Sembrar(cursante);
 	}
 
 	private Curricula SembrarCurriculaDesafectada(Guid? cursoID = null)
@@ -289,6 +307,101 @@ public class ServicioMateriaTests
 	{
 		await Should.ThrowAsync<CurriculaNoEncontradaException>(() => _servicio.EliminarMateriaAsync(
 			new EliminarMateriaRequest(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())));
+	}
+
+	// Antes el borrado limpiaba las cátedras y recién después fallaba por FK_CALIFICACION_MATERIA
+	// (Restrict): la materia quedaba en pie y sin cátedras. La guarda rechaza sin guardar nada.
+	[Fact]
+	public async Task EliminarMateriaAsync_con_calificaciones_lanza_MateriaConCalificacionesException_sin_guardar()
+	{
+		var curricula = SembrarCurriculaVigente();
+		var materia = SembrarMateria(curricula.Id);
+		SembrarCalificacion(materia.Id);
+
+		await Should.ThrowAsync<MateriaConCalificacionesException>(() => _servicio.EliminarMateriaAsync(
+			new EliminarMateriaRequest(curricula.CursoID, curricula.Id, materia.Id)));
+
+		_host.UnidadDeTrabajo.MateriasFake.Elementos.ShouldHaveSingleItem();
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+
+	[Fact]
+	public async Task EliminarMateriaAsync_con_un_docente_designado_lanza_MateriaConDocentesDesignadosException_sin_guardar()
+	{
+		var curricula = SembrarCurriculaVigente();
+		var materia = SembrarMateria(curricula.Id);
+		var catedra = SembrarCatedra(materia.Id);
+		catedra.Designar(Guid.NewGuid(), Cargo.Titular, DateTime.Today, null);
+
+		await Should.ThrowAsync<MateriaConDocentesDesignadosException>(() => _servicio.EliminarMateriaAsync(
+			new EliminarMateriaRequest(curricula.CursoID, curricula.Id, materia.Id)));
+
+		_host.UnidadDeTrabajo.CatedrasFake.Elementos.ShouldHaveSingleItem();
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+
+	// FK_SITUACION_REVISTA_CATEDRA está en cascada: una designación finalizada también es historia de
+	// servicio del docente que el borrado se llevaría puesta.
+	[Fact]
+	public async Task EliminarMateriaAsync_con_una_designacion_finalizada_tambien_se_rechaza()
+	{
+		var curricula = SembrarCurriculaVigente();
+		var materia = SembrarMateria(curricula.Id);
+		var catedra = SembrarCatedra(materia.Id);
+		var designacion = catedra.Designar(Guid.NewGuid(), Cargo.Titular, DateTime.Today, null);
+		catedra.FinalizarDesignacion(designacion);
+
+		await Should.ThrowAsync<MateriaConDocentesDesignadosException>(() => _servicio.EliminarMateriaAsync(
+			new EliminarMateriaRequest(curricula.CursoID, curricula.Id, materia.Id)));
+	}
+
+	[Fact]
+	public async Task EliminarMateriaAsync_con_catedras_sin_docente_quita_la_materia()
+	{
+		var curricula = SembrarCurriculaVigente();
+		var materia = SembrarMateria(curricula.Id);
+		SembrarCatedra(materia.Id);
+
+		await _servicio.EliminarMateriaAsync(new EliminarMateriaRequest(curricula.CursoID, curricula.Id, materia.Id));
+
+		_host.UnidadDeTrabajo.MateriasFake.Elementos.ShouldBeEmpty();
+	}
+	#endregion
+
+	#region ConsultarImpactoEliminacionMateriaAsync
+	[Fact]
+	public async Task ConsultarImpactoEliminacionMateriaAsync_informa_catedras_designaciones_y_calificaciones()
+	{
+		var curricula = SembrarCurriculaVigente();
+		var materia = SembrarMateria(curricula.Id);
+		SembrarCatedra(materia.Id);
+		var conDocente = SembrarCatedra(materia.Id);
+		conDocente.Designar(Guid.NewGuid(), Cargo.Titular, DateTime.Today, null);
+		SembrarCalificacion(materia.Id);
+		// Una nota de otra materia no cuenta: la regla es por materia.
+		SembrarCalificacion(Guid.NewGuid());
+
+		var impacto = await _servicio.ConsultarImpactoEliminacionMateriaAsync(
+			new EliminarMateriaRequest(curricula.CursoID, curricula.Id, materia.Id));
+
+		impacto.Catedras.ShouldBe(2);
+		impacto.Designaciones.ShouldBe(1);
+		impacto.Calificaciones.ShouldBe(1);
+		impacto.EstaBloqueada.ShouldBeTrue();
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+
+	[Fact]
+	public async Task ConsultarImpactoEliminacionMateriaAsync_de_una_materia_sin_uso_no_esta_bloqueada()
+	{
+		var curricula = SembrarCurriculaVigente();
+		var materia = SembrarMateria(curricula.Id);
+
+		var impacto = await _servicio.ConsultarImpactoEliminacionMateriaAsync(
+			new EliminarMateriaRequest(curricula.CursoID, curricula.Id, materia.Id));
+
+		impacto.ShouldBe(new ImpactoEliminacionMateriaResponse(Catedras: 0, Designaciones: 0, Calificaciones: 0));
+		impacto.EstaBloqueada.ShouldBeFalse();
 	}
 	#endregion
 }

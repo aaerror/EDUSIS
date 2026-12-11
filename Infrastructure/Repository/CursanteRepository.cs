@@ -64,6 +64,13 @@ internal class CursanteRepository : Repository<Cursante>, ICursanteRepository
 			.Where(x => x.CicloLectivo.Periodo == cicloLectivo.Periodo && x.FechaFin == null)
 			.ToListAsync();
 
+	// Sin filtro por ciclo ni por FechaFin: FK_CALIFICACION_MATERIA es Restrict y una nota de una
+	// inscripción cerrada bloquea el DELETE de la materia igual que una vigente.
+	public async Task<int> ContarCalificacionesDeMateriaAsync(Guid materiaID) =>
+		await _context.Cursantes
+			.SelectMany(x => x.Calificaciones)
+			.CountAsync(x => x.MateriaID == materiaID);
+
 	public async Task<IReadOnlyCollection<Cursante>> BuscarInscripcionesDelAlumnoAsync(Guid alumnoID) =>
 		await Consulta()
 			.Where(x => x.AlumnoID == alumnoID)

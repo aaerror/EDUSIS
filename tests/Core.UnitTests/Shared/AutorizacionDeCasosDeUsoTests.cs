@@ -618,5 +618,14 @@ public class AutorizacionDeCasosDeUsoTests
 		await Should.ThrowAsync<PermisoDenegadoException>(
 			() => host.Resolver<IServicioDocente>().ConsultarImpactoEliminacionDocenteAsync(null!));
 	}
+
+	[Fact]
+	public async Task ConsultarImpactoEliminacionMateriaAsync_sin_GestionarCurriculas_lanza_PermisoDenegado()
+	{
+		using var host = HostSinPermisos();
+
+		await Should.ThrowAsync<PermisoDenegadoException>(
+			() => host.Resolver<IServicioMateria>().ConsultarImpactoEliminacionMateriaAsync(null!));
+	}
 	#endregion
 }

@@ -196,6 +196,21 @@ internal class ServicioMateria : IServicio, IServicioMateria
 
 			var materia = await BuscarMateriaAsync(new MateriaRequest(request.CursoID, request.CurriculaID, request.MateriaID));
 
+			// La regla cruza agregados (Cursantes y Catedras), por eso vive acá y no en Materia. Sin
+			// ella, una materia con notas perdía primero sus cátedras y después el DELETE fallaba por
+			// FK_CALIFICACION_MATERIA (Restrict); una con docentes se llevaba en cascada sus
+			// situaciones de revista sin aviso.
+			var impacto = await EvaluarEliminacionAsync(materia.Id);
+			if (impacto.Calificaciones > 0)
+			{
+				throw new MateriaConCalificacionesException();
+			}
+
+			if (impacto.Designaciones > 0)
+			{
+				throw new MateriaConDocentesDesignadosException();
+			}
+
 			// El borrado va en dos guardados y el orden NO es decorativo. Materia.Eliminar() sólo
 			// encola MateriaEliminadaEvent; el primer GuardarCambiosAsync lo despacha (los eventos se
 			// publican ANTES de SaveChangesAsync) y MateriaEliminadaEventHandler limpia las cátedras
@@ -223,6 +238,49 @@ internal class ServicioMateria : IServicio, IServicioMateria
 			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
 			throw;
 		}
+	}
+
+	/// <summary>
+	/// Qué destruiría quitar la materia, y si se puede quitar. Lo consume el diálogo de confirmación.
+	/// </summary>
+	/// <remarks>
+	/// Lectura <strong>con</strong> guarda de permiso, como las demás consultas de impacto de borrado:
+	/// existe sólo para servir a <see cref="EliminarMateriaAsync"/>.
+	/// </remarks>
+	public async Task<ImpactoEliminacionMateriaResponse> ConsultarImpactoEliminacionMateriaAsync(EliminarMateriaRequest request)
+	{
+		try
+		{
+			_sesion.Exigir(Permiso.GestionarCurriculas);
+
+			var materia = await BuscarMateriaAsync(new MateriaRequest(request.CursoID, request.CurriculaID, request.MateriaID));
+
+			return await EvaluarEliminacionAsync(materia.Id);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// Única fuente de las cifras de la consulta de impacto y de la guarda del borrado: son las mismas
+	/// consultas, así el diálogo no informa una cosa y el caso de uso decide otra.
+	/// </summary>
+	/// <remarks>
+	/// Cuenta todas las designaciones, vigentes o finalizadas: <c>FK_SITUACION_REVISTA_CATEDRA</c> está
+	/// en cascada, así que borrar la cátedra borra también la historia de servicio del docente.
+	/// </remarks>
+	private async Task<ImpactoEliminacionMateriaResponse> EvaluarEliminacionAsync(Guid unaMateria)
+	{
+		var catedras = await _unitOfWork.Catedras.CatedrasSegunMateriaAsync(unaMateria);
+		var calificaciones = await _unitOfWork.Cursantes.ContarCalificacionesDeMateriaAsync(unaMateria);
+
+		return new ImpactoEliminacionMateriaResponse(
+			Catedras: catedras.Count,
+			Designaciones: catedras.Sum(catedra => catedra.SituacionesRevista.Count),
+			Calificaciones: calificaciones);
 	}
 	#endregion
 }

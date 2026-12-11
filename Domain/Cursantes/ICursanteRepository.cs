@@ -77,6 +77,14 @@ public interface ICursanteRepository : IRepository<Cursante>
 	Task<IReadOnlyCollection<Cursante>> BuscarPorCicloLectivoAsync(CicloLectivo cicloLectivo);
 
 	/// <summary>
+	/// Calificaciones registradas en la materia, de <strong>cualquier</strong> ciclo lectivo y de
+	/// inscripciones activas o cerradas. La consume la guarda de borrado de materia: la clave ajena
+	/// <c>FK_CALIFICACION_MATERIA</c> es <c>Restrict</c>, así que una sola nota histórica alcanza para
+	/// que el DELETE falle en la base.
+	/// </summary>
+	Task<int> ContarCalificacionesDeMateriaAsync(Guid materiaID);
+
+	/// <summary>
 	/// Ciclos lectivos <strong>habilitados</strong>, del más reciente al más antiguo. No son los
 	/// períodos que tienen inscripciones: es el catálogo sobre el que apunta la clave ajena de
 	/// <c>Cursante.CicloLectivo.Periodo</c>, así que incluye años sin matrícula todavía.

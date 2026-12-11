@@ -55,6 +55,10 @@ public class GestionCurriculasViewModelTests
 			// este doble todos los casos recibirían un cupo nulo y un error que no están probando.
 			DevolverOcupacion(espaciosOcupados: 3, horasOcupadas: 9);
 
+			// Una materia sin uso por defecto: quitarla consulta el impacto antes del diálogo, y un
+			// impacto nulo rompería los casos que no están probando el bloqueo.
+			DevolverImpacto(new ImpactoEliminacionMateriaResponse(Catedras: 0, Designaciones: 0, Calificaciones: 0));
+
 			ViewModel = new GestionCurriculasViewModel(NavegarACursos,
 													   NavegarACatedras,
 													   ServicioCurricula,
@@ -78,6 +82,12 @@ public class GestionCurriculasViewModelTests
 																					  EspaciosMaximos: 14,
 																					  HorasOcupadas: horasOcupadas,
 																					  HorasMaximas: 40)));
+		}
+
+		public void DevolverImpacto(ImpactoEliminacionMateriaResponse impacto)
+		{
+			ServicioMateria.ConsultarImpactoEliminacionMateriaAsync(Arg.Any<EliminarMateriaRequest>())
+						   .Returns(Task.FromResult(impacto));
 		}
 
 		public void DevolverMaterias(params MateriaResponse[] materias)
@@ -470,6 +480,60 @@ public class GestionCurriculasViewModelTests
 		await contexto.ViewModel.EliminarCommandAsync.ExecuteAsync("Materia");
 
 		contexto.Dialogos.Errores.Single().Mensaje.ShouldBe("con catedras");
+	}
+
+	// Con calificaciones o designaciones Core va a rechazar: preguntar "¿seguro?" para después mostrar
+	// un error es hacer confirmar algo que no va a pasar.
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Una_materia_bloqueada_avisa_el_motivo_sin_pedir_confirmacion_ni_eliminar()
+	{
+		var contexto = new Contexto();
+		await contexto.SeleccionarMateriaAsync(contexto.CrearMateria("Matematica"));
+		contexto.DevolverImpacto(new ImpactoEliminacionMateriaResponse(Catedras: 2, Designaciones: 1, Calificaciones: 12));
+
+		await contexto.ViewModel.EliminarCommandAsync.ExecuteAsync("Materia");
+
+		contexto.Dialogos.Confirmaciones.ShouldBeEmpty();
+		contexto.Dialogos.Advertencias.Single().Mensaje.ShouldContain("12 calificaciones registradas y 1 designación docente");
+		_ = contexto.ServicioMateria.DidNotReceiveWithAnyArgs().EliminarMateriaAsync(default!);
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Si_no_se_puede_consultar_el_impacto_no_se_pregunta_ni_se_elimina()
+	{
+		var contexto = new Contexto();
+		await contexto.SeleccionarMateriaAsync(contexto.CrearMateria());
+		contexto.ServicioMateria.ConsultarImpactoEliminacionMateriaAsync(Arg.Any<EliminarMateriaRequest>())
+								.Returns(Task.FromException<ImpactoEliminacionMateriaResponse>(new InvalidOperationException("sin conexion")));
+
+		await contexto.ViewModel.EliminarCommandAsync.ExecuteAsync("Materia");
+
+		contexto.Dialogos.Confirmaciones.ShouldBeEmpty();
+		contexto.Dialogos.Errores.Single().Mensaje.ShouldBe("sin conexion");
+		_ = contexto.ServicioMateria.DidNotReceiveWithAnyArgs().EliminarMateriaAsync(default!);
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void La_consecuencia_avisa_las_catedras_sin_docente_que_se_eliminan()
+	{
+		var texto = GestionCurriculasViewModel.DescribirConsecuenciaDeLaMateria(
+			new ImpactoEliminacionMateriaResponse(Catedras: 3, Designaciones: 0, Calificaciones: 0));
+
+		texto.ShouldContain("3 cátedras sin docente");
+		texto.ShouldNotContain("Core");
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void La_consecuencia_sin_catedras_no_las_menciona()
+	{
+		var texto = GestionCurriculasViewModel.DescribirConsecuenciaDeLaMateria(
+			new ImpactoEliminacionMateriaResponse(Catedras: 0, Designaciones: 0, Calificaciones: 0));
+
+		texto.ShouldNotContain("cátedra");
 	}
 
 	[Fact]
