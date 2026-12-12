@@ -52,9 +52,9 @@ internal class DocentesConfiguration : IEntityTypeConfiguration<Docente>
 
 		builder.OwnsOne(x => x.Periodo, periodoBuilder => periodoBuilder.ConfigurarPeriodo());
 
-		builder.Property(x => x.Activo)
-			   .HasColumnName("activo")
-			   .HasColumnType("bit");
+		// Activo se deriva de Periodo (sin fecha de baja): no tiene columna propia. Las consultas de
+		// activos filtran por fecha_fin, porque EF no traduce la propiedad calculada.
+		builder.Ignore(x => x.Activo);
 
 		// FK_PUESTO_DOCENTE
 		builder.HasMany(x => x.Puestos)

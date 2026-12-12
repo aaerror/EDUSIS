@@ -37,6 +37,28 @@ public class CicloDeVidaDelDocenteTests
 	}
 	#endregion
 
+	#region Estado
+	/// <remarks>
+	/// <c>Activo</c> se deriva de <c>Periodo</c>: no hay un campo aparte que pueda desalinearse de
+	/// la fecha de baja.
+	/// </remarks>
+	[Fact]
+	public void El_estado_sigue_a_la_fecha_de_baja_en_el_alta_la_baja_y_la_reactivacion()
+	{
+		var docente = new DocenteBuilder().Build();
+		docente.Activo.ShouldBeTrue();
+		docente.Periodo.FechaFin.ShouldBeNull();
+
+		docente.Desafectar();
+		docente.Activo.ShouldBeFalse();
+		docente.Periodo.FechaFin.ShouldBe(DateTime.Today);
+
+		docente.Reactivar();
+		docente.Activo.ShouldBeTrue();
+		docente.Periodo.FechaFin.ShouldBeNull();
+	}
+	#endregion
+
 	#region Reactivar
 	/// <remarks>
 	/// Regresión: la baja era de un solo sentido y un desafectado por error sólo se recuperaba

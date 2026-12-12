@@ -15,7 +15,13 @@ public sealed class Docente : Persona
 	public string Legajo { get; private set; }
 	public string CUIL { get; private set; }
 	public RangoFechas Periodo { get; private set; }
-	public bool Activo { get; private set; }
+
+	/// <summary>
+	/// El legajo está abierto: no tiene fecha de baja. Se deriva de <see cref="Periodo"/>, que es la
+	/// única fuente del estado; antes era una columna aparte que <see cref="Desafectar"/> y
+	/// <see cref="Reactivar"/> tenían que mantener alineada a mano con la fecha de baja.
+	/// </summary>
+	public bool Activo => Periodo.FechaFin is null;
 
 	public IReadOnlyCollection<Puesto> Puestos => _puestos.AsReadOnly();
 
@@ -24,14 +30,10 @@ public sealed class Docente : Persona
 	private Docente()
 		: base() { }
 
-	private Docente(string legajo,
-					string cuil,
-					DateTime fechaAlta,
-					DateTime? fechaBaja,
-					DatosPersonales datosPersonales,
-					Domicilio domicilio,
-					string email,
-					string telefono)
+	/// <remarks>
+	/// El alta nace siempre activa: sin fecha de baja y con un alta que no puede ser futura.
+	/// </remarks>
+	public Docente(string legajo, string cuil, DateTime fechaAlta, DatosPersonales datosPersonales, Domicilio domicilio, string email, string telefono)
 		: base(datosPersonales, domicilio, email, telefono)
 	{
 		ValidarEdadLaboral(datosPersonales);
@@ -45,12 +47,8 @@ public sealed class Docente : Persona
 
 		Legajo = legajo;
 		CUIL = NormalizarCuil(cuil);
-		Periodo = fechaBaja.HasValue ? RangoFechas.Create(fechaAlta, fechaBaja.Value) : RangoFechas.Create(fechaAlta);
-		Activo = Periodo.HaIniciado();
+		Periodo = RangoFechas.Create(fechaAlta);
 	}
-
-	public Docente(string legajo, string cuil, DateTime fechaAlta, DatosPersonales datosPersonales, Domicilio domicilio, string email, string telefono)
-		: this(legajo, cuil, fechaAlta, null, datosPersonales, domicilio, email, telefono) { }
 	#endregion
 
 	/// <summary>
@@ -182,7 +180,6 @@ public sealed class Docente : Persona
 		_puestos.RemoveAll(x => x.Estado == EstadoPuesto.Pendiente);
 
 		Periodo = Periodo.ActualizarFechaFin(Reloj.Hoy);
-		Activo = false;
 		AgregarEvento(new DocenteDesafectadoDomainEvent(Id));
 	}
 
@@ -205,7 +202,6 @@ public sealed class Docente : Persona
 		ValidarEdadLaboral(DatosPersonales);
 
 		Periodo = RangoFechas.Create(Periodo.FechaInicio);
-		Activo = true;
 	}
 	#endregion
 

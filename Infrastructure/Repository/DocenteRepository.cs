@@ -22,7 +22,7 @@ internal class DocenteRepository : PersonaRepository<Docente>, IDocenteRepositor
 			.ToListAsync();
 
 	public async Task<IReadOnlyCollection<Docente>> BuscarActivosAsync() =>
-		await Consulta().Where(x => x.Activo).ToListAsync();
+		await Consulta().Where(x => x.Periodo.FechaFin == null).ToListAsync();
 
 	public async Task<IReadOnlyCollection<Docente>> BuscarSegunPosicionAsync(Posicion posicion) =>
 		await Consulta()

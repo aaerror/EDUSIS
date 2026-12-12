@@ -721,10 +721,6 @@ namespace Infrastructure.Migrations
                 {
                     b.HasBaseType("Domain.Personas.Persona");
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("bit")
-                        .HasColumnName("activo");
-
                     b.Property<string>("CUIL")
                         .IsRequired()
                         .HasMaxLength(11)
