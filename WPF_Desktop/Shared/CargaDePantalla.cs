@@ -67,6 +67,15 @@ public static class CargaDePantalla
 		vista.SetValue(SuscriptoProperty, true);
 		vista.Loaded += AlCargarse;
 		vista.DataContextChanged += AlCambiarDataContext;
+
+		// Una vista puesta directo en la ventana, y no por template, puede cargarse sin DataContext y
+		// recibir el ViewModel después (la credencial de sesión de MainWindow): el comando llega con la
+		// vista ya cargada, su Loaded no se repite y la suscripción de arriba nunca correría. Una vista
+		// de template recibe el comando antes de cargarse y sigue entrando por AlCargarse.
+		if (vista.IsLoaded)
+		{
+			Ejecutar(vista);
+		}
 	}
 
 	private static void AlCargarse(object sender, RoutedEventArgs e) =>

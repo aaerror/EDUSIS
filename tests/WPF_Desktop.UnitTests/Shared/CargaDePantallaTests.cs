@@ -132,6 +132,40 @@ public class CargaDePantallaTests
 			recibidos.ShouldBe(new object?[] { null });
 		});
 
+	#region Vista puesta directo, sin template
+	/// <summary>
+	/// El caso de la credencial de sesión (<c>UsuarioView</c> en <c>MainWindow</c>): la vista no sale
+	/// de un template sino que está puesta directo, se carga sin <c>DataContext</c> y el ViewModel
+	/// llega después, en el <c>Loaded</c> de la ventana. El comando aparece con la vista ya cargada,
+	/// así que su <c>Loaded</c> no vuelve a dispararse y la carga tiene que correr igual.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Una_vista_cargada_que_recibe_su_ViewModel_despues_lo_carga_una_vez() =>
+		EjecutarEnSTA(() =>
+		{
+			using var escenario = new Escenario();
+			var vista = escenario.MostrarVistaSinDataContext();
+			var pantalla = new PantallaA();
+
+			vista.IsLoaded.ShouldBeTrue();
+			escenario.Asignar(vista, pantalla);
+
+			pantalla.Cargas.ShouldBe(1);
+		});
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Una_vista_cargada_sin_ViewModel_no_carga_nada() =>
+		EjecutarEnSTA(() =>
+		{
+			using var escenario = new Escenario();
+			var vista = escenario.MostrarVistaSinDataContext();
+
+			CargaDePantalla.GetComando(vista).ShouldBeNull();
+		});
+	#endregion
+
 	#region CanExecute
 	[Fact]
 	[Trait("Categoria", "Unidad")]
@@ -207,6 +241,27 @@ public class CargaDePantallaTests
 		public void Mostrar(Pantalla pantalla)
 		{
 			_contenido.Content = pantalla;
+			ProcesarPendientes();
+		}
+
+		/// <summary>
+		/// Pone en la ventana una vista sin template, con el comando enlazado y sin <c>DataContext</c>,
+		/// y espera a que se cargue. Equivale a <c>UsuarioView</c> antes de que <c>MainWindow</c>
+		/// asigne <c>UsuarioViewModel</c>.
+		/// </summary>
+		public FrameworkElement MostrarVistaSinDataContext()
+		{
+			var vista = new Border();
+			vista.SetBinding(CargaDePantalla.ComandoProperty, new Binding(nameof(Pantalla.CargarCommand)));
+			_ventana.Content = vista;
+			ProcesarPendientes();
+
+			return vista;
+		}
+
+		public void Asignar(FrameworkElement vista, Pantalla pantalla)
+		{
+			vista.DataContext = pantalla;
 			ProcesarPendientes();
 		}
 
