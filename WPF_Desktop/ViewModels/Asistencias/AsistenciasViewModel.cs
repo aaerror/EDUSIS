@@ -182,7 +182,7 @@ internal partial class AsistenciasViewModel : ObservableObject
 	private void ExecuteAbrirPlanillaCommand()
 	{
 		_cursoStore.Curso = new CursoSeleccionado(Curso.CursoID, Curso.Grado, Curso.NivelEducativo);
-		_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID);
+		_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID, Division.Descripcion);
 
 		_gestionAsistenciasNavigationService.Navigate();
 	}

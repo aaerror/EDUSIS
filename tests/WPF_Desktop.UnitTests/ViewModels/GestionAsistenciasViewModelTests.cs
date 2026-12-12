@@ -51,7 +51,7 @@ public class GestionAsistenciasViewModelTests
 
 			if (conDivision)
 			{
-				DivisionStore.Division = new DivisionSeleccionada(DivisionID);
+				DivisionStore.Division = new DivisionSeleccionada(DivisionID, "A");
 			}
 
 			DevolverCursantes();

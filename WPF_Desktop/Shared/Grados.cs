@@ -43,4 +43,12 @@ internal static class Grados
 
 		return descripcion?.Description ?? grado.ToString();
 	}
+
+	/// <summary>
+	/// El curso en una miga: "1° AÑO · SECUNDARIA". Único texto del curso para todo el drill-down de
+	/// Cursos; cada pantalla lo armaba a su manera y convivían "PRIMERO AÑO", "1° AÑO · SECUNDARIA"
+	/// y "PRIMERO AÑO DE SECUNDARIA".
+	/// </summary>
+	public static string DecirCurso(string? grado, string? nivelEducativo) =>
+		$"{Decir(grado)} · {nivelEducativo}".ToUpper();
 }

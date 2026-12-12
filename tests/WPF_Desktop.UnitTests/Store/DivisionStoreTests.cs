@@ -22,7 +22,7 @@ public class DivisionStoreTests
 		var store = new DivisionStore();
 		var divisionID = Guid.NewGuid();
 
-		store.Division = new DivisionSeleccionada(divisionID);
+		store.Division = new DivisionSeleccionada(divisionID, "A");
 
 		store.Division.DivisionID.ShouldBe(divisionID);
 	}

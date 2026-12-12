@@ -454,8 +454,8 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 		Ruta = new[]
 		{
 			Migaja.Contexto("CURSOS"),
-			Migaja.Hacia($"{ Curso?.ToUpper() } AÑO · DIVISIONES", VolverCommand),
-			Migaja.Actual("ASISTENCIA")
+			Migaja.Hacia($"{ Grados.DecirCurso(Curso, NivelEducativo) } · DIVISIONES", VolverCommand),
+			Migaja.Actual($"DIVISIÓN { _divisionStore.Division?.Descripcion?.ToUpper() } · ASISTENCIA")
 		};
 	}
 

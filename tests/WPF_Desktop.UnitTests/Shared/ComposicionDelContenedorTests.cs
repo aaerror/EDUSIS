@@ -179,7 +179,7 @@ public class ComposicionDelContenedorTests
 	{
 		using var host = ConstruirHost();
 		host.Services.GetRequiredService<CursoStore>().Curso = new CursoSeleccionado(Guid.NewGuid(), "Primero", "Secundario");
-		host.Services.GetRequiredService<DivisionStore>().Division = new DivisionSeleccionada(Guid.NewGuid());
+		host.Services.GetRequiredService<DivisionStore>().Division = new DivisionSeleccionada(Guid.NewGuid(), "A");
 
 		var viewModel = host.Services.GetRequiredService<GestionAsistenciasViewModel>();
 

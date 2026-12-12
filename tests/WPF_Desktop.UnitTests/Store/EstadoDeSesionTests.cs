@@ -125,7 +125,7 @@ public class EstadoDeSesionTests
 	public void Limpiar_borra_el_curso_la_division_y_la_materia_del_drill_down()
 	{
 		var cursos = new CursoStore { Curso = new CursoSeleccionado(Guid.NewGuid(), "Primero", "Secundaria") };
-		var divisiones = new DivisionStore { Division = new DivisionSeleccionada(Guid.NewGuid()) };
+		var divisiones = new DivisionStore { Division = new DivisionSeleccionada(Guid.NewGuid(), "A") };
 		var materias = new MateriaStore { Materia = new MateriaSeleccionada(Guid.NewGuid(), Guid.NewGuid(), "Matemática") };
 
 		cursos.Limpiar();

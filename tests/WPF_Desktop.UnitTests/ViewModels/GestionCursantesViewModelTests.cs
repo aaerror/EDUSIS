@@ -77,7 +77,7 @@ public class GestionCursantesViewModelTests
 
 			if (conDivision)
 			{
-				DivisionStore.Division = new DivisionSeleccionada(DivisionID);
+				DivisionStore.Division = new DivisionSeleccionada(DivisionID, "A");
 			}
 
 			DevolverCurriculas(new CurriculaResponse(CursoID, CurriculaCerradaID, new DateTime(2020, 3, 1), new DateTime(2023, 12, 31), Vigente: false),
@@ -328,6 +328,24 @@ public class GestionCursantesViewModelTests
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 
 		contexto.Dialogos.Errores.Single().Mensaje.ShouldBe("sin conexion");
+	}
+	#endregion
+
+	#region Ruta
+	// El store traía sólo el Id y la ruta no podía decir de qué división eran los alumnos; el curso
+	// salía "PRIMERO AÑO" mientras Divisiones decía "1° AÑO · SECUNDARIA".
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void La_ruta_nombra_el_curso_como_Divisiones_y_la_division_elegida()
+	{
+		var contexto = new Contexto();
+
+		contexto.ViewModel.Ruta.Select(x => x.Texto).ShouldBe(new[]
+		{
+			"CURSOS",
+			"1° AÑO · SECUNDARIA · DIVISIONES",
+			"DIVISIÓN A · ALUMNOS"
+		});
 	}
 	#endregion
 

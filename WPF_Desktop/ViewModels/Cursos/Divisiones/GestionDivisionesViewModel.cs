@@ -188,7 +188,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		Ruta = new[]
 		{
 			Migaja.Hacia("CURSOS", VolverCommand),
-			Migaja.Actual($"{ Grados.Decir(Curso).ToUpper() } · { NivelEducativo.ToUpper() } · DIVISIONES")
+			Migaja.Actual($"{ Grados.DecirCurso(Curso, NivelEducativo) } · DIVISIONES")
 		};
 
 		// El buscador vive en el modal y no conoce a sus llamadores: el elegido vuelve por acá y la
@@ -552,14 +552,14 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 				break;
 
 			case "Cursantes":
-				_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID);
+				_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID, Division.Descripcion);
 				_gestionCursantesNavigationService.Navigate();
 				break;
 
 			case "Asistencias":
 				// La división es el parámetro de navegación: se escribe ANTES de navegar porque el
 				// ViewModel destino la lee en su constructor, y el destino nace recién en Navigate().
-				_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID);
+				_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID, Division.Descripcion);
 				_gestionAsistenciasNavigationService.Navigate();
 				break;
 		}

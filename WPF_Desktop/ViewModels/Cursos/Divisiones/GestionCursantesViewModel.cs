@@ -266,11 +266,13 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		// nada. La ruta la provee, y de paso dice de qué división son estos alumnos.
 		VolverCommand = new RelayCommand(gestionDivisionesNavigationService.Navigate);
 
+		// La división va en el último tramo: el comentario de arriba prometía que la ruta la decía, y
+		// el store sólo traía el Id.
 		Ruta = new[]
 		{
 			Migaja.Contexto("CURSOS"),
-			Migaja.Hacia($"{ _cursoStore.Curso.Grado.ToUpper() } AÑO · DIVISIONES", VolverCommand),
-			Migaja.Actual("ALUMNOS")
+			Migaja.Hacia($"{ Grados.DecirCurso(_cursoStore.Curso.Grado, _cursoStore.Curso.NivelEducativo) } · DIVISIONES", VolverCommand),
+			Migaja.Actual($"DIVISIÓN { _divisionStore.Division?.Descripcion?.ToUpper() } · ALUMNOS")
 		};
 	}
 

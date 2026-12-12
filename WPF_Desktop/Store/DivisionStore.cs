@@ -2,8 +2,8 @@ using System;
 namespace WPF_Desktop.Store;
 
 /// <summary>
-/// División elegida en la pantalla de divisiones. Sólo el identificador: es lo único que lee la
-/// pantalla de cursantes, el único destino de esta navegación.
+/// División elegida en la pantalla de divisiones: el identificador y la descripción (la letra), que
+/// las pantallas de cursantes y de asistencia muestran en su ruta.
 /// </summary>
 /// <remarks>
 /// No guarda un <c>DivisionViewModel</c> (acoplaría las pantallas por su tipo de presentación) ni el
@@ -12,7 +12,7 @@ namespace WPF_Desktop.Store;
 /// cambie el preceptor de la división. Es un record y no un <c>Guid?</c> para que los tres stores
 /// de este drill-down se lean igual y para poder sumarle contexto sin tocar a los consumidores.
 /// </remarks>
-internal sealed record DivisionSeleccionada(Guid DivisionID);
+internal sealed record DivisionSeleccionada(Guid DivisionID, string Descripcion);
 
 internal class DivisionStore : IEstadoDeSesion
 {

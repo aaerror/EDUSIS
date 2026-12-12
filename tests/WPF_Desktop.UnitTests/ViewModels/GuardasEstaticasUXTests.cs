@@ -352,6 +352,12 @@ public class GuardasEstaticasUXTests
 	[InlineData(null, "")]
 	public void El_grado_se_dice_como_lo_declara_el_dominio(string? nombre, string esperado) =>
 		global::WPF_Desktop.Shared.Grados.Decir(nombre).ShouldBe(esperado);
+
+	/// <summary>Un solo texto del curso en las migas de Cursos: antes convivían "PRIMERO AÑO" y "1° AÑO · SECUNDARIA".</summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void El_curso_de_una_miga_lleva_grado_y_nivel() =>
+		global::WPF_Desktop.Shared.Grados.DecirCurso("Primero", "Secundaria").ShouldBe("1° AÑO · SECUNDARIA");
 	#endregion
 
 	#region La carga de pantalla no cuelga de Loaded

@@ -78,7 +78,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	/// </remarks>
 	private const int MAXIMO_HORAS_POR_MATERIA = 5;
 
-	public string Curso => $"{_cursoStore.Curso.Grado} año de {_cursoStore.Curso.NivelEducativo}".ToUpper();
+	public string Curso => Grados.DecirCurso(_cursoStore.Curso.Grado, _cursoStore.Curso.NivelEducativo);
 
 	#region Ocupacion de la curricula
 	/// <remarks>
