@@ -1,6 +1,7 @@
 using Domain.Personas.Domicilios;
 using Domain.Personas.Exceptions;
 using Domain.Shared;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 
 namespace Domain.Personas;
@@ -17,21 +18,14 @@ public abstract class Persona : Entity
 	protected Persona()
 		: base() { }
 
-	private Persona(Guid personaId)
-		: base(personaId) { }
-
-	private Persona(Guid personaId, DatosPersonales datosPersonales, Domicilio unDomicilio, string email, string telefono)
-		: this(personaId)
-	{
-		Id = personaId;
-		DatosPersonales = datosPersonales;
-		Domicilio = unDomicilio;
-		RegistrarEmail(email);
-		RegistrarTelefono(telefono);
-	}
-
+	/// <remarks>
+	/// Valida antes de asignar. Antes las guardas estaban en el cuerpo de un constructor que
+	/// encadenaba con otro que ya asignaba y registraba el contacto: un email <see langword="null"/>
+	/// llegaba a <c>Regex.IsMatch</c> y salía la excepción del BCL, en inglés, y las guardas de
+	/// "requerido" nunca se alcanzaban.
+	/// </remarks>
 	public Persona(DatosPersonales datosPersonales, Domicilio unDomicilio, string email, string telefono)
-		: this(Guid.NewGuid(), datosPersonales, unDomicilio, email, telefono)
+		: base(Guid.NewGuid())
 	{
 		if (datosPersonales is null)
 		{
@@ -40,18 +34,13 @@ public abstract class Persona : Entity
 
 		if (unDomicilio is null)
 		{
-			throw new ArgumentNullException(nameof(unDomicilio), "Domicilio inexistentes.");
+			throw new ArgumentNullException(nameof(unDomicilio), "Domicilio inexistente.");
 		}
 
-		if (string.IsNullOrWhiteSpace(email))
-		{
-			throw new EmailRequeridoException();
-		}
-
-		if (string.IsNullOrWhiteSpace(telefono))
-		{
-			throw new TelefonoRequeridoException();
-		}
+		DatosPersonales = datosPersonales;
+		Domicilio = unDomicilio;
+		RegistrarEmail(email);
+		RegistrarTelefono(telefono);
 	}
 	#endregion
 
@@ -120,8 +109,14 @@ public abstract class Persona : Entity
 		return esValido;
 	}
 
+	[MemberNotNull(nameof(Email))]
 	private void RegistrarEmail(string unEmail)
 	{
+		if (string.IsNullOrWhiteSpace(unEmail))
+		{
+			throw new EmailRequeridoException();
+		}
+
 		if (!EsEmailValido(unEmail))
 		{
 			throw new FormatoEmailInvalidoException();
@@ -159,8 +154,14 @@ public abstract class Persona : Entity
 		return esValido;
 	}
 
+	[MemberNotNull(nameof(Telefono))]
 	private void RegistrarTelefono(string unTelefono)
 	{
+		if (string.IsNullOrWhiteSpace(unTelefono))
+		{
+			throw new TelefonoRequeridoException();
+		}
+
 		var normalizado = NormalizarTelefono(unTelefono);
 
 		if (!EsTelefonoValido(normalizado))

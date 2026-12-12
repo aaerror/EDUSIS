@@ -154,6 +154,46 @@ public class PersonaTests
 			new PersonaDePrueba(new DatosPersonalesBuilder().Build(), null!, "maria.gonzalez@correo.com", "3814123456"));
 	}
 
+	/// <remarks>
+	/// Regresión: un email <see langword="null"/> llegaba a <c>Regex.IsMatch</c> y salía la
+	/// <see cref="ArgumentNullException"/> del BCL, con su mensaje en inglés, y uno vacío daba
+	/// "formato inválido": la guarda de "requerido" nunca se alcanzaba.
+	/// </remarks>
+	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("   ")]
+	public void El_constructor_sin_email_lanza_EmailRequeridoException(string? email)
+	{
+		var ex = Should.Throw<Exception>(() =>
+			new PersonaDePrueba(new DatosPersonalesBuilder().Build(), new DomicilioBuilder().Build(), email!, "3814123456"));
+
+		ex.GetType().Name.ShouldBe("EmailRequeridoException");
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("   ")]
+	public void El_constructor_sin_telefono_lanza_TelefonoRequeridoException(string? telefono)
+	{
+		var ex = Should.Throw<Exception>(() =>
+			new PersonaDePrueba(new DatosPersonalesBuilder().Build(), new DomicilioBuilder().Build(), "maria.gonzalez@correo.com", telefono!));
+
+		ex.GetType().Name.ShouldBe("TelefonoRequeridoException");
+	}
+
+	[Fact]
+	public void CambiarEmail_sin_email_lanza_EmailRequeridoException()
+	{
+		var persona = new PersonaDePrueba(new DatosPersonalesBuilder().Build(), new DomicilioBuilder().Build(), "maria.gonzalez@correo.com", "3814123456");
+
+		var ex = Should.Throw<Exception>(() => persona.CambiarEmail(null!));
+
+		ex.GetType().Name.ShouldBe("EmailRequeridoException");
+		persona.Email.ShouldBe("maria.gonzalez@correo.com");
+	}
+
 	[Theory]
 	[InlineData("sin-arroba")]
 	[InlineData("mal@dominio.")]
