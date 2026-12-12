@@ -203,6 +203,23 @@ public sealed class Docente : Persona
 
 		Periodo = RangoFechas.Create(Periodo.FechaInicio);
 	}
+
+	/// <summary>
+	/// Un docente con designaciones vigentes no se elimina: primero se le quitan las designaciones.
+	/// </summary>
+	/// <remarks>
+	/// Molde de <c>Curso.ValidarSePuedeEliminar</c>: <strong>valida y no cambia estado</strong>. Las
+	/// designaciones son <c>SituacionRevista</c> de otro agregado (<c>Catedra</c>), así que el conteo
+	/// lo aporta el servicio y la regla la decide el docente.
+	/// </remarks>
+	/// <exception cref="DocenteConDesignacionesVigentesException">Tiene al menos una designación vigente.</exception>
+	public void ValidarSePuedeEliminar(int designacionesVigentes)
+	{
+		if (designacionesVigentes > 0)
+		{
+			throw new DocenteConDesignacionesVigentesException(Legajo);
+		}
+	}
 	#endregion
 
 	#region PuestoDocente

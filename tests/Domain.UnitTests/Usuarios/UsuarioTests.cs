@@ -180,4 +180,31 @@ public class UsuarioTests
 		usuario.Roles.ShouldBeEmpty();
 	}
 	#endregion
+
+	#region Eliminar
+	[Fact]
+	public void ValidarSePuedeEliminar_la_unica_cuenta_administradora_lanza_UltimoAdministradorException()
+	{
+		var usuario = new UsuarioBuilder().ConRol(Rol.Admin.Descripcion).Build();
+
+		Should.Throw<UltimoAdministradorException>(() => usuario.ValidarSePuedeEliminar(cuentasAdministradoras: 1));
+	}
+
+	[Fact]
+	public void ValidarSePuedeEliminar_un_administrador_con_otro_disponible_no_lanza()
+	{
+		var usuario = new UsuarioBuilder().ConRol(Rol.Admin.Descripcion).Build();
+
+		Should.NotThrow(() => usuario.ValidarSePuedeEliminar(cuentasAdministradoras: 2));
+	}
+
+	[Fact]
+	public void ValidarSePuedeEliminar_una_cuenta_sin_rol_administrador_no_lanza_aunque_no_quede_ninguno()
+	{
+		// El conteo de administradores sólo importa si esta cuenta es una de ellas.
+		var usuario = new UsuarioBuilder().ConRol(Rol.Docente.Descripcion).Build();
+
+		Should.NotThrow(() => usuario.ValidarSePuedeEliminar(cuentasAdministradoras: 1));
+	}
+	#endregion
 }

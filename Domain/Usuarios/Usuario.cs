@@ -119,6 +119,23 @@ public class Usuario : Entity
 	public bool TienePermiso(Permiso unPermiso) =>
 		_roles.Any(rol => rol.Tiene(unPermiso));
 
+	/// <summary>
+	/// La única cuenta con rol <see cref="Rol.Admin"/> no se elimina. Ver
+	/// <see cref="UltimoAdministradorException"/>.
+	/// </summary>
+	/// <remarks>
+	/// Valida y no cambia estado. Cuántas cuentas tienen el rol es un dato de las demás cuentas, así
+	/// que lo aporta el servicio; la regla la decide la cuenta.
+	/// </remarks>
+	/// <param name="cuentasAdministradoras">Cuentas con rol Administrador, ésta incluida.</param>
+	public void ValidarSePuedeEliminar(int cuentasAdministradoras)
+	{
+		if (_roles.Any(x => x.Id == Rol.Admin.Id) && cuentasAdministradoras <= 1)
+		{
+			throw new UltimoAdministradorException();
+		}
+	}
+
 	public void CambiarPassword(string passwordSalt, string passwordHash)
 	{
 		PasswordSalt = passwordSalt;

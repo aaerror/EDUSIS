@@ -9,14 +9,12 @@ using Core.ServicioCatedras.DTOs.Responses;
 using Core.ServicioLicencias.DTOs.Responses;
 using Domain.Docentes.Puestos;
 using Domain.Docentes;
-using Domain.Docentes.Exceptions;
 using Domain.Personas.Domicilios;
 using Domain.Personas;
 using Domain.Shared;
 using Microsoft.Extensions.Logging;
 using Core.Shared.Seguridad;
 using Domain.Usuarios;
-using Domain.Usuarios.Exceptions;
 using EstadoLicencia = Domain.Licencias.Estado;
 using Licencia = Domain.Licencias.Licencia;
 
@@ -787,19 +785,13 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(unDocente.Id);
 			var vigentes = catedras.SelectMany(x => x.SituacionesRevista)
 								   .Count(x => x.DocenteID.Equals(unDocente.Id) && x.EsCargoVigente());
-			if (vigentes > 0)
-			{
-				throw new DocenteConDesignacionesVigentesException(unDocente.Legajo);
-			}
+			unDocente.ValidarSePuedeEliminar(vigentes);
 
 			var usuario = await _unitOfWork.Usuarios.BuscarPorDocenteAsync(unDocente.Id);
-			if (usuario is not null && usuario.Roles.Any(x => x.Id == Rol.Admin.Id))
+			if (usuario is not null)
 			{
 				var administradores = await _unitOfWork.Usuarios.ContarUsuariosConRolAsync(Rol.Admin.Id);
-				if (administradores <= 1)
-				{
-					throw new UltimoAdministradorException(unDocente.Legajo);
-				}
+				usuario.ValidarSePuedeEliminar(administradores);
 			}
 
 			await _unitOfWork.BeginTransactionAsync();

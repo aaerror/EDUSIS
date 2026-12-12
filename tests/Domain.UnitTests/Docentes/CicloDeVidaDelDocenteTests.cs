@@ -59,6 +59,26 @@ public class CicloDeVidaDelDocenteTests
 	}
 	#endregion
 
+	#region Eliminar
+	[Fact]
+	public void ValidarSePuedeEliminar_sin_designaciones_vigentes_no_lanza()
+	{
+		var docente = new DocenteBuilder().Build();
+
+		Should.NotThrow(() => docente.ValidarSePuedeEliminar(0));
+	}
+
+	[Theory]
+	[InlineData(1)]
+	[InlineData(4)]
+	public void ValidarSePuedeEliminar_con_designaciones_vigentes_lanza_DocenteConDesignacionesVigentesException(int vigentes)
+	{
+		var docente = new DocenteBuilder().Build();
+
+		Should.Throw<DocenteConDesignacionesVigentesException>(() => docente.ValidarSePuedeEliminar(vigentes));
+	}
+	#endregion
+
 	#region Reactivar
 	/// <remarks>
 	/// Regresión: la baja era de un solo sentido y un desafectado por error sólo se recuperaba
