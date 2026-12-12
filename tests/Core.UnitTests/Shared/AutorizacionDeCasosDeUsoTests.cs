@@ -317,7 +317,7 @@ public class AutorizacionDeCasosDeUsoTests
 
 	#region Los permisos partidos no se conceden entre sí
 	/// <remarks>
-	/// Tres permisos nacieron de partir uno existente, porque los diagramas de casos de uso
+	/// Varios permisos nacieron de partir uno existente, porque los diagramas de casos de uso
 	/// reparten entre actores distintos lo que una sola atribución concedía junta. Estas pruebas
 	/// son las que impiden que la partición se deshaga sin ruido: si alguien volviera a poner
 	/// <c>GestionarCursos</c> en la guarda del preceptor, el resto de la suite seguiría en verde
@@ -380,21 +380,109 @@ public class AutorizacionDeCasosDeUsoTests
 			() => host.Resolver<IServicioReporte>().GenerarReporteMatriculasAsync(null!));
 	}
 
+	[Fact]
+	public async Task GenerarConstanciaEscolaridad_no_alcanza_para_el_certificado_de_alumno_regular()
+	{
+		// CU-29 lo comparten Secretaría y Preceptoría, CU-28 es sólo de Secretaría: si CU-29
+		// volviera a GenerarDocumentos, Preceptoría ganaría CU-28 sin que nada más fallara.
+		using var host = HostCon(Permiso.GenerarConstanciaEscolaridad);
+
+		await Should.ThrowAsync<PermisoDenegadoException>(
+			() => host.Resolver<IServicioDocumento>().GenerarCertificadoAlumnoRegularAsync(null!));
+	}
+
+	[Fact]
+	public async Task GenerarDocumentos_no_alcanza_para_la_constancia_de_escolaridad()
+	{
+		using var host = HostCon(Permiso.GenerarDocumentos);
+
+		await Should.ThrowAsync<PermisoDenegadoException>(
+			() => host.Resolver<IServicioDocumento>().GenerarConstanciaEscolaridadAsync(null!));
+	}
+
+	[Fact]
+	public async Task GenerarDocumentos_no_alcanza_para_los_documentos_academicos()
+	{
+		// CU-31/32/33 son de Secretaría Académica, no de Secretaría.
+		using var host = HostCon(Permiso.GenerarDocumentos);
+		var servicio = host.Resolver<IServicioDocumento>();
+
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarConstanciaMateriasAprobadasAsync(null!));
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarConstanciaMateriasPendientesAsync(null!));
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarBoletinCalificacionesAsync(null!));
+	}
+
+	[Fact]
+	public async Task GenerarDocumentosAcademicos_no_alcanza_para_los_documentos_de_secretaria()
+	{
+		using var host = HostCon(Permiso.GenerarDocumentosAcademicos);
+		var servicio = host.Resolver<IServicioDocumento>();
+
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarCertificadoAlumnoRegularAsync(null!));
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarConstanciaEscolaridadAsync(null!));
+	}
+
+	[Fact]
+	public async Task GenerarReportes_no_alcanza_para_los_reportes_academicos()
+	{
+		// CU-37/38 son de Secretaría Académica; CU-34 de Secretaría.
+		using var host = HostCon(Permiso.GenerarReportes);
+		var servicio = host.Resolver<IServicioReporte>();
+
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarReporteMateriasPendientesAsync(null!));
+		await Should.ThrowAsync<PermisoDenegadoException>(() => servicio.GenerarReporteTrayectoriasAsync(null!));
+	}
+
+	[Fact]
+	public async Task GenerarReportesAcademicos_no_alcanza_para_el_reporte_de_matriculas()
+	{
+		using var host = HostCon(Permiso.GenerarReportesAcademicos);
+
+		await Should.ThrowAsync<PermisoDenegadoException>(
+			() => host.Resolver<IServicioReporte>().GenerarReporteMatriculasAsync(null!));
+	}
+
+	public static TheoryData<string> PERMISOS_DE_DOCUMENTOS => new()
+	{
+		nameof(Permiso.GenerarDocumentos),
+		nameof(Permiso.GenerarConstanciaEscolaridad),
+		nameof(Permiso.GenerarDocumentosAsistencia),
+		nameof(Permiso.GenerarDocumentosAcademicos)
+	};
+
+	public static TheoryData<string> PERMISOS_DE_REPORTES => new()
+	{
+		nameof(Permiso.GenerarReportes),
+		nameof(Permiso.GenerarReportesDeCursada),
+		nameof(Permiso.GenerarReportesAcademicos)
+	};
+
 	/// <remarks>
 	/// Los dos <c>ListarCiclosLectivosAsync</c> no son un caso de uso sino el combo de período de
-	/// su pantalla, y por eso usan <c>ExigirAlguno</c>. Sin esto, Preceptoría entraría a
-	/// Documentación —el menú la deja— y no podría elegir período para el único documento que sí
-	/// puede emitir.
+	/// su pantalla, y por eso usan <c>ExigirAlguno</c>. Sin esto, un actor entraría a la pantalla
+	/// —el menú lo deja con cualquier permiso de la familia— y no podría elegir período para lo
+	/// que sí puede emitir.
 	/// </remarks>
-	[Fact]
-	public async Task El_combo_de_periodo_lo_abre_cualquiera_de_los_dos_permisos_de_emision()
+	[Theory]
+	[MemberData(nameof(PERMISOS_DE_DOCUMENTOS))]
+	public async Task El_combo_de_periodo_de_documentacion_lo_abre_cualquier_permiso_de_documentos(string nombre)
 	{
-		using var documentos = HostCon(Permiso.GenerarDocumentosAsistencia);
-		using var reportes = HostCon(Permiso.GenerarReportesDeCursada);
+		using var host = HostCon(PermisoPorNombre(nombre));
 
-		(await documentos.Resolver<IServicioDocumento>().ListarCiclosLectivosAsync()).ShouldBeEmpty();
-		(await reportes.Resolver<IServicioReporte>().ListarCiclosLectivosAsync()).ShouldBeEmpty();
+		(await host.Resolver<IServicioDocumento>().ListarCiclosLectivosAsync()).ShouldBeEmpty();
 	}
+
+	[Theory]
+	[MemberData(nameof(PERMISOS_DE_REPORTES))]
+	public async Task El_combo_de_periodo_de_reportes_lo_abre_cualquier_permiso_de_reportes(string nombre)
+	{
+		using var host = HostCon(PermisoPorNombre(nombre));
+
+		(await host.Resolver<IServicioReporte>().ListarCiclosLectivosAsync()).ShouldBeEmpty();
+	}
+
+	private static Permiso PermisoPorNombre(string nombre) =>
+		(Permiso) typeof(Permiso).GetField(nombre)!.GetValue(null)!;
 
 	[Fact]
 	public async Task El_combo_de_periodo_sigue_cerrado_sin_ninguno_de_los_dos()

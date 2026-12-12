@@ -32,9 +32,18 @@ public class AtribucionDeRolesTests
 	[Fact]
 	public void Secretaria_puede_ejecutar_los_casos_de_su_diagrama()
 	{
-		Rol.Secretaria.Tiene(Permiso.GestionarPreceptores).ShouldBeTrue();   // CU-04/05/06
-		Rol.Secretaria.Tiene(Permiso.GenerarDocumentos).ShouldBeTrue();      // CU-28/29
-		Rol.Secretaria.Tiene(Permiso.GenerarReportes).ShouldBeTrue();        // CU-34
+		Rol.Secretaria.Tiene(Permiso.GestionarPreceptores).ShouldBeTrue();            // CU-04/05/06
+		Rol.Secretaria.Tiene(Permiso.GenerarDocumentos).ShouldBeTrue();               // CU-28
+		Rol.Secretaria.Tiene(Permiso.GenerarConstanciaEscolaridad).ShouldBeTrue();    // CU-29
+		Rol.Secretaria.Tiene(Permiso.GenerarReportes).ShouldBeTrue();                 // CU-34
+	}
+
+	[Fact]
+	public void Secretaria_no_emite_documentacion_ni_reportes_academicos()
+	{
+		// CU-31/32/33 y CU-37/38 son de Secretaría Académica.
+		Rol.Secretaria.Tiene(Permiso.GenerarDocumentosAcademicos).ShouldBeFalse();
+		Rol.Secretaria.Tiene(Permiso.GenerarReportesAcademicos).ShouldBeFalse();
 	}
 
 	[Fact]
@@ -60,8 +69,17 @@ public class AtribucionDeRolesTests
 		Rol.SecretariaAcademica.Tiene(Permiso.GestionarCursos).ShouldBeTrue();
 		Rol.SecretariaAcademica.Tiene(Permiso.InscribirCursantes).ShouldBeTrue();
 		Rol.SecretariaAcademica.Tiene(Permiso.GestionarCatedras).ShouldBeTrue();
-		Rol.SecretariaAcademica.Tiene(Permiso.GenerarDocumentos).ShouldBeTrue();
-		Rol.SecretariaAcademica.Tiene(Permiso.GenerarReportes).ShouldBeTrue();
+		Rol.SecretariaAcademica.Tiene(Permiso.GenerarDocumentosAcademicos).ShouldBeTrue();   // CU-31/32/33
+		Rol.SecretariaAcademica.Tiene(Permiso.GenerarReportesAcademicos).ShouldBeTrue();     // CU-37/38
+	}
+
+	[Fact]
+	public void SecretariaAcademica_no_emite_documentacion_ni_reportes_de_secretaria()
+	{
+		// CU-28, CU-29 y CU-34 son del Encargado de Secretaría.
+		Rol.SecretariaAcademica.Tiene(Permiso.GenerarDocumentos).ShouldBeFalse();
+		Rol.SecretariaAcademica.Tiene(Permiso.GenerarConstanciaEscolaridad).ShouldBeFalse();
+		Rol.SecretariaAcademica.Tiene(Permiso.GenerarReportes).ShouldBeFalse();
 	}
 
 	[Fact]
@@ -80,22 +98,25 @@ public class AtribucionDeRolesTests
 	}
 	#endregion
 
-	#region Encargado de Preceptoría — CU-12 a CU-16, CU-30, CU-35/36
+	#region Encargado de Preceptoría — CU-12 a CU-16, CU-29, CU-30, CU-35/36
 	[Fact]
 	public void Preceptoria_puede_ejecutar_los_casos_de_su_diagrama()
 	{
 		Rol.Preceptoria.Tiene(Permiso.TomarAsistencia).ShouldBeTrue();
-		Rol.Preceptoria.Tiene(Permiso.GenerarDocumentosAsistencia).ShouldBeTrue();
-		Rol.Preceptoria.Tiene(Permiso.GenerarReportesDeCursada).ShouldBeTrue();
+		Rol.Preceptoria.Tiene(Permiso.GenerarConstanciaEscolaridad).ShouldBeTrue();   // CU-29
+		Rol.Preceptoria.Tiene(Permiso.GenerarDocumentosAsistencia).ShouldBeTrue();    // CU-30
+		Rol.Preceptoria.Tiene(Permiso.GenerarReportesDeCursada).ShouldBeTrue();       // CU-35/36
 	}
 
 	[Fact]
 	public void Preceptoria_no_emite_documentacion_academica_ni_reportes_institucionales()
 	{
-		// Es lo que se ganó al partir los permisos: con GenerarDocumentos a secas, Preceptoría
-		// podía emitir un boletín de calificaciones.
+		// Es lo que se ganó al partir los permisos: CU-29 no arrastra a CU-28, y ningún permiso
+		// de Preceptoría alcanza el boletín de calificaciones.
 		Rol.Preceptoria.Tiene(Permiso.GenerarDocumentos).ShouldBeFalse();
+		Rol.Preceptoria.Tiene(Permiso.GenerarDocumentosAcademicos).ShouldBeFalse();
 		Rol.Preceptoria.Tiene(Permiso.GenerarReportes).ShouldBeFalse();
+		Rol.Preceptoria.Tiene(Permiso.GenerarReportesAcademicos).ShouldBeFalse();
 	}
 
 	/// <remarks>
@@ -107,7 +128,7 @@ public class AtribucionDeRolesTests
 	[Fact]
 	public void El_puesto_de_preceptor_no_concede_permisos()
 	{
-		// Preceptoria y Docente coinciden en los cuatro permisos de Preceptoria, pero por la tabla
+		// Preceptoria y Docente coinciden en los permisos de Preceptoria, pero por la tabla
 		// de atribución, no porque un docente con Posicion.Preceptor gane algo por tenerla.
 		foreach (var permiso in Rol.Preceptoria.Permisos)
 		{
@@ -159,8 +180,10 @@ public class AtribucionDeRolesTests
 	[Fact]
 	public void Direccion_sigue_sin_emitir_documentos_ni_reportes()
 	{
-		Rol.Direccion.Tiene(Permiso.GenerarDocumentos).ShouldBeFalse();
-		Rol.Direccion.Tiene(Permiso.GenerarReportes).ShouldBeFalse();
+		foreach (var permiso in PERMISOS_DE_EMISION)
+		{
+			Rol.Direccion.Tiene(permiso).ShouldBeFalse($"Dirección no debería tener «{permiso.Descripcion}»");
+		}
 	}
 
 	/// <remarks>
@@ -202,13 +225,54 @@ public class AtribucionDeRolesTests
 
 	/// <remarks>
 	/// Admin y Docente tienen que seguir siendo distinguibles. Es la contracara de la prueba
-	/// anterior, vista desde el otro rol: si Docente llegara a los quince, este rol dejaría de
+	/// anterior, vista desde el otro rol: si Docente llegara a tenerlos todos, este rol dejaría de
 	/// tener razón de existir y nadie se enteraría.
 	/// </remarks>
 	[Fact]
 	public void Admin_concede_estrictamente_mas_que_Docente()
 	{
 		Rol.Admin.Permisos.Count.ShouldBeGreaterThan(Rol.Docente.Permisos.Count);
+	}
+	#endregion
+
+	#region Emisión — un permiso por conjunto de actores, CU-28 a CU-38
+	private static readonly Permiso[] PERMISOS_DE_EMISION =
+	{
+		Permiso.GenerarDocumentos,
+		Permiso.GenerarConstanciaEscolaridad,
+		Permiso.GenerarDocumentosAsistencia,
+		Permiso.GenerarDocumentosAcademicos,
+		Permiso.GenerarReportes,
+		Permiso.GenerarReportesDeCursada,
+		Permiso.GenerarReportesAcademicos
+	};
+
+	public static TheoryData<string, Rol[]> REPARTO_DE_EMISION => new()
+	{
+		{ nameof(Permiso.GenerarDocumentos), new[] { Rol.Secretaria } },                                       // CU-28
+		{ nameof(Permiso.GenerarConstanciaEscolaridad), new[] { Rol.Secretaria, Rol.Preceptoria } },          // CU-29
+		{ nameof(Permiso.GenerarDocumentosAsistencia), new[] { Rol.Preceptoria } },                          // CU-30
+		{ nameof(Permiso.GenerarDocumentosAcademicos), new[] { Rol.SecretariaAcademica } },                  // CU-31/32/33
+		{ nameof(Permiso.GenerarReportes), new[] { Rol.Secretaria } },                                         // CU-34
+		{ nameof(Permiso.GenerarReportesDeCursada), new[] { Rol.Preceptoria } },                             // CU-35/36
+		{ nameof(Permiso.GenerarReportesAcademicos), new[] { Rol.SecretariaAcademica } }                     // CU-37/38
+	};
+
+	/// <remarks>
+	/// Fija el reparto completo de la emisión entre los tres actores de los diagramas: un rol de
+	/// más en cualquier fila es el permiso de más que no rompe nada y no se ve. Admin y Docente
+	/// los tienen todos por sus propias pruebas; Dirección, ninguno.
+	/// </remarks>
+	[Theory]
+	[MemberData(nameof(REPARTO_DE_EMISION))]
+	public void Cada_permiso_de_emision_lo_conceden_solo_los_actores_de_su_diagrama(string nombre, Rol[] actores)
+	{
+		var permiso = (Permiso) typeof(Permiso).GetField(nombre)!.GetValue(null)!;
+		var esperados = actores.Concat(new[] { Rol.Admin, Rol.Docente });
+
+		var concedentes = Enumeration.GetAll<Rol>().Where(rol => rol.Tiene(permiso));
+
+		concedentes.ShouldBe(esperados, ignoreOrder: true);
 	}
 	#endregion
 

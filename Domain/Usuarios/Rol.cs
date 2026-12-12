@@ -74,9 +74,12 @@ public class Rol : Enumeration
 			Permiso.AdministrarUsuarios,
 			Permiso.AsignarRoles,
 			Permiso.GenerarDocumentos,
+			Permiso.GenerarConstanciaEscolaridad,
 			Permiso.GenerarDocumentosAsistencia,
+			Permiso.GenerarDocumentosAcademicos,
 			Permiso.GenerarReportes,
 			Permiso.GenerarReportesDeCursada,
+			Permiso.GenerarReportesAcademicos,
 			Permiso.ResolverLicencias,
 			Permiso.ResolverLicenciasAcademicas
 		},
@@ -95,16 +98,18 @@ public class Rol : Enumeration
 			Permiso.TomarAsistencia,
 			Permiso.ResolverLicencias
 		},
-		// Encargado de Secretaría: CU-04/05/06 (preceptores), CU-28/29 (documentos) y CU-34
-		// (reporte de matrículas). GestionarDocentes y GestionarAlumnos no realizan ningún caso
-		// del diagrama —el alta de legajos no está modelada como caso de uso— y se conservan
-		// porque son las dos únicas secciones del menú que este rol ya sabía abrir.
+		// Encargado de Secretaría: CU-04/05/06 (preceptores), CU-28 (certificado de alumno
+		// regular), CU-29 (constancia de escolaridad) y CU-34 (reporte de matrículas).
+		// GestionarDocentes y GestionarAlumnos no realizan ningún caso del diagrama —el alta de
+		// legajos no está modelada como caso de uso— y se conservan porque son las dos únicas
+		// secciones del menú que este rol ya sabía abrir.
 		[Secretaria.Id] = new[]
 		{
 			Permiso.GestionarDocentes,
 			Permiso.GestionarAlumnos,
 			Permiso.GestionarPreceptores,
 			Permiso.GenerarDocumentos,
+			Permiso.GenerarConstanciaEscolaridad,
 			Permiso.GenerarReportes
 		},
 		// Encargado de Secretaría Académica: CU-01/02/03 (divisiones), CU-07 a CU-11 (cursantes),
@@ -120,17 +125,16 @@ public class Rol : Enumeration
 			Permiso.GestionarCursos,
 			Permiso.GestionarCatedras,
 			Permiso.InscribirCursantes,
-			Permiso.GenerarDocumentos,
-			Permiso.GenerarReportes,
+			Permiso.GenerarDocumentosAcademicos,
+			Permiso.GenerarReportesAcademicos,
 			Permiso.ResolverLicencias,
 			Permiso.ResolverLicenciasAcademicas
 		},
-		// Encargado de Preceptoría: CU-12 a CU-16 (planillas y toma de asistencia), CU-30
-		// (certificado de asistencia), CU-35/36 (reportes de cursada) y CU-39 (registrar
-		// calificación). CU-26 —consultar horarios, compartido con Secretaría Académica— es una
-		// consulta y no exige permiso. CU-29 (constancia de escolaridad) lo comparte con
-		// Secretaría según el diagrama, pero este rol no tiene GenerarDocumentos y hoy no
-		// podría emitirla.
+		// Encargado de Preceptoría: CU-12 a CU-16 (planillas y toma de asistencia), CU-29
+		// (constancia de escolaridad, compartido con Secretaría), CU-30 (certificado de
+		// asistencia), CU-35/36 (reportes de cursada) y CU-39 (registrar calificación). CU-26
+		// —consultar horarios, compartido con Secretaría Académica— es una consulta y no exige
+		// permiso.
 		//
 		// CargarCalificaciones realiza CU-39 / RF-39. Ninguno de los tres diagramas modelaba
 		// registrar una nota —sólo la leen, en CU-33 (boletín) y CU-36 (reporte)— y el óvalo de
@@ -142,6 +146,7 @@ public class Rol : Enumeration
 		{
 			Permiso.TomarAsistencia,
 			Permiso.CargarCalificaciones,
+			Permiso.GenerarConstanciaEscolaridad,
 			Permiso.GenerarDocumentosAsistencia,
 			Permiso.GenerarReportesDeCursada
 		},
@@ -158,8 +163,8 @@ public class Rol : Enumeration
 		// Sin ResolverLicencias ni ResolverLicenciasAcademicas: las licencias las deciden Dirección
 		// y Secretaría Académica, y un docente no puede aprobarse la propia.
 		//
-		// Consecuencia que conviene tener presente al leer las pruebas: Secretaria (5) y
-		// Preceptoria (4) son subconjuntos de los permisos de Docente; Direccion y
+		// Consecuencia que conviene tener presente al leer las pruebas: Secretaria y
+		// Preceptoria son subconjuntos de los permisos de Docente; Direccion y
 		// SecretariaAcademica ya no, por los de licencias. Las pruebas negativas de los otros roles
 		// siguen valiendo —fijan qué NO puede cada uno—.
 		[Docente.Id] = new[]
@@ -174,9 +179,12 @@ public class Rol : Enumeration
 			Permiso.CargarCalificaciones,
 			Permiso.TomarAsistencia,
 			Permiso.GenerarDocumentos,
+			Permiso.GenerarConstanciaEscolaridad,
 			Permiso.GenerarDocumentosAsistencia,
+			Permiso.GenerarDocumentosAcademicos,
 			Permiso.GenerarReportes,
-			Permiso.GenerarReportesDeCursada
+			Permiso.GenerarReportesDeCursada,
+			Permiso.GenerarReportesAcademicos
 		}
 	};
 

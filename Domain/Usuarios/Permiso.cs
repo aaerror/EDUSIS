@@ -14,15 +14,17 @@ namespace Domain.Usuarios;
 /// como entidad al alcanzarlo desde la navegación y le reclamaría una tabla.
 /// </para>
 /// <para>
-/// Los tres últimos nacieron de partir permisos que antes eran uno solo, porque los diagramas de
+/// Varios nacieron de partir permisos que antes eran uno solo, porque los diagramas de
 /// casos de uso reparten entre actores distintos lo que una sola atribución
 /// concedía junto: <see cref="GestionarPreceptores"/> sale de <see cref="GestionarCursos"/>
-/// —CU-04/05/06 son de Secretaría y CU-01/02/03 de Secretaría Académica—,
-/// <see cref="GenerarDocumentosAsistencia"/> de <see cref="GenerarDocumentos"/> —CU-30 es el único
-/// documento de Preceptoría— y <see cref="GenerarReportesDeCursada"/> de
-/// <see cref="GenerarReportes"/> —CU-35/36 contra CU-34/37/38—. La granularidad llega hasta donde
-/// hay un actor distinto del otro lado y no más: Secretaría y Secretaría Académica siguen
-/// compartiendo <see cref="GenerarDocumentos"/> y <see cref="GenerarReportes"/>.
+/// —CU-04/05/06 son de Secretaría y CU-01/02/03 de Secretaría Académica—, y la emisión se parte
+/// por conjunto de actores: <see cref="GenerarDocumentos"/> (CU-28, Secretaría),
+/// <see cref="GenerarConstanciaEscolaridad"/> (CU-29, Secretaría y Preceptoría),
+/// <see cref="GenerarDocumentosAsistencia"/> (CU-30, Preceptoría),
+/// <see cref="GenerarDocumentosAcademicos"/> (CU-31/32/33, Secretaría Académica),
+/// <see cref="GenerarReportes"/> (CU-34, Secretaría), <see cref="GenerarReportesDeCursada"/>
+/// (CU-35/36, Preceptoría) y <see cref="GenerarReportesAcademicos"/> (CU-37/38, Secretaría
+/// Académica). La granularidad llega hasta donde hay un conjunto de actores distinto y no más.
 /// </para>
 /// </remarks>
 public class Permiso : Enumeration
@@ -48,6 +50,9 @@ public class Permiso : Enumeration
 	// Las licencias que PlazoLegal marca de resolución académica (exámenes, estudio encomendado,
 	// otras causas) las decide sólo Secretaría Académica.
 	public static readonly Permiso ResolverLicenciasAcademicas = new(17, "Resolver licencias académicas");
+	public static readonly Permiso GenerarConstanciaEscolaridad = new(18, "Generar constancia de escolaridad");
+	public static readonly Permiso GenerarDocumentosAcademicos = new(19, "Generar documentos académicos");
+	public static readonly Permiso GenerarReportesAcademicos = new(20, "Generar reportes académicos");
 
 
 	#region CONSTRUCTOR

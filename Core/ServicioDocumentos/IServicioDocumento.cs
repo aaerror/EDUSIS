@@ -4,9 +4,10 @@ using Core.Shared.Documentos;
 namespace Core.ServicioDocumentos;
 
 /// <summary>
-/// Emisión de documentación de alumno. Todas las operaciones exigen
-/// <c>Permiso.GenerarDocumentos</c> y devuelven el documento en memoria: dónde se guarda lo
-/// decide la capa de presentación.
+/// Emisión de documentación de alumno. Cada operación exige el permiso del actor que la realiza
+/// (<c>GenerarDocumentos</c>, <c>GenerarConstanciaEscolaridad</c>,
+/// <c>GenerarDocumentosAsistencia</c> o <c>GenerarDocumentosAcademicos</c>) y devuelve el
+/// documento en memoria: dónde se guarda lo decide la capa de presentación.
 /// </summary>
 public interface IServicioDocumento
 {
@@ -28,9 +29,9 @@ public interface IServicioDocumento
 	/// </summary>
 	/// <remarks>
 	/// El mismo catálogo lo expone <c>IServicioReporte</c>. Está en los dos a propósito y no en un
-	/// servicio común: cada uno exige su propio permiso —<c>GenerarDocumentos</c> acá,
-	/// <c>GenerarReportes</c> allá—, y un único punto compartido obligaría a elegir uno de los dos
-	/// o a dejar la lista sin guarda.
+	/// servicio común: cada uno exige alguno de sus propios permisos —los de documentos acá, los
+	/// de reportes allá—, y un único punto compartido obligaría a mezclar las dos familias o a
+	/// dejar la lista sin guarda.
 	/// </remarks>
 	Task<IReadOnlyCollection<string>> ListarCiclosLectivosAsync();
 }

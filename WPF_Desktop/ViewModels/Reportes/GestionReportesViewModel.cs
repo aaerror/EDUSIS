@@ -182,9 +182,9 @@ internal partial class GestionReportesViewModel : ObservableValidator
 		CalificacionesCommandAsync = new AsyncRelayCommand(
 			() => EmitirAsync(request => _servicioReporte.GenerarReporteCalificacionesAsync(request)), _sesion.Permite(Permiso.GenerarReportesDeCursada, CanExecuteEmitir));
 		MateriasPendientesCommandAsync = new AsyncRelayCommand(
-			() => EmitirAsync(request => _servicioReporte.GenerarReporteMateriasPendientesAsync(request)), _sesion.Permite(Permiso.GenerarReportes, CanExecuteEmitir));
+			() => EmitirAsync(request => _servicioReporte.GenerarReporteMateriasPendientesAsync(request)), _sesion.Permite(Permiso.GenerarReportesAcademicos, CanExecuteEmitir));
 		TrayectoriasCommandAsync = new AsyncRelayCommand(
-			() => EmitirAsync(request => _servicioReporte.GenerarReporteTrayectoriasAsync(request)), _sesion.Permite(Permiso.GenerarReportes, CanExecuteEmitir));
+			() => EmitirAsync(request => _servicioReporte.GenerarReporteTrayectoriasAsync(request)), _sesion.Permite(Permiso.GenerarReportesAcademicos, CanExecuteEmitir));
 
 		AsistenciasCommandAsync = new AsyncRelayCommand(EmitirAsistenciasAsync, _sesion.Permite(Permiso.GenerarReportesDeCursada, CanExecuteEmitir));
 

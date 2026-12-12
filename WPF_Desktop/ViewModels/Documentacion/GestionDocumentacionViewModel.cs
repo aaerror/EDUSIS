@@ -171,13 +171,13 @@ internal partial class GestionDocumentacionViewModel : ObservableValidator
 		CertificadoAlumnoRegularCommandAsync = new AsyncRelayCommand(
 			() => EmitirAsync(request => _servicioDocumento.GenerarCertificadoAlumnoRegularAsync(request)), _sesion.Permite(Permiso.GenerarDocumentos, CanExecuteEmitir));
 		ConstanciaEscolaridadCommandAsync = new AsyncRelayCommand(
-			() => EmitirAsync(request => _servicioDocumento.GenerarConstanciaEscolaridadAsync(request)), _sesion.Permite(Permiso.GenerarDocumentos, CanExecuteEmitir));
+			() => EmitirAsync(request => _servicioDocumento.GenerarConstanciaEscolaridadAsync(request)), _sesion.Permite(Permiso.GenerarConstanciaEscolaridad, CanExecuteEmitir));
 		MateriasAprobadasCommandAsync = new AsyncRelayCommand(
-			() => EmitirAsync(request => _servicioDocumento.GenerarConstanciaMateriasAprobadasAsync(request)), _sesion.Permite(Permiso.GenerarDocumentos, CanExecuteEmitir));
+			() => EmitirAsync(request => _servicioDocumento.GenerarConstanciaMateriasAprobadasAsync(request)), _sesion.Permite(Permiso.GenerarDocumentosAcademicos, CanExecuteEmitir));
 		MateriasPendientesCommandAsync = new AsyncRelayCommand(
-			() => EmitirAsync(request => _servicioDocumento.GenerarConstanciaMateriasPendientesAsync(request)), _sesion.Permite(Permiso.GenerarDocumentos, CanExecuteEmitir));
+			() => EmitirAsync(request => _servicioDocumento.GenerarConstanciaMateriasPendientesAsync(request)), _sesion.Permite(Permiso.GenerarDocumentosAcademicos, CanExecuteEmitir));
 		BoletinCommandAsync = new AsyncRelayCommand(
-			() => EmitirAsync(request => _servicioDocumento.GenerarBoletinCalificacionesAsync(request)), _sesion.Permite(Permiso.GenerarDocumentos, CanExecuteEmitir));
+			() => EmitirAsync(request => _servicioDocumento.GenerarBoletinCalificacionesAsync(request)), _sesion.Permite(Permiso.GenerarDocumentosAcademicos, CanExecuteEmitir));
 
 		CertificadoAsistenciaCommandAsync = new AsyncRelayCommand(EmitirCertificadoAsistenciaAsync, _sesion.Permite(Permiso.GenerarDocumentosAsistencia, CanExecuteEmitir));
 

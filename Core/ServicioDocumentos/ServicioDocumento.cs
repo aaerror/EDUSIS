@@ -72,7 +72,10 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 	{
 		try
 		{
-			_sesion.Exigir(Permiso.GenerarDocumentos);
+			// CU-29 es el único documento que comparten dos actores (Secretaría y Preceptoría):
+			// con GenerarDocumentos, Preceptoría podría emitir también el certificado de alumno
+			// regular (CU-28), que es sólo de Secretaría.
+			_sesion.Exigir(Permiso.GenerarConstanciaEscolaridad);
 
 			var cursante = await ResolverAsync(request.AlumnoID, request.Periodo);
 
@@ -96,9 +99,8 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 	}
 	#endregion
 
-	// CU-30 es el único documento que el diagrama de Preceptoría le asigna a ese actor; los otros
-	// cinco son de Secretaría (CU-28/29) y de Secretaría Académica (CU-31/32/33). Por eso tiene
-	// permiso propio: con GenerarDocumentos, Preceptoría podría emitir un boletín.
+	// CU-30 es el único documento exclusivo de Preceptoría; CU-28 es de Secretaría, CU-29 de las
+	// dos y CU-31/32/33 de Secretaría Académica. Cada conjunto de actores tiene su permiso.
 	#region Certificado de asistencia
 	public async Task<DocumentoGenerado> GenerarCertificadoAsistenciaAsync(EmitirCertificadoAsistenciaRequest request)
 	{
@@ -164,7 +166,7 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 	{
 		try
 		{
-			_sesion.Exigir(Permiso.GenerarDocumentos);
+			_sesion.Exigir(Permiso.GenerarDocumentosAcademicos);
 
 			var cursante = await ResolverAsync(request.AlumnoID, request.Periodo);
 			var materias = await _contexto.MateriasVigentesDelCursoAsync(cursante.Curso.Id);
@@ -209,7 +211,7 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 	{
 		try
 		{
-			_sesion.Exigir(Permiso.GenerarDocumentos);
+			_sesion.Exigir(Permiso.GenerarDocumentosAcademicos);
 
 			var cursante = await ResolverAsync(request.AlumnoID, request.Periodo);
 			var materias = await _contexto.MateriasVigentesDelCursoAsync(cursante.Curso.Id);
@@ -251,9 +253,15 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 		try
 		{
 			// No es un caso de uso: es el combo de período de la pantalla de documentación, que
-			// sirve por igual a los seis documentos. Con GenerarDocumentos a secas, Preceptoría
-			// no podría elegir período para el certificado de asistencia que sí puede emitir.
-			_sesion.ExigirAlguno(new[] { Permiso.GenerarDocumentos, Permiso.GenerarDocumentosAsistencia });
+			// sirve por igual a los seis documentos. Exigir uno solo de los cuatro permisos
+			// dejaría a algún actor sin poder elegir período para lo que sí puede emitir.
+			_sesion.ExigirAlguno(new[]
+			{
+				Permiso.GenerarDocumentos,
+				Permiso.GenerarConstanciaEscolaridad,
+				Permiso.GenerarDocumentosAsistencia,
+				Permiso.GenerarDocumentosAcademicos
+			});
 
 			var ciclos = await _unitOfWork.Cursantes.ListarCiclosLectivosAsync();
 
