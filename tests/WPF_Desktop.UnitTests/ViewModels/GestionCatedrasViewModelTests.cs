@@ -82,6 +82,10 @@ public class GestionCatedrasViewModelTests
 		return new CatedraResponse(Guid.NewGuid(), materiaID, divisionID, 4, 1, 3, null, "Matematica", division, null);
 	}
 
+	/// <summary>Una fila sin identificador: la que los comandos tienen que rechazar.</summary>
+	private static CatedraResponse CrearCatedraSinIdentidad(Guid materiaID) =>
+		new(Guid.Empty, materiaID, Guid.Empty, 4, 1, 3, null, "Matematica", string.Empty, null);
+
 	#region Carga
 	[Fact]
 	[Trait("Categoria", "Unidad")]
@@ -310,7 +314,7 @@ public class GestionCatedrasViewModelTests
 	public void Seleccionar_una_catedra_sin_identidad_no_esta_habilitado()
 	{
 		var contexto = new Contexto();
-		var sinIdentidad = new CatedraViewModel(null!);
+		var sinIdentidad = new CatedraViewModel(CrearCatedraSinIdentidad(contexto.MateriaID));
 
 		contexto.ViewModel.SeleccionarCatedraCommand.CanExecute(sinIdentidad).ShouldBeFalse();
 		contexto.ViewModel.SeleccionarCatedraCommand.CanExecute(null).ShouldBeFalse();
@@ -341,7 +345,7 @@ public class GestionCatedrasViewModelTests
 	public void Ver_horarios_de_una_catedra_nula_o_sin_identidad_no_esta_habilitado()
 	{
 		var contexto = new Contexto();
-		var sinIdentidad = new CatedraViewModel(null!);
+		var sinIdentidad = new CatedraViewModel(CrearCatedraSinIdentidad(contexto.MateriaID));
 
 		contexto.ViewModel.VerHorariosCommand.CanExecute(null).ShouldBeFalse();
 		contexto.ViewModel.VerHorariosCommand.CanExecute(sinIdentidad).ShouldBeFalse();

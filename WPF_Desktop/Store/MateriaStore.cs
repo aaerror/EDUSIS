@@ -17,7 +17,7 @@ internal sealed record MateriaSeleccionada(Guid CursoID, Guid MateriaID, string 
 
 internal class MateriaStore : IEstadoDeSesion
 {
-	public MateriaSeleccionada Materia { get; set; }
+	public MateriaSeleccionada? Materia { get; set; }
 
 	public void Limpiar() =>
 		Materia = null!;

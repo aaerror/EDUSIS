@@ -1,3 +1,4 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioAlumnos.DTOs.Responses;
 using Core.Shared.DTOs.Cursadas;
@@ -86,7 +87,7 @@ internal partial class ResumenAcademicoViewModel : ObservableObject
 	{
 		if (resumenResponse is null)
 		{
-			return;
+			throw new ArgumentNullException(nameof(resumenResponse), "No se puede mostrar el resumen académico sin los datos que devuelve Core.");
 		}
 
 		_resumenResponse = resumenResponse;
@@ -137,7 +138,7 @@ internal partial class ResumenAcademicoViewModel : ObservableObject
 	/// Sin inscripción vigente DICE que no está cursando. Dejarlo vacío haría que un egresado y un
 	/// alumno con el perfil a medio cargar se vean igual.
 	/// </remarks>
-	internal static string DescribirCursada(InscripcionHistoricaResponse cursada)
+	internal static string DescribirCursada(InscripcionHistoricaResponse? cursada)
 	{
 		if (cursada is null)
 		{

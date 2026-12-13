@@ -44,15 +44,17 @@ internal partial class CurriculaViewModel : ObservableObject
 
 	public CurriculaViewModel(CurriculaResponse response)
 	{
-		if (response is not null)
+		if (response is null)
 		{
-			_response = response;
-
-			CursoID = _response.CursoID;
-			CurriculaID = _response.CurriculaID;
-			FechaInicio = _response.FechaInicio;
-			FechaFin = _response.FechaFin;
-			Vigente = _response.Vigente;
+			throw new ArgumentNullException(nameof(response), "No se puede mostrar la currícula sin los datos que devuelve Core.");
 		}
+
+		_response = response;
+
+		CursoID = _response.CursoID;
+		CurriculaID = _response.CurriculaID;
+		FechaInicio = _response.FechaInicio;
+		FechaFin = _response.FechaFin;
+		Vigente = _response.Vigente;
 	}
 }

@@ -11,7 +11,10 @@ public partial class GestionDivisionesView : UserControl
 
 	private void DataGrid_Divisiones_Loaded(object sender, System.Windows.RoutedEventArgs e)
 	{
-		var dataGrid = sender as DataGrid;
+		if (sender is not DataGrid dataGrid)
+		{
+			return;
+		}
 
 		if (dataGrid.IsEnabled)
 		{

@@ -79,16 +79,18 @@ internal partial class MateriaViewModel : ObservableValidator
 
 	public MateriaViewModel(MateriaResponse materiaResponse)
 	{
-		if (materiaResponse is not null)
+		if (materiaResponse is null)
 		{
-			_materiaResponse = materiaResponse;
-
-			CursoID = _materiaResponse.CursoID;
-			CurriculaID = _materiaResponse.CurriculaID;
-			MateriaID = _materiaResponse.MateriaID;
-			Descripcion = _materiaResponse.Descripcion;
-			HorasCatedra = _materiaResponse.HorasCatedra;
+			throw new ArgumentNullException(nameof(materiaResponse), "No se puede mostrar la materia sin los datos que devuelve Core.");
 		}
+
+		_materiaResponse = materiaResponse;
+
+		CursoID = _materiaResponse.CursoID;
+		CurriculaID = _materiaResponse.CurriculaID;
+		MateriaID = _materiaResponse.MateriaID;
+		Descripcion = _materiaResponse.Descripcion;
+		HorasCatedra = _materiaResponse.HorasCatedra;
 
 		// Nace con un combo que al menos contiene su propio valor, aunque nadie le ajuste el cupo.
 		OfrecerCargasHorariaHasta(5);

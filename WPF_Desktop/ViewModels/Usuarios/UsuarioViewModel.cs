@@ -15,11 +15,11 @@ internal partial class UsuarioViewModel : ObservableObject
 	private readonly ISesionActual _sesion;
 
 	[ObservableProperty]
-	private string _username;
+	private string _username = string.Empty;
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(Iniciales))]
-	private string _nombreCompleto;
+	private string _nombreCompleto = string.Empty;
 
 	/// <summary>
 	/// Los roles de la sesión, por <c>Id</c>. La credencial los muestra con el converter
@@ -75,12 +75,12 @@ internal partial class UsuarioViewModel : ObservableObject
 	/// </summary>
 	private async Task CargarUsuarioCommandExecute()
 	{
-		if (!_sesion.EstaAutenticado)
+		if (!_sesion.EstaAutenticado || _sesion.UsuarioID is not { } usuarioID)
 		{
 			return;
 		}
 
-		var usuario = await _servicioUsuario.BuscarUsuarioPorIDAsync(new UsuarioIDRequest(_sesion.UsuarioID.Value));
+		var usuario = await _servicioUsuario.BuscarUsuarioPorIDAsync(new UsuarioIDRequest(usuarioID));
 
 		Username = usuario.Usuario;
 		NombreCompleto = usuario.NombreCompleto;

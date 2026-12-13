@@ -11,7 +11,7 @@ internal class DateBeforeThanToday : ValidationAttribute
 	public override string FormatErrorMessage(string name) =>
 		"La fecha no puede ser posterior a hoy.";
 
-	protected override ValidationResult IsValid(object objValue, ValidationContext validationContext)
+	protected override ValidationResult? IsValid(object? objValue, ValidationContext validationContext)
 	{
 		var dateValue = objValue as DateTime? ?? new DateTime();
 

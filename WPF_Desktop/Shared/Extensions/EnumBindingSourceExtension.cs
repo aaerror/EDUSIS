@@ -5,7 +5,7 @@ namespace WPF_Desktop.Shared.Extensions;
 
 public class EnumBindingSourceExtension : MarkupExtension
 {
-	private Type _enumType;
+	private Type? _enumType;
 
 	public EnumBindingSourceExtension() { }
 
@@ -14,7 +14,7 @@ public class EnumBindingSourceExtension : MarkupExtension
 		this.EnumType = enumType;
 	}
 
-	public Type EnumType
+	public Type? EnumType
 	{
 		get
 		{
@@ -29,7 +29,7 @@ public class EnumBindingSourceExtension : MarkupExtension
 				{
 					Type enumType = Nullable.GetUnderlyingType(value) ?? value;
 					if (!enumType.IsEnum)
-						throw new ArgumentException("Type must be for an Enum.");
+						throw new ArgumentException("El tipo debe ser un enumerado.", nameof(value));
 				}
 
 				this._enumType = value;
@@ -40,7 +40,7 @@ public class EnumBindingSourceExtension : MarkupExtension
 	public override object ProvideValue(IServiceProvider serviceProvider)
 	{
 		if (null == this._enumType)
-			throw new InvalidOperationException("The EnumType must be specified.");
+			throw new InvalidOperationException("Falta indicar el enumerado (EnumType).");
 
 		Type actualEnumType = Nullable.GetUnderlyingType(this._enumType) ?? this._enumType;
 		Array enumValues = Enum.GetValues(actualEnumType);

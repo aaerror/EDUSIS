@@ -20,7 +20,7 @@ internal sealed record CursoSeleccionado(Guid CursoID, string Grado, string Nive
 
 internal class CursoStore : IEstadoDeSesion
 {
-	public CursoSeleccionado Curso { get; set; }
+	public CursoSeleccionado? Curso { get; set; }
 
 	public void Limpiar() =>
 		Curso = null!;

@@ -7,7 +7,7 @@ namespace WPF_Desktop.ViewModels.Cursos.Curriculas.Materias.SituacionRevista;
 
 internal partial class SituacionRevistaViewModel : ObservableValidator
 {
-	private readonly SituacionRevistaResponse _situacionRevista;
+	private readonly SituacionRevistaResponse? _situacionRevista;
 
 	[ObservableProperty]
 	private Guid _situacionRevistaID = Guid.Empty;
@@ -89,25 +89,27 @@ internal partial class SituacionRevistaViewModel : ObservableValidator
 
 	public SituacionRevistaViewModel(SituacionRevistaResponse situacionRevista)
 	{
-		if (situacionRevista is not null)
+		if (situacionRevista is null)
 		{
-			_situacionRevista = situacionRevista;
-
-			SituacionRevistaID = _situacionRevista.SituacionRevistaID;
-			CatedraID = _situacionRevista.CatedraID;
-			DocenteID = _situacionRevista.DocenteID;
-			Estado = _situacionRevista.Estado;
-			Cargo = _situacionRevista.Cargo;
-			FechaInicio = _situacionRevista.FechaInicio;
-			FechaFin = _situacionRevista.FechaFin;
-			ReemplazaA = _situacionRevista.ReemplazaA;
-			EnFunciones = _situacionRevista.EnFunciones;
-			Vigente = _situacionRevista.Vigente;
-			EsOcupante = _situacionRevista.EsOcupante;
-			ReemplazaADocenteID = _situacionRevista.ReemplazaADocenteID;
-			TieneSuplenteVigente = _situacionRevista.TieneSuplenteVigente;
-			AdmitePasarAInterino = _situacionRevista.AdmitePasarAInterino;
+			throw new ArgumentNullException(nameof(situacionRevista), "No se puede mostrar la situación de revista sin los datos que devuelve Core.");
 		}
+
+		_situacionRevista = situacionRevista;
+
+		SituacionRevistaID = _situacionRevista.SituacionRevistaID;
+		CatedraID = _situacionRevista.CatedraID;
+		DocenteID = _situacionRevista.DocenteID;
+		Estado = _situacionRevista.Estado;
+		Cargo = _situacionRevista.Cargo;
+		FechaInicio = _situacionRevista.FechaInicio;
+		FechaFin = _situacionRevista.FechaFin;
+		ReemplazaA = _situacionRevista.ReemplazaA;
+		EnFunciones = _situacionRevista.EnFunciones;
+		Vigente = _situacionRevista.Vigente;
+		EsOcupante = _situacionRevista.EsOcupante;
+		ReemplazaADocenteID = _situacionRevista.ReemplazaADocenteID;
+		TieneSuplenteVigente = _situacionRevista.TieneSuplenteVigente;
+		AdmitePasarAInterino = _situacionRevista.AdmitePasarAInterino;
 	}
 
 	/// <summary>Instancia de ALTA: el formulario de una designación que todavía no existe.</summary>

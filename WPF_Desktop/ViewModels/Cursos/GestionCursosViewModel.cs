@@ -53,10 +53,10 @@ internal partial class GestionCursosViewModel : ObservableObject
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(NavigationCommand))]
 	[ObservableProperty]
-	private CursoViewModel _curso;
+	private CursoViewModel? _curso;
 
 	[ObservableProperty]
-	private ListCollectionView _listCollection;
+	private ListCollectionView? _listCollection;
 
 	// Mismo cambio que en Curso. Acá hoy no cambia ningún comportamiento, porque ni
 	// CanExecuteEliminarCommandAsync ni el NavigationCommand vigente leen HabilitarCursos; se
@@ -226,6 +226,11 @@ internal partial class GestionCursosViewModel : ObservableObject
 		switch (obj)
 		{
 			case "Curso":
+				if (Curso is null)
+				{
+					break;
+				}
+
 				string curso = $"{Grados.Decir(Curso.Grado)} ({Curso.NivelEducativo})";
 
 				// El texto que había acá era falso en dos frentes desde el 2026-11-06: afirmaba que

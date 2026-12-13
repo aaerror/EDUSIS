@@ -47,18 +47,20 @@ internal partial class AlumnoEncontradoViewModel : ObservableObject
 
 	public AlumnoEncontradoViewModel(PersonaResponse personaResponse)
 	{
-		if (personaResponse is not null)
+		if (personaResponse is null)
 		{
-			_personaResponse = personaResponse;
-
-			PersonaID = _personaResponse.PersonaID;
-			Apellido = _personaResponse.Apellido;
-			Nombre = _personaResponse.Nombre;
-			Documento = _personaResponse.Documento;
-			Sexo = _personaResponse.Sexo;
-			FechaNacimiento = _personaResponse.FechaNacimiento;
-			Nacionalidad = _personaResponse.Nacionalidad;
+			throw new ArgumentNullException(nameof(personaResponse), "No se puede mostrar el alumno encontrado sin los datos que devuelve Core.");
 		}
+
+		_personaResponse = personaResponse;
+
+		PersonaID = _personaResponse.PersonaID;
+		Apellido = _personaResponse.Apellido;
+		Nombre = _personaResponse.Nombre;
+		Documento = _personaResponse.Documento;
+		Sexo = _personaResponse.Sexo;
+		FechaNacimiento = _personaResponse.FechaNacimiento;
+		Nacionalidad = _personaResponse.Nacionalidad;
 	}
 
 	/// <summary>El <c>Response</c> original, para quien necesite pasárselo de vuelta a <c>Core</c>.</summary>

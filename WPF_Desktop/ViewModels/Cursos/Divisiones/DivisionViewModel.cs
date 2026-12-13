@@ -14,7 +14,7 @@ internal partial class DivisionViewModel : ObservableObject
 	private Guid _divisionID = Guid.Empty;
 
 	[ObservableProperty]
-	private string _descripcion;
+	private string _descripcion = string.Empty;
 
 	[ObservableProperty]
 	private Guid? _preceptorID;
@@ -28,15 +28,17 @@ internal partial class DivisionViewModel : ObservableObject
 
 	public DivisionViewModel(DivisionResponse divisionResponse)
 	{
-		if (divisionResponse is not null)
+		if (divisionResponse is null)
 		{
-			_divisionResponse = divisionResponse;
-
-			DivisionID = _divisionResponse.DivisionID;
-			Descripcion = _divisionResponse.Descripcion;
-			PreceptorID = _divisionResponse.PreceptorID;
-			Preceptor = _divisionResponse.Preceptor;
-			Cursantes = _divisionResponse.Cursantes;
+			throw new ArgumentNullException(nameof(divisionResponse), "No se puede mostrar la división sin los datos que devuelve Core.");
 		}
+
+		_divisionResponse = divisionResponse;
+
+		DivisionID = _divisionResponse.DivisionID;
+		Descripcion = _divisionResponse.Descripcion;
+		PreceptorID = _divisionResponse.PreceptorID;
+		Preceptor = _divisionResponse.Preceptor;
+		Cursantes = _divisionResponse.Cursantes;
 	}
 }

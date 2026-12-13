@@ -44,23 +44,25 @@ internal partial class CatedraViewModel : ObservableObject
 
 	public CatedraViewModel(CatedraResponse catedraResponse)
 	{
-		if (catedraResponse is not null)
+		if (catedraResponse is null)
 		{
-			_catedraResponse = catedraResponse;
-
-			CatedraID = _catedraResponse.CatedraID;
-			MateriaID = _catedraResponse.MateriaID;
-			DivisionID = _catedraResponse.DivisionID;
-			CargaHoraria = _catedraResponse.CargaHoraria;
-			HorasAsignadas = _catedraResponse.HorasAsignadas;
-			HorasSinAsignar = _catedraResponse.HorasSinAsignar;
-			DocenteEnFuncionesID = _catedraResponse.DocenteEnFuncionesID;
-
-			// Los nombres los resuelve Core: antes la letra la completaba la pantalla cruzando el
-			// listado de divisiones.
-			Materia = _catedraResponse.Materia;
-			Division = _catedraResponse.Division;
-			DocenteEnFunciones = _catedraResponse.DocenteEnFunciones;
+			throw new ArgumentNullException(nameof(catedraResponse), "No se puede mostrar la cátedra sin los datos que devuelve Core.");
 		}
+
+		_catedraResponse = catedraResponse;
+
+		CatedraID = _catedraResponse.CatedraID;
+		MateriaID = _catedraResponse.MateriaID;
+		DivisionID = _catedraResponse.DivisionID;
+		CargaHoraria = _catedraResponse.CargaHoraria;
+		HorasAsignadas = _catedraResponse.HorasAsignadas;
+		HorasSinAsignar = _catedraResponse.HorasSinAsignar;
+		DocenteEnFuncionesID = _catedraResponse.DocenteEnFuncionesID;
+
+		// Los nombres los resuelve Core: antes la letra la completaba la pantalla cruzando el
+		// listado de divisiones.
+		Materia = _catedraResponse.Materia;
+		Division = _catedraResponse.Division;
+		DocenteEnFunciones = _catedraResponse.DocenteEnFunciones;
 	}
 }

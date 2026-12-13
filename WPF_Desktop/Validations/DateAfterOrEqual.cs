@@ -24,7 +24,7 @@ internal class DateAfterOrEqual : ValidationAttribute
 	/// formulario, y el dominio para la verdad. Acá sólo se compara el orden de dos fechas, y si falta
 	/// alguna no hay nada que comparar.
 	/// </remarks>
-	protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+	protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
 	{
 		if (value is null)
 		{

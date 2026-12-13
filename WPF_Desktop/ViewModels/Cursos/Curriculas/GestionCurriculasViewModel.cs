@@ -65,6 +65,9 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 
 	#region Store
 	private readonly CursoStore _cursoStore;
+
+	/// <summary>El curso del drill-down, leído del store en el constructor.</summary>
+	private readonly CursoSeleccionado _curso;
 	private readonly MateriaStore _materiaStore;
 	#endregion
 
@@ -78,7 +81,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	/// </remarks>
 	private const int MAXIMO_HORAS_POR_MATERIA = 5;
 
-	public string Curso => Grados.DecirCurso(_cursoStore.Curso.Grado, _cursoStore.Curso.NivelEducativo);
+	public string Curso => Grados.DecirCurso(_curso.Grado, _curso.NivelEducativo);
 
 	#region Ocupacion de la curricula
 	/// <remarks>
@@ -192,7 +195,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	[ObservableProperty]
-	private CurriculaViewModel _curricula;
+	private CurriculaViewModel? _curricula;
 
 	/// <summary>
 	/// Elegir una currícula cambia qué se puede hacer con ella; traer sus datos es otra cosa.
@@ -208,7 +211,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	/// La ocupación se pide al final de <see cref="CargarMateriasAsync"/>, en la misma cadena
 	/// esperada. Las dos cosas describen a la misma currícula y se leen juntas.
 	/// </remarks>
-	partial void OnCurriculaChanged(CurriculaViewModel value)
+	partial void OnCurriculaChanged(CurriculaViewModel? value)
 	{
 		OnPropertyChanged(nameof(CurriculaVigente));
 		OnPropertyChanged(nameof(MostrarAvisoSinCupo));
@@ -224,7 +227,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	[ObservableProperty]
-	private MateriaViewModel _materia;
+	private MateriaViewModel? _materia;
 
 	/// <summary>
 	/// Sigue los errores de validación de la materia elegida.
@@ -235,7 +238,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 	/// corregían, así que el botón de guardar quedaba con el estado que tenía al abrir el editor
 	/// —habilitado sobre una materia que ya no era válida, o escondido después de corregirla—.
 	/// </remarks>
-	partial void OnMateriaChanged(MateriaViewModel oldValue, MateriaViewModel newValue)
+	partial void OnMateriaChanged(MateriaViewModel? oldValue, MateriaViewModel? newValue)
 	{
 		if (oldValue is not null)
 		{
@@ -282,6 +285,8 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		_servicioMateria = servicioMateria;
 		_dialogService = dialogService;
 		_cursoStore = cursoStore;
+		_curso = cursoStore.Curso
+			?? throw new ArgumentNullException(nameof(cursoStore), "Error al abrir las materias del curso. Primero debe elegir un curso antes de continuar.");
 		_materiaStore = materiaStore;
 
 		CargarCurriculasCommandAsync = new AsyncRelayCommand(CargarCurriculasAsync);
@@ -326,7 +331,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		Curriculas.Clear();
 		try
 		{
-			var request = new CursoRequest(_cursoStore.Curso.CursoID);
+			var request = new CursoRequest(_curso.CursoID);
 			var response = await _servicioCurricula.ListarCurriculasSegunCursoAsync(request);
 
 			Curriculas = new ObservableCollection<CurriculaViewModel>(response.Select(x => new CurriculaViewModel(x)));
@@ -439,7 +444,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		{
 			try
 			{
-				var request = new ListarMateriasSegunCurriculaRequest(CursoID: _cursoStore.Curso.CursoID,
+				var request = new ListarMateriasSegunCurriculaRequest(CursoID: _curso.CursoID,
 																	  CurriculaID: Curricula.CurriculaID);
 				var response = await _servicioMateria.ListarMateriasSegunCurriculaAsync(request);
 
@@ -484,6 +489,11 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				break;
 
 			case "Catedras":
+				if (Materia is null)
+				{
+					break;
+				}
+
 				_materiaStore.Materia = new MateriaSeleccionada(Materia.CursoID, Materia.MateriaID, Materia.Descripcion);
 				_gestionCatedrasNavigationService.Navigate();
 				break;
@@ -513,6 +523,11 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		switch (obj)
 		{
 			case "Materia":
+				if (Curricula is null)
+				{
+					break;
+				}
+
 				if (string.IsNullOrWhiteSpace(Descripcion))
 				{
 					_dialogService.MostrarAdvertencia("Escribí el nombre de la materia antes de agregarla.", "Falta el nombre de la materia");
@@ -524,7 +539,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				// número que el usuario lee en el diálogo tiene que ser el que sale en el request.
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
 						titulo: $"Agregar {Descripcion} al diseño curricular",
-						mensaje: $"Queda en {Grados.Decir(_cursoStore.Curso.Grado)} de {_cursoStore.Curso.NivelEducativo}. "
+						mensaje: $"Queda en {Grados.Decir(_curso.Grado)} de {_curso.NivelEducativo}. "
 							   + $"Carga horaria: {CargaHoraria} horas cátedra.",
 						verbo: "Agregar materia")))
 				{
@@ -561,6 +576,11 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 
 				break;
 			case "Update":
+				if (Curricula is null || Materia is null)
+				{
+					break;
+				}
+
 				if (_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
 						titulo: $"Guardar los cambios de {Materia.Descripcion}",
 						mensaje: $"Carga horaria: {Materia.HorasCatedra?.ToString() ?? "sin definir"} horas cátedra. "
@@ -649,7 +669,7 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 				{
 					try
 					{
-						var request = new RegistrarCurriculaRequest(CursoID: _cursoStore.Curso.CursoID,
+						var request = new RegistrarCurriculaRequest(CursoID: _curso.CursoID,
 																	FechaInicio: DateTime.Today,
 																	FechaFin: null);
 						await _servicioCurricula.RegistrarCurriculaAsync(request);
@@ -714,6 +734,11 @@ internal partial class GestionCurriculasViewModel : ObservableValidator, IUbicac
 		switch (obj)
 		{
 			case "Materia":
+				if (Curricula is null || Materia is null)
+				{
+					break;
+				}
+
 				// El texto que había acá decía que Core rechazaba la operación con docentes
 				// designados, y no era cierto: el borrado se llevaba las designaciones en cascada y
 				// callaba que las cátedras sin docente se iban con la materia. Ahora la regla la

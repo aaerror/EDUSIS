@@ -7,11 +7,11 @@ namespace WPF_Desktop.Shared.Converters;
 
 public class BooleanConverter<T> : IValueConverter
 {
-	public T FalseValue { get; set; }
-	public T TrueValue { get; set; }
+	public T? FalseValue { get; set; }
+	public T? TrueValue { get; set; }
 
 
-	public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+	public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
 	{
 		return value is null ? FalseValue : ((bool) value ? TrueValue : FalseValue);
 	}

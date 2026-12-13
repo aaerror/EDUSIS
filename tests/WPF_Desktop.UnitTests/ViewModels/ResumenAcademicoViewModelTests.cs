@@ -355,16 +355,14 @@ public class ResumenAcademicoViewModelTests
 		vm.Trayectoria.Select(x => x.Estado).ShouldBe(new[] { "Vigente", "Cerrada" });
 	}
 
+	/// <remarks>
+	/// Core siempre devuelve un resumen; la ficha vacía es <c>Resumen = null</c> en la pantalla que la
+	/// contiene, no un resumen construido sin datos.
+	/// </remarks>
 	[Fact]
-	public void Un_resumen_nulo_no_revienta_y_deja_la_ficha_en_su_estado_vacio()
+	public void Un_resumen_nulo_es_un_error_del_llamador()
 	{
-		var vm = new ResumenAcademicoViewModel(null);
-
-		vm.TieneTrayectoria.ShouldBeFalse();
-		vm.Promedio.ShouldBe("—");
-		vm.PorcentajeAsistencia.ShouldBe("—");
-		vm.Materias.ShouldBeEmpty();
-		vm.Trayectoria.ShouldBeEmpty();
+		Should.Throw<ArgumentNullException>(() => new ResumenAcademicoViewModel(null!));
 	}
 	#endregion
 }

@@ -42,7 +42,7 @@ internal partial class DomicilioViewModel : ObservableValidator
 	private string _pais = string.Empty;
 
 
-	public DomicilioViewModel(DomicilioResponse domicilioResponse)
+	public DomicilioViewModel(DomicilioResponse? domicilioResponse)
 	{
 		if (domicilioResponse is not null)
 		{

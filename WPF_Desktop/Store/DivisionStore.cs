@@ -16,7 +16,7 @@ internal sealed record DivisionSeleccionada(Guid DivisionID, string Descripcion)
 
 internal class DivisionStore : IEstadoDeSesion
 {
-	public DivisionSeleccionada Division { get; set; }
+	public DivisionSeleccionada? Division { get; set; }
 
 	public void Limpiar() =>
 		Division = null!;

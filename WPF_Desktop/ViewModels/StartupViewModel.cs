@@ -33,8 +33,6 @@ internal class StartupViewModel : ObservableObject
 
 	public IRelayCommand NavigationCommand { get; }
 
-	public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
-
 
 	public StartupViewModel(StartupWindowNavigationStore navigationStore, INavigationService<LoginUsuarioViewModel> loginUsuarioNavigationService, INavigationService<RegistrarUsuarioViewModel> registrarUsuarioNavigationService)
 	{

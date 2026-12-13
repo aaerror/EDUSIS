@@ -70,8 +70,11 @@ internal partial class RegistrarCursosViewModel : ObservableValidator, IUbicacio
 	/// delante. Lo que sí hace ahora es decir qué curso quedó creado y volver al listado, que
 	/// es a dónde va el usuario después de un alta: antes se quedaba en el formulario vacío sin
 	/// saber si el curso estaba o no.
+	///
+	/// Sin ejecuciones concurrentes: con ellas el botón seguía habilitado mientras el alta viajaba
+	/// y un doble clic mandaba el mismo curso dos veces.
 	/// </remarks>
-	[RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanExecuteRegistrarCommand))]
+	[RelayCommand(CanExecute = nameof(CanExecuteRegistrarCommand))]
 	private async Task Registrar()
 	{
 		try

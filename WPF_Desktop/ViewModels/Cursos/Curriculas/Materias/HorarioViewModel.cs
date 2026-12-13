@@ -6,13 +6,13 @@ namespace WPF_Desktop.ViewModels.Cursos.Curriculas.Materias;
 
 internal class HorarioViewModel : ObservableObject
 {
-	private readonly HorarioResponse _horarioResponse = null;
+	private readonly HorarioResponse _horarioResponse;
 	private bool _editarHorario = false;
 
-	private string _turno;
+	private string _turno = string.Empty;
 	private string _horaInicio = string.Empty;
 	private string _horaFin = string.Empty;
-	private string _dia;
+	private string _dia = string.Empty;
 	private TimeOnly _horaInicioValor;
 	private int _duracionMinutos;
 
@@ -21,19 +21,21 @@ internal class HorarioViewModel : ObservableObject
 	{
 		EditarHorario = false;
 
-		if (horarioResponse is not null)
+		if (horarioResponse is null)
 		{
-			_horarioResponse = horarioResponse;
-
-			Dia = horarioResponse.Dia;
-			Turno = horarioResponse.Turno;
-			HoraInicio = horarioResponse.HoraInicio.ToString();
-			HoraFin = horarioResponse.HoraFin.ToString();
-
-			// Los dos valores crudos que la grilla NO muestra. Ver el comentario de las propiedades.
-			HoraInicioValor = _horarioResponse.HoraInicio;
-			DuracionMinutos = (int) (_horarioResponse.HoraFin - _horarioResponse.HoraInicio).TotalMinutes;
+			throw new ArgumentNullException(nameof(horarioResponse), "No se puede mostrar el horario sin los datos que devuelve Core.");
 		}
+
+		_horarioResponse = horarioResponse;
+
+		Dia = horarioResponse.Dia;
+		Turno = horarioResponse.Turno;
+		HoraInicio = horarioResponse.HoraInicio.ToString();
+		HoraFin = horarioResponse.HoraFin.ToString();
+
+		// Los dos valores crudos que la grilla NO muestra. Ver el comentario de las propiedades.
+		HoraInicioValor = _horarioResponse.HoraInicio;
+		DuracionMinutos = (int) (_horarioResponse.HoraFin - _horarioResponse.HoraInicio).TotalMinutes;
 	}
 
 	#region Properties

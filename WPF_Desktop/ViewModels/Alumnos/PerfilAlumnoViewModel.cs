@@ -22,8 +22,11 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 
 	private LegajoStore _perfilBuscadoStore;
 
+	/// <summary>El alumno del perfil, tomado del store una vez validado en el constructor.</summary>
+	private readonly Guid _alumnoID;
+
 	[ObservableProperty]
-	private PersonaConDetallesResponse _alumno;
+	private PersonaConDetallesResponse? _alumno;
 
 	/// <summary>
 	/// Qué cursa, su promedio por materia, su asistencia y su trayectoria completa.
@@ -36,7 +39,7 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 	/// espacio.
 	/// </remarks>
 	[ObservableProperty]
-	private ResumenAcademicoViewModel _resumen;
+	private ResumenAcademicoViewModel? _resumen;
 
 	#region Request
 	#endregion
@@ -89,6 +92,8 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 			throw new ArgumentNullException(nameof(perfilBuscadoStore), "Error al ver el perfil del alumno. Primero debe buscar un alumno antes de continuar.");
 		}
 
+		_alumnoID = _perfilBuscadoStore.PersonaID.Value;
+
 		CargarPerfilCommandAsync = new AsyncRelayCommand(CargarPerfilAsync);
 		VolverCommand = new RelayCommand(gestionAlumnosNavigationService.Navigate);
 
@@ -116,8 +121,7 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 	/// </remarks>
 	private async Task CargarPerfilAsync()
 	{
-		// .Value es seguro: el constructor ya rechaza un store sin persona elegida.
-		var request = new PersonaRequest(_perfilBuscadoStore.PersonaID.Value);
+		var request = new PersonaRequest(_alumnoID);
 
 		try
 		{
@@ -158,22 +162,6 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 			_dialogService.MostrarError(ex.Message, "No se pudo cargar la situación académica del alumno");
 		}
 	}
-
-	#region Properties
-	public PersonaConDetallesResponse PersonaConDetalles
-	{
-		get
-		{
-			return _alumno;
-		}
-
-		set
-		{
-			_alumno = value;
-			OnPropertyChanged(nameof(PersonaConDetalles));
-		}
-	}
-	#endregion
 
 	#region CancelarCommand
 	private bool CancelarCommandCanExecute(object? obj) => obj switch
@@ -260,19 +248,25 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 	/// </summary>
 	private async Task GuardarCommandExecute(object? obj)
 	{
+		// Sin perfil cargado no hay bloque abierto, y GuardarCommand no se ofrece.
+		if (Alumno is not { } alumno)
+		{
+			return;
+		}
+
 		switch (obj)
 		{
 			case "Contacto":
 				try
 				{
-					var request = new CambiarContactoRequest(Alumno.PersonaID,
-															 PersonaConDetalles.Telefono,
-															 PersonaConDetalles.Email);
+					var request = new CambiarContactoRequest(alumno.PersonaID,
+															 alumno.Telefono,
+															 alumno.Email);
 					await _servicioAlumno.ActualizarContacto(request);
 
 					HabilitarEditarContacto = false;
 					await CargarPerfilAsync();
-					_dialogService.MostrarInformacion($"Teléfono {PersonaConDetalles.Telefono} y correo {PersonaConDetalles.Email}.", "Contacto guardado");
+					_dialogService.MostrarInformacion($"Teléfono {alumno.Telefono} y correo {alumno.Email}.", "Contacto guardado");
 				}
 				catch (Exception ex)
 				{
@@ -283,19 +277,19 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 			case "Domicilio":
 				try
 				{
-					var request = new CambiarDomicilioRequest(Alumno.PersonaID,
-															  PersonaConDetalles.Calle,
-															  PersonaConDetalles.Altura,
-															  PersonaConDetalles.Vivienda,
-															  PersonaConDetalles.Observacion,
-															  PersonaConDetalles.Localidad,
-															  PersonaConDetalles.Provincia,
-															  PersonaConDetalles.Pais);
+					var request = new CambiarDomicilioRequest(alumno.PersonaID,
+															  alumno.Calle,
+															  alumno.Altura,
+															  alumno.Vivienda,
+															  alumno.Observacion,
+															  alumno.Localidad,
+															  alumno.Provincia,
+															  alumno.Pais);
 					await _servicioAlumno.ActualizarDomicilio(request);
 
 					HabilitarEditarDomicilio = false;
 					await CargarPerfilAsync();
-					_dialogService.MostrarInformacion($"{PersonaConDetalles.Calle} {PersonaConDetalles.Altura}, {PersonaConDetalles.Localidad}.", "Domicilio guardado");
+					_dialogService.MostrarInformacion($"{alumno.Calle} {alumno.Altura}, {alumno.Localidad}.", "Domicilio guardado");
 				}
 				catch (Exception ex)
 				{
@@ -306,16 +300,16 @@ internal partial class PerfilAlumnoViewModel : ObservableValidator, IUbicacion
 			case "Sexo":
 				try
 				{
-					var request = new CambiarSexoRequest(Alumno.PersonaID,
-														 PersonaConDetalles.Apellido,
-														 PersonaConDetalles.Nombre,
-														 PersonaConDetalles.Sexo);
+					var request = new CambiarSexoRequest(alumno.PersonaID,
+														 alumno.Apellido,
+														 alumno.Nombre,
+														 alumno.Sexo);
 
 					await _servicioAlumno.ActualizarSexo(request);
 
 					HabilitarEditarSexo = false;
 					await CargarPerfilAsync();
-					_dialogService.MostrarInformacion($"{PersonaConDetalles.Apellido}, {PersonaConDetalles.Nombre}.", "Datos personales guardados");
+					_dialogService.MostrarInformacion($"{alumno.Apellido}, {alumno.Nombre}.", "Datos personales guardados");
 				}
 				catch (Exception ex)
 				{

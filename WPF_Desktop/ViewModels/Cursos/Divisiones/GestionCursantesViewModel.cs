@@ -67,6 +67,9 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 
 	#region Stores
 	private readonly CursoStore _cursoStore;
+
+	/// <summary>El curso del drill-down, leído del store en el constructor.</summary>
+	private readonly CursoSeleccionado _curso;
 	private readonly DivisionStore _divisionStore;
 	private readonly CicloLectivoStore _cicloLectivoStore;
 	#endregion
@@ -233,6 +236,8 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		_servicioAsistencia = servicioAsistencia;
 		_dialogService = dialogService;
 		_cursoStore = cursoStore;
+		_curso = cursoStore.Curso
+			?? throw new ArgumentNullException(nameof(cursoStore), "Error al abrir los alumnos de la división. Primero debe elegir un curso antes de continuar.");
 		_divisionStore = divisionStore;
 		_cicloLectivoStore = cicloLectivoStore;
 
@@ -269,7 +274,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		Ruta = new[]
 		{
 			Migaja.Contexto("CURSOS"),
-			Migaja.Hacia($"{ Grados.DecirCurso(_cursoStore.Curso.Grado, _cursoStore.Curso.NivelEducativo) } · DIVISIONES", VolverCommand),
+			Migaja.Hacia($"{ Grados.DecirCurso(_curso.Grado, _curso.NivelEducativo) } · DIVISIONES", VolverCommand),
 			Migaja.Actual($"DIVISIÓN { _divisionStore.Division?.Descripcion?.ToUpper() } · ALUMNOS")
 		};
 	}
@@ -364,7 +369,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 	{
 		try
 		{
-			var curriculas = await _servicioCurricula.ListarCurriculasSegunCursoAsync(new CursoRequest(_cursoStore.Curso.CursoID));
+			var curriculas = await _servicioCurricula.ListarCurriculasSegunCursoAsync(new CursoRequest(_curso.CursoID));
 			var vigente = curriculas.FirstOrDefault(x => x.Vigente);
 
 			if (vigente is null)
@@ -401,7 +406,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 	{
 		try
 		{
-			var divisiones = await _servicioDivision.ListarDivisionesAsync(new ListarDivisionesRequest(_cursoStore.Curso.CursoID, CicloLectivo));
+			var divisiones = await _servicioDivision.ListarDivisionesAsync(new ListarDivisionesRequest(_curso.CursoID, CicloLectivo));
 			DivisionesDestino = new ObservableCollection<DivisionViewModel>(divisiones.Select(x => new DivisionViewModel(x)));
 		}
 		catch (Exception ex)
@@ -426,7 +431,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 				return;
 			}
 
-			var request = new BuscarListadoRequest(_cursoStore.Curso.CursoID, _divisionStore.Division.DivisionID, CicloLectivo);
+			var request = new BuscarListadoRequest(_curso.CursoID, _divisionStore.Division.DivisionID, CicloLectivo);
 			var listado = await _servicioCursante.ListarCursantesAsync(request);
 
 			_periodoListado = CicloLectivo;

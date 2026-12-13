@@ -72,5 +72,9 @@
 				</Border>
 			</StackPanel>
 		</Border>
+
+		<components:CargandoComponent Grid.Row="1"
+									  EstaCargando="{ Binding Path=RegistrarCommand.IsRunning }"
+									  Leyenda="REGISTRANDO EL CURSO"/>
 	</Grid>
 </UserControl>

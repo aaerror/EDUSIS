@@ -63,11 +63,11 @@ internal partial class AsistenciasViewModel : ObservableObject
 
 	[NotifyCanExecuteChangedFor(nameof(AbrirPlanillaCommand))]
 	[ObservableProperty]
-	private CursoViewModel _curso;
+	private CursoViewModel? _curso;
 
 	[NotifyCanExecuteChangedFor(nameof(AbrirPlanillaCommand))]
 	[ObservableProperty]
-	private DivisionViewModel _division;
+	private DivisionViewModel? _division;
 
 	/// <summary>
 	/// Aviso al pie del formulario. No lo acompaña un <c>bool</c> de visibilidad: la vista usa
@@ -135,7 +135,7 @@ internal partial class AsistenciasViewModel : ObservableObject
 	/// Elegir un curso recarga sus divisiones. Es el equivalente al paso Cursos → Divisiones, pero
 	/// sin salir de la pantalla: acá el curso no es un destino sino un filtro.
 	/// </summary>
-	partial void OnCursoChanged(CursoViewModel value)
+	partial void OnCursoChanged(CursoViewModel? value)
 	{
 		Division = null;
 		Divisiones.Clear();
@@ -181,6 +181,11 @@ internal partial class AsistenciasViewModel : ObservableObject
 	/// </summary>
 	private void ExecuteAbrirPlanillaCommand()
 	{
+		if (Curso is null || Division is null)
+		{
+			return;
+		}
+
 		_cursoStore.Curso = new CursoSeleccionado(Curso.CursoID, Curso.Grado, Curso.NivelEducativo);
 		_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID, Division.Descripcion);
 

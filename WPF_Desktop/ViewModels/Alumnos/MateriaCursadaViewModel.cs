@@ -72,22 +72,24 @@ internal partial class MateriaCursadaViewModel : ObservableObject
 
 	public MateriaCursadaViewModel(MateriaCursadaResponse materiaResponse)
 	{
-		if (materiaResponse is not null)
+		if (materiaResponse is null)
 		{
-			_materiaResponse = materiaResponse;
-
-			MateriaID = _materiaResponse.MateriaID;
-			Materia = _materiaResponse.Materia;
-			Rendidas = _materiaResponse.Rendidas;
-			AusenciasAExamen = _materiaResponse.AusenciasAExamen;
-			Aprobada = _materiaResponse.Aprobada;
-
-			PrimerCuatrimestre = Formatear(_materiaResponse.PrimerCuatrimestre);
-			SegundoCuatrimestre = Formatear(_materiaResponse.SegundoCuatrimestre);
-			Final = Formatear(_materiaResponse.Final);
-			Recuperacion = Formatear(_materiaResponse.Recuperacion);
-			NotaDeCierre = Formatear(_materiaResponse.NotaDeCierre);
+			throw new ArgumentNullException(nameof(materiaResponse), "No se puede mostrar la materia cursada sin los datos que devuelve Core.");
 		}
+
+		_materiaResponse = materiaResponse;
+
+		MateriaID = _materiaResponse.MateriaID;
+		Materia = _materiaResponse.Materia;
+		Rendidas = _materiaResponse.Rendidas;
+		AusenciasAExamen = _materiaResponse.AusenciasAExamen;
+		Aprobada = _materiaResponse.Aprobada;
+
+		PrimerCuatrimestre = Formatear(_materiaResponse.PrimerCuatrimestre);
+		SegundoCuatrimestre = Formatear(_materiaResponse.SegundoCuatrimestre);
+		Final = Formatear(_materiaResponse.Final);
+		Recuperacion = Formatear(_materiaResponse.Recuperacion);
+		NotaDeCierre = Formatear(_materiaResponse.NotaDeCierre);
 	}
 
 	private static string Formatear(decimal? nota) =>

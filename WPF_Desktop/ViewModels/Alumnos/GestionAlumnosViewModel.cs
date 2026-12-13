@@ -83,11 +83,11 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(NavigationCommand))]
 	[ObservableProperty]
-	private AlumnoEncontradoViewModel _alumnoSeleccionado;
+	private AlumnoEncontradoViewModel? _alumnoSeleccionado;
 
 	/// <summary>Qué cursa, su promedio y su asistencia. Nulo mientras no haya alumno elegido.</summary>
 	[ObservableProperty]
-	private ResumenAcademicoViewModel _resumen;
+	private ResumenAcademicoViewModel? _resumen;
 
 	/// <summary>Cuántas coincidencias hubo. Lo lee el índice arriba de la lista.</summary>
 	[ObservableProperty]
@@ -208,7 +208,7 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 	/// de <c>GestionReportesViewModel.OnCursoChanged</c>, y el comando además expone
 	/// <c>IsRunning</c> para que la ficha pueda mostrar que está cargando.
 	/// </remarks>
-	partial void OnAlumnoSeleccionadoChanged(AlumnoEncontradoViewModel value)
+	partial void OnAlumnoSeleccionadoChanged(AlumnoEncontradoViewModel? value)
 	{
 		Resumen = null;
 
@@ -315,9 +315,14 @@ internal partial class GestionAlumnosViewModel : ObservableValidator
 	/// </remarks>
 	private async Task ExecuteEliminarCommand()
 	{
-		string nombre = AlumnoSeleccionado.NombreCompleto;
-		string documento = AlumnoSeleccionado.Documento;
-		var request = new EliminarAlumnoRequest(AlumnoSeleccionado.PersonaID);
+		if (AlumnoSeleccionado is not { } alumno)
+		{
+			return;
+		}
+
+		string nombre = alumno.NombreCompleto;
+		string documento = alumno.Documento;
+		var request = new EliminarAlumnoRequest(alumno.PersonaID);
 
 		ImpactoEliminacionAlumnoResponse impacto;
 		try

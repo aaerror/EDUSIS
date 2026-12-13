@@ -56,20 +56,22 @@ internal partial class InscripcionHistoricaViewModel : ObservableObject
 
 	public InscripcionHistoricaViewModel(InscripcionHistoricaResponse inscripcionResponse)
 	{
-		if (inscripcionResponse is not null)
+		if (inscripcionResponse is null)
 		{
-			_inscripcionResponse = inscripcionResponse;
-
-			CursanteID = _inscripcionResponse.CursanteID;
-			DivisionID = _inscripcionResponse.DivisionID;
-			Division = _inscripcionResponse.Division;
-			Grado = _inscripcionResponse.Grado;
-			NivelEducativo = _inscripcionResponse.NivelEducativo;
-			CicloLectivo = _inscripcionResponse.CicloLectivo;
-			FechaInicio = _inscripcionResponse.FechaInicio;
-			FechaFin = _inscripcionResponse.FechaFin;
-			EsRecursante = _inscripcionResponse.EsRecursante;
-			EstaActiva = _inscripcionResponse.EstaActiva;
+			throw new ArgumentNullException(nameof(inscripcionResponse), "No se puede mostrar la inscripción sin los datos que devuelve Core.");
 		}
+
+		_inscripcionResponse = inscripcionResponse;
+
+		CursanteID = _inscripcionResponse.CursanteID;
+		DivisionID = _inscripcionResponse.DivisionID;
+		Division = _inscripcionResponse.Division;
+		Grado = _inscripcionResponse.Grado;
+		NivelEducativo = _inscripcionResponse.NivelEducativo;
+		CicloLectivo = _inscripcionResponse.CicloLectivo;
+		FechaInicio = _inscripcionResponse.FechaInicio;
+		FechaFin = _inscripcionResponse.FechaFin;
+		EsRecursante = _inscripcionResponse.EsRecursante;
+		EstaActiva = _inscripcionResponse.EstaActiva;
 	}
 }

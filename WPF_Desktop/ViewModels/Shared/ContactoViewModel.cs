@@ -12,7 +12,7 @@ internal partial class ContactoViewModel : ObservableValidator
 	// rechazaba números distintos de los del dominio.
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
-	private string _telefono;
+	private string _telefono = string.Empty;
 
 	// Sin expresión regular: el formato lo valida Persona al guardar (FormatoEmailInvalidoException).
 	// La que había acá limitaba el TLD a 2–4 caracteres y no admitía "+" en la parte local, así que
@@ -20,10 +20,10 @@ internal partial class ContactoViewModel : ObservableValidator
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe especificar un correo electrónico.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
-	private string _email;
+	private string _email = string.Empty;
 
 
-	public ContactoViewModel(ContactoResponse contactoResponse)
+	public ContactoViewModel(ContactoResponse? contactoResponse)
 	{
 		if (contactoResponse is not null)
 		{

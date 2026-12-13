@@ -17,7 +17,7 @@ internal class LegajoStore : IEstadoDeSesion
 {
 	public Guid? PersonaID { get; set; }
 
-	public string Documento { get; set; }
+	public string? Documento { get; set; }
 
 	/// <summary>
 	/// El más importante de los barridos de <see cref="IEstadoDeSesion"/>: acá queda el alumno o el

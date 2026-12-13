@@ -35,9 +35,11 @@ internal partial class InformacionPersonalViewModel : ObservableValidator
 	[Required(ErrorMessage = "Se debe ingresar la fecha de nacimiento.")]
 	[DateBeforeThanToday]
 	[DataType(DataType.Date, ErrorMessage = "Formato de fecha de nacimiento inválida.")]
+	// Anulable para que el alta arranque con el selector vacío: con DateTime el valor inicial era
+	// 01/01/0001, una fecha válida para [Required] que el dominio recién rechazaba al guardar.
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
-	private DateTime _fechaNacimiento;
+	private DateTime? _fechaNacimiento;
 
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar la nacionalidad.")]
 	[NotifyDataErrorInfo]
@@ -47,7 +49,7 @@ internal partial class InformacionPersonalViewModel : ObservableValidator
 
 	public InformacionPersonalViewModel() { }
 
-	public InformacionPersonalViewModel(DatosPersonalesResponse informacionPersonalResponse)
+	public InformacionPersonalViewModel(DatosPersonalesResponse? informacionPersonalResponse)
 	{
 		if (informacionPersonalResponse is not null)
 		{

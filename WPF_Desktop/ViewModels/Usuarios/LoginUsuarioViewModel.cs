@@ -35,7 +35,7 @@ internal partial class LoginUsuarioViewModel : ObservableValidator
 	[ObservableProperty]
 	[NotifyDataErrorInfo]
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar la clave de acceso para continuar.")]
-	private SecureString _clave;
+	private SecureString? _clave;
 
 	/// <summary>
 	/// Los mensajes de validación vigentes, en una sola cadena para el aviso del formulario.

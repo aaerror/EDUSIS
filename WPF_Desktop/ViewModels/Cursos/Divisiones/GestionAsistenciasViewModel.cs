@@ -523,17 +523,18 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 	/// </remarks>
 	private async Task CargarPlanillaAsync()
 	{
-		if (_divisionStore.Division is null)
+		if (_divisionStore.Division is null || _cursoStore.Curso is null)
 		{
 			return;
 		}
 
+		var cursoID = _cursoStore.Curso.CursoID;
 		var divisionID = _divisionStore.Division.DivisionID;
 
-		await CargarDivisionAsync(divisionID);
+		await CargarDivisionAsync(cursoID, divisionID);
 
 		// Se pide siempre: alimenta los nombres de la grilla y la lista de incorporables.
-		var cursantes = await _servicioCursante.ListarCursantesAsync(new BuscarListadoRequest(CursoID: _cursoStore.Curso.CursoID,
+		var cursantes = await _servicioCursante.ListarCursantesAsync(new BuscarListadoRequest(CursoID: cursoID,
 																							  DivisionID: divisionID,
 																							  Periodo: _cicloLectivoStore.CicloLectivo));
 
@@ -598,9 +599,9 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 	/// <see cref="IServicioDivision"/>: se lista el curso y se busca la división del drill-down,
 	/// que es exactamente lo que hace <c>GestionCatedrasViewModel</c> para resolver las letras.
 	/// </summary>
-	private async Task CargarDivisionAsync(Guid divisionID)
+	private async Task CargarDivisionAsync(Guid cursoID, Guid divisionID)
 	{
-		var divisiones = await _servicioDivision.ListarDivisionesAsync(new ListarDivisionesRequest(CursoID: _cursoStore.Curso.CursoID,
+		var divisiones = await _servicioDivision.ListarDivisionesAsync(new ListarDivisionesRequest(CursoID: cursoID,
 																								   CicloLectivo: _cicloLectivoStore.CicloLectivo));
 
 		var division = divisiones.FirstOrDefault(d => d.DivisionID.Equals(divisionID));
@@ -1039,7 +1040,7 @@ internal partial class GestionAsistenciasViewModel : ObservableObject, IUbicacio
 	{
 		try
 		{
-			if (_divisionStore.Division is null)
+			if (_divisionStore.Division is null || _cursoStore.Curso is null)
 			{
 				return;
 			}

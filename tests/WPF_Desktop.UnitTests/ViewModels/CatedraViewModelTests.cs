@@ -121,19 +121,8 @@ public class CatedraViewModelTests
 
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public void Un_response_nulo_no_lanza_y_deja_los_valores_por_defecto()
+	public void Un_response_nulo_es_un_error_del_llamador()
 	{
-		CatedraViewModel? viewModel = null;
-
-		Should.NotThrow(() => viewModel = new CatedraViewModel(null!));
-
-		viewModel!.CatedraID.ShouldBe(Guid.Empty);
-		viewModel.MateriaID.ShouldBe(Guid.Empty);
-		viewModel.DivisionID.ShouldBe(Guid.Empty);
-		// Sin response no hay carga horaria que mostrar, y eso es nulo, no cero: cero sería afirmar
-		// que la cátedra tiene cero horas. Es el valor por defecto de int? y acá es el correcto.
-		viewModel.CargaHoraria.ShouldBeNull();
-		viewModel.DocenteEnFuncionesID.ShouldBeNull();
-		viewModel.Division.ShouldBe(string.Empty);
+		Should.Throw<ArgumentNullException>(() => new CatedraViewModel(null!));
 	}
 }

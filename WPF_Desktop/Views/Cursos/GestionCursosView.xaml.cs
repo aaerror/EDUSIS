@@ -11,7 +11,10 @@ public partial class GestionCursosView : UserControl
 
 	private void DataGridCursos_Loaded(object sender, System.Windows.RoutedEventArgs e)
 	{
-		var materiasDG = sender as DataGrid;
+		if (sender is not DataGrid materiasDG)
+		{
+			return;
+		}
 
 		if (materiasDG.IsEnabled)
 		{

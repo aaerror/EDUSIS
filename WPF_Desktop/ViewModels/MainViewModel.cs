@@ -56,7 +56,7 @@ internal partial class MainViewModel : ObservableRecipient
 	private string _seccionActual = string.Empty;
 
 	[ObservableProperty]
-	private UsuarioViewModel _usuarioViewModel;
+	private UsuarioViewModel? _usuarioViewModel;
 
 	#region Commands
 	public IRelayCommand GestionDocentesCommand { get; }
