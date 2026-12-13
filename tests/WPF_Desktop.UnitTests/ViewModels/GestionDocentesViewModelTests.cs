@@ -54,6 +54,113 @@ public class GestionDocentesViewModelTests
 		new(Guid.NewGuid(), $"Docente {legajo}", "30111222", "20301112229", legajo, DateTime.Today.AddYears(-2),
 			activo ? null : DateTime.Today, activo);
 
+	private static LegajoDocenteResponse ConPuestos(string legajo, string nombre, string cuil, bool enLicencia, params (string Posicion, string Estado)[] puestos) =>
+		new(Guid.NewGuid(), nombre, cuil.Substring(2, 8), cuil, legajo, DateTime.Today.AddYears(-2), null, true,
+			puestos.Select(x => new PuestoEnIndiceResponse(x.Posicion, x.Estado)).ToList(), enLicencia);
+
+	private static IReadOnlyList<string> Visibles(GestionDocentesViewModel viewModel) =>
+		viewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Select(x => x.Legajo).ToList();
+
+	#region Índice (filtro, orden y lista vacía)
+	[Fact]
+	public async Task El_filtro_encuentra_por_CUIL_con_o_sin_guiones()
+	{
+		var contexto = new Contexto();
+		await contexto.CargarAsync(
+			ConPuestos("100001", "Luna, Ana", "27301112224", false),
+			ConPuestos("100002", "Sol, Juan", "20288877763", false));
+
+		contexto.ViewModel.Termino = "27-30111222-4";
+
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001" });
+	}
+
+	/// <summary>
+	/// Posición y estado se cumplen en el mismo puesto: el profesor en ejercicio que espera un cargo
+	/// de preceptor no es un "profesor pendiente".
+	/// </summary>
+	[Fact]
+	public async Task Posicion_y_estado_se_cumplen_en_el_mismo_puesto()
+	{
+		var contexto = new Contexto();
+		await contexto.CargarAsync(
+			ConPuestos("100001", "Luna, Ana", "27301112224", false, ("Profesor", "Activo"), ("Preceptor", "Pendiente")),
+			ConPuestos("100002", "Sol, Juan", "20288877763", false, ("Profesor", "Pendiente")));
+
+		contexto.ViewModel.PosicionFiltrada = "Profesor";
+		contexto.ViewModel.EstadoFiltrado = GestionDocentesViewModel.PENDIENTE;
+
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002" });
+
+		contexto.ViewModel.PosicionFiltrada = GestionDocentesViewModel.TODAS;
+
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001", "100002" }, ignoreOrder: true);
+	}
+
+	[Fact]
+	public async Task La_fila_marca_la_licencia_en_curso_y_el_puesto_pendiente()
+	{
+		var contexto = new Contexto();
+		await contexto.CargarAsync(ConPuestos("100001", "Luna, Ana", "27301112224", true, ("Profesor", "Activo"), ("Preceptor", "Pendiente")));
+
+		var fila = contexto.ViewModel.LegajosDocentes.ShouldHaveSingleItem();
+		fila.EnLicencia.ShouldBeTrue();
+		fila.TienePuestoPendiente.ShouldBeTrue();
+		fila.Posiciones.ShouldBe("Profesor, Preceptor");
+	}
+
+	[Fact]
+	public async Task El_encabezado_ordena_y_un_segundo_clic_invierte_el_sentido()
+	{
+		var contexto = new Contexto();
+		await contexto.CargarAsync(
+			ConPuestos("100002", "Abal, Ana", "27301112224", false),
+			ConPuestos("100001", "Zárate, Juan", "20288877763", false));
+
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002", "100001" });
+		contexto.ViewModel.EncabezadoDocente.ShouldBe("DOCENTE ▲");
+
+		contexto.ViewModel.OrdenarCommand.Execute(GestionDocentesViewModel.ORDEN_LEGAJO);
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001", "100002" });
+		contexto.ViewModel.EncabezadoLegajo.ShouldBe("LEGAJO ▲");
+		contexto.ViewModel.EncabezadoDocente.ShouldBe("DOCENTE");
+
+		contexto.ViewModel.OrdenarCommand.Execute(GestionDocentesViewModel.ORDEN_LEGAJO);
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002", "100001" });
+		contexto.ViewModel.EncabezadoLegajo.ShouldBe("LEGAJO ▼");
+	}
+
+	/// <remarks>
+	/// Regresión: la lista vacía decía "no coincide con el filtro" aunque no hubiera ningún docente.
+	/// </remarks>
+	[Fact]
+	public async Task La_lista_vacia_distingue_que_no_hay_docentes_de_que_nada_coincide()
+	{
+		var vacio = new Contexto();
+		await vacio.CargarAsync();
+		vacio.ViewModel.MensajeListaVacia.ShouldBe("Todavía no hay docentes registrados.");
+
+		var conDocentes = new Contexto();
+		await conDocentes.CargarAsync(ConPuestos("100001", "Luna, Ana", "27301112224", false));
+		conDocentes.ViewModel.Termino = "zzz";
+		conDocentes.ViewModel.MensajeListaVacia.ShouldBe("Ningún docente coincide con el filtro.");
+	}
+
+	[Fact]
+	public async Task Limpiar_el_filtro_solo_se_ofrece_con_texto_y_lo_vacia()
+	{
+		var contexto = new Contexto();
+		await contexto.CargarAsync(ConPuestos("100001", "Luna, Ana", "27301112224", false));
+
+		contexto.ViewModel.LimpiarFiltroCommand.CanExecute(null).ShouldBeFalse();
+		contexto.ViewModel.Termino = "zzz";
+		contexto.ViewModel.LimpiarFiltroCommand.Execute(null);
+
+		contexto.ViewModel.Termino.ShouldBeEmpty();
+		Visibles(contexto.ViewModel).ShouldHaveSingleItem();
+	}
+	#endregion
+
 	private static ImpactoDesafectacionDocenteResponse Impacto(int divisiones = 0) =>
 		new(DesignacionesVigentes: 0, DivisionesACargo: divisiones, EsElUltimoAdministrador: false,
 			PuestosActivos: 1, PuestosPendientes: 0, LicenciasPendientes: 0, LicenciasEnCurso: 0);

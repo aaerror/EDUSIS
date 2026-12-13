@@ -49,7 +49,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -94,7 +94,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -160,7 +160,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -217,24 +217,21 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	{
 		try
 		{
-			var docentes = await _unitOfWork.Docentes.BuscarTodosAsync();
+			var docentes = await _unitOfWork.Docentes.BuscarLegajosAsync(soloActivos: false);
+			var licencias = await _unitOfWork.Licencias.BuscarAprobadasDeDocentesAsync(docentes.Where(x => x.Activo).Select(x => x.Id));
+
+			var enLicencia = licencias
+				.Where(x => x.EstaActiva())
+				.Select(x => x.DocenteID)
+				.ToHashSet();
 
 			return docentes
-				.Select(x =>
-					new LegajoDocenteResponse(
-						DocenteID: x.Id,
-						NombreCompleto: x.DatosPersonales.NombreCompleto(),
-						DNI: x.DatosPersonales.Documento,
-						CUIL: x.CUIL,
-						Legajo: x.Legajo,
-						FechaInicio: x.Periodo.FechaInicio,
-						FechaFin: x.Periodo.FechaFin,
-						Activo: x.Activo))
+				.Select(x => ALegajoDocenteResponse(x, enLicencia.Contains(x.Id)))
 				.ToList();
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
+			_logger.LogDebug($"Excepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -273,7 +270,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
+			_logger.LogDebug($"Excepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -282,26 +279,17 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	{
 		try
 		{
-			var docentes = await _unitOfWork.Docentes.BuscarActivosAsync();
+			var docentes = await _unitOfWork.Docentes.BuscarLegajosAsync(soloActivos: true);
 
 			_logger.LogInformation($"Se encontraron {docentes.Count()} docentes activos.");
 
 			return docentes
-				.Select(x =>
-					new LegajoDocenteResponse(
-						DocenteID: x.Id,
-						NombreCompleto: x.DatosPersonales.NombreCompleto(),
-						DNI: x.DatosPersonales.Documento,
-						CUIL: x.CUIL,
-						Legajo: x.Legajo,
-						FechaInicio: x.Periodo.FechaInicio,
-						FechaFin: x.Periodo.FechaFin,
-						Activo: x.Activo))
+				.Select(ALegajoDocenteResponse)
 				.ToList();
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
+			_logger.LogDebug($"Excepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -317,21 +305,12 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_logger.LogInformation(log);
 
 			return docentes
-				.Select(x =>
-					new LegajoDocenteResponse(
-						DocenteID: x.Id,
-						NombreCompleto: x.DatosPersonales.NombreCompleto(),
-						DNI: x.DatosPersonales.Documento,
-						CUIL: x.CUIL,
-						Legajo: x.Legajo,
-						FechaInicio: x.Periodo.FechaInicio,
-						FechaFin: x.Periodo.FechaFin,
-						Activo: x.Activo))
+				.Select(ALegajoDocenteResponse)
 				.ToList();
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -340,27 +319,21 @@ internal class ServicioDocente : IServicio, IServicioDocente
 	{
 		try
 		{
-			var preceptores = await _unitOfWork.Docentes
-				.BuscarSegunPosicionAsync(Posicion.Preceptor);
+			// El repositorio filtra por estado del puesto; la vigencia y que el docente siga activo las
+			// decide el dominio.
+			var preceptores = (await _unitOfWork.Docentes.BuscarSegunPosicionAsync(Posicion.Preceptor))
+				.Where(x => x.EjercePosicion(Posicion.Preceptor))
+				.ToList();
 
 			_logger.LogInformation($"Se encontraron {preceptores.Count()} preceptores activos.");
 
 			return preceptores
-				.Select(x =>
-					new LegajoDocenteResponse(
-						DocenteID: x.Id,
-						NombreCompleto: x.DatosPersonales.NombreCompleto(),
-						DNI: x.DatosPersonales.Documento,
-						CUIL: x.CUIL,
-						Legajo: x.Legajo,
-						FechaInicio: x.Periodo.FechaInicio,
-						FechaFin: x.Periodo.FechaFin,
-						Activo: x.Activo))
+				.Select(ALegajoDocenteResponse)
 				.ToList();
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"Excepción generada: {ex.Message}\n");
+			_logger.LogDebug($"Excepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -371,24 +344,16 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		{
 			var docente = await BuscarDocentePorIDAsync(request.DocenteID);
 
-			return new LegajoDocenteResponse(
-				DocenteID: docente.Id,
-				NombreCompleto: docente.DatosPersonales.NombreCompleto(),
-				DNI: docente.DatosPersonales.Documento,
-				CUIL: docente.CUIL,
-				Legajo: docente.Legajo,
-				FechaInicio: docente.Periodo.FechaInicio,
-				FechaFin: docente.Periodo.FechaFin,
-				Activo: docente.Activo);
+			return ALegajoDocenteResponse(docente);
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
 
-	public async Task RegistrarDocenteAsync(RegistrarDocenteRequest request)
+	public async Task<Guid> RegistrarDocenteAsync(RegistrarDocenteRequest request)
 	{
 		try
 		{
@@ -459,10 +424,12 @@ internal class ServicioDocente : IServicio, IServicioDocente
 
 			await _unitOfWork.Docentes.AgregarAsync(nuevoDocente);
 			await _unitOfWork.GuardarCambiosAsync();
+
+			return nuevoDocente.Id;
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -486,7 +453,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -518,7 +485,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -545,7 +512,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -592,7 +559,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -657,7 +624,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -680,7 +647,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -733,7 +700,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -841,7 +808,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -890,7 +857,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -917,7 +884,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -941,7 +908,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -965,7 +932,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -988,7 +955,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -1035,7 +1002,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -1059,9 +1026,33 @@ internal class ServicioDocente : IServicio, IServicioDocente
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
+	#endregion
+
+	#region Proyecciones
+	private static LegajoDocenteResponse ALegajoDocenteResponse(Docente docente) =>
+		ALegajoDocenteResponse(docente, enLicencia: false);
+
+	private static LegajoDocenteResponse ALegajoDocenteResponse(Docente docente, bool enLicencia) =>
+		new(DocenteID: docente.Id,
+			NombreCompleto: docente.DatosPersonales.NombreCompleto(),
+			DNI: docente.DatosPersonales.Documento,
+			CUIL: docente.CUIL,
+			Legajo: docente.Legajo,
+			FechaInicio: docente.Periodo.FechaInicio,
+			FechaFin: docente.Periodo.FechaFin,
+			Activo: docente.Activo,
+			Puestos: PuestosEnIndice(docente),
+			EnLicencia: enLicencia);
+
+	// Un puesto pendiente se lista aunque su inicio sea futuro: es lo que el índice marca para atender.
+	private static IReadOnlyCollection<PuestoEnIndiceResponse> PuestosEnIndice(Docente docente) =>
+		docente.Puestos
+			.Where(x => x.EstaEnEjercicio() || x.EstaPendienteDeActivar() || x.EstaPendienteAFuturo())
+			.Select(x => new PuestoEnIndiceResponse(x.Posicion.ToString(), x.Estado.ToString()))
+			.ToList();
 	#endregion
 }

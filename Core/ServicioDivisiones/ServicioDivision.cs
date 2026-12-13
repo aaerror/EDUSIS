@@ -43,16 +43,20 @@ internal class ServicioDivision : IServicio, IServicioDivision
 			var cicloLectivo = CicloLectivo.Crear(request.CicloLectivo);
 			var divisiones = await _unitOfWork.Divisiones.DivisionesDelCursoAsync(request.CursoID);
 
+			// Una sola lectura de nombres para todos los preceptores, y no un docente con sus puestos
+			// por división.
+			var preceptores = await _unitOfWork.Docentes.NombresAsync(
+				divisiones.Where(x => x.Preceptor is not null).Select(x => x.Preceptor!.Value));
+
 			var respuesta = new List<DivisionResponse>();
 			foreach (var division in divisiones)
 			{
 				var cantidadCursantes = await _unitOfWork.Cursantes.ContarCursantesDeDivisionAsync(division.Id, cicloLectivo);
 
 				string? preceptor = null;
-				if (division.Preceptor is not null)
+				if (division.Preceptor is { } preceptorID)
 				{
-					var docente = await _unitOfWork.Docentes.BuscarPorIDAsync(division.Preceptor.Value);
-					preceptor = docente?.DatosPersonales.NombreCompleto();
+					preceptor = preceptores.GetValueOrDefault(preceptorID);
 				}
 
 				respuesta.Add(new DivisionResponse(
@@ -67,7 +71,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -96,7 +100,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -132,7 +136,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -224,7 +228,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -272,7 +276,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -361,7 +365,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -520,7 +524,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -554,7 +558,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -580,7 +584,7 @@ internal class ServicioDivision : IServicio, IServicioDivision
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}

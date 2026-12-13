@@ -9,6 +9,7 @@
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 mc:Ignorable="d"
+			 Loaded="AlCargar"
 			 shared:CargaDePantalla.Comando="{ Binding Path=CargarCommandAsync }">
 	<!--
 		ÍNDICE + FICHA.
@@ -159,7 +160,7 @@
 		<Border Grid.Row="2" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
 			<Grid>
 				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="360"/>
+					<ColumnDefinition Width="430"/>
 					<ColumnDefinition Width="Auto"/>
 					<ColumnDefinition Width="*"/>
 				</Grid.ColumnDefinitions>
@@ -172,11 +173,18 @@
 					</Grid.RowDefinitions>
 
 					<StackPanel Grid.Row="0" Margin="16 16 16 12">
+						<!-- Escape limpia el texto sin tener que seleccionarlo y borrarlo. -->
 						<Grid>
-							<TextBox Tag="Filtrar por nombre, legajo o DNI"
-									 Text="{ Binding Path=SearchedText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+							<TextBox x:Name="CampoTermino"
+									 AutomationProperties.Name="Filtrar docentes"
+									 Tag="Filtrar por nombre, legajo, DNI o CUIL"
+									 Text="{ Binding Path=Termino, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 									 Padding="34 0 11 0"
-									 Style="{ StaticResource ResourceKey=Txb.Campo }"/>
+									 Style="{ StaticResource ResourceKey=Txb.Campo }">
+								<TextBox.InputBindings>
+									<KeyBinding Key="Escape" Command="{ Binding Path=LimpiarFiltroCommand }"/>
+								</TextBox.InputBindings>
+							</TextBox>
 							<fa:IconBlock Foreground="{ StaticResource ResourceKey=TintaTenue }"
 										  FontSize="12"
 										  HorizontalAlignment="Left"
@@ -189,6 +197,32 @@
 							Los desafectados se cargan siempre y se filtran acá: antes desaparecían
 							de la pantalla y no había cómo consultarlos ni reactivarlos.
 						-->
+						<!-- Posición y estado se cumplen en un mismo puesto. -->
+						<Grid Margin="0 10 0 0">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="12"/>
+								<ColumnDefinition Width="*"/>
+							</Grid.ColumnDefinitions>
+							<StackPanel Grid.Column="0">
+								<Label Content="Posición"
+									   Style="{ StaticResource ResourceKey=Lbl.Campo }"
+									   Target="{ Binding ElementName=FiltroPosicion }"/>
+								<ComboBox x:Name="FiltroPosicion"
+										  ItemsSource="{ Binding Path=OpcionesDePosicion, Mode=OneTime }"
+										  SelectedItem="{ Binding Path=PosicionFiltrada, Mode=TwoWay }"
+										  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
+							</StackPanel>
+							<StackPanel Grid.Column="2">
+								<Label Content="Estado del puesto"
+									   Style="{ StaticResource ResourceKey=Lbl.Campo }"
+									   Target="{ Binding ElementName=FiltroEstado }"/>
+								<ComboBox x:Name="FiltroEstado"
+										  ItemsSource="{ Binding Path=OpcionesDeEstado, Mode=OneTime }"
+										  SelectedItem="{ Binding Path=EstadoFiltrado, Mode=TwoWay }"
+										  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
+							</StackPanel>
+						</Grid>
 						<CheckBox Content="Mostrar desafectados"
 								  IsChecked="{ Binding Path=MostrarDesafectados, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 								  Margin="2 10 0 0"
@@ -198,15 +232,34 @@
 								   Text="{ Binding Path=Resumen }"/>
 					</StackPanel>
 
+					<!--
+						Enter o doble clic abren el perfil del elegido, como el botón "Perfil" de
+						la ficha. Los encabezados ordenan: otro clic invierte el sentido.
+					-->
 					<ListView Grid.Row="1"
+							  AutomationProperties.Name="Docentes"
 							  ItemsSource="{ Binding Path=DocentesFiltrados }"
 							  SelectedItem="{ Binding Path=LegajoDocenteSeleccionado, Mode=TwoWay }"
 							  Style="{ StaticResource ResourceKey=Lista.Indice }"
-							  Tag="No hay docentes que coincidan con el filtro.">
+							  Tag="{ Binding Path=MensajeListaVacia, Mode=OneWay }">
+						<ListView.InputBindings>
+							<KeyBinding Key="Return"
+										Command="{ Binding Path=NavigationCommand }"
+										CommandParameter="Perfil"/>
+							<MouseBinding Gesture="LeftDoubleClick"
+										  Command="{ Binding Path=NavigationCommand }"
+										  CommandParameter="Perfil"/>
+						</ListView.InputBindings>
 						<ListView.View>
 							<GridView AllowsColumnReorder="False">
 								<GridView.Columns>
-									<GridViewColumn Header="LEGAJO" Width="86">
+									<GridViewColumn Width="80">
+										<GridViewColumn.Header>
+											<GridViewColumnHeader Command="{ Binding Path=OrdenarCommand }"
+																  CommandParameter="Legajo"
+																  Content="{ Binding Path=EncabezadoLegajo }"
+																  ToolTip="Ordenar por legajo"/>
+										</GridViewColumn.Header>
 										<GridViewColumn.CellTemplate>
 											<DataTemplate>
 												<TextBlock Style="{ StaticResource ResourceKey=Txt.Dato }"
@@ -214,12 +267,48 @@
 											</DataTemplate>
 										</GridViewColumn.CellTemplate>
 									</GridViewColumn>
-									<GridViewColumn Header="DOCENTE" Width="240">
+									<GridViewColumn Width="200">
+										<GridViewColumn.Header>
+											<GridViewColumnHeader Command="{ Binding Path=OrdenarCommand }"
+																  CommandParameter="Docente"
+																  Content="{ Binding Path=EncabezadoDocente }"
+																  ToolTip="Ordenar por apellido"/>
+										</GridViewColumn.Header>
 										<GridViewColumn.CellTemplate>
 											<DataTemplate>
-												<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
-														   Text="{ Binding Path=NombreCompleto, TargetNullValue='Sin datos' }"
-														   TextTrimming="CharacterEllipsis"/>
+												<StackPanel>
+													<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
+															   Text="{ Binding Path=NombreCompleto, TargetNullValue='Sin datos' }"
+															   TextTrimming="CharacterEllipsis"/>
+													<TextBlock Style="{ StaticResource ResourceKey=Txt.Detalle }"
+															   Text="{ Binding Path=Posiciones, Mode=OneTime }"
+															   TextTrimming="CharacterEllipsis"
+															   Visibility="{ Binding Path=Posiciones, Mode=OneTime, Converter={ StaticResource ResourceKey=visibleSiHayTexto } }"/>
+												</StackPanel>
+											</DataTemplate>
+										</GridViewColumn.CellTemplate>
+									</GridViewColumn>
+									<!-- Lo que pide atención en la fila, sin abrir la ficha. -->
+									<GridViewColumn Header="SITUACIÓN" Width="110">
+										<GridViewColumn.CellTemplate>
+											<DataTemplate>
+												<WrapPanel>
+													<Border Margin="0 0 4 2"
+															Style="{ StaticResource ResourceKey=Insignia.Alerta }"
+															Visibility="{ Binding Path=EstaActivo, Mode=OneTime, Converter={ StaticResource ResourceKey=visibilidadInversa } }">
+														<TextBlock Style="{ StaticResource ResourceKey=Txt.Insignia }" Text="DESAFECTADO"/>
+													</Border>
+													<Border Margin="0 0 4 2"
+															Style="{ StaticResource ResourceKey=Insignia.Info }"
+															Visibility="{ Binding Path=EnLicencia, Mode=OneTime, Converter={ StaticResource ResourceKey=visibilidad } }">
+														<TextBlock Style="{ StaticResource ResourceKey=Txt.Insignia }" Text="EN LICENCIA"/>
+													</Border>
+													<Border Margin="0 0 4 2"
+															Style="{ StaticResource ResourceKey=Insignia.Aviso }"
+															Visibility="{ Binding Path=TienePuestoPendiente, Mode=OneTime, Converter={ StaticResource ResourceKey=visibilidad } }">
+														<TextBlock Style="{ StaticResource ResourceKey=Txt.Insignia }" Text="PENDIENTE"/>
+													</Border>
+												</WrapPanel>
 											</DataTemplate>
 										</GridViewColumn.CellTemplate>
 									</GridViewColumn>

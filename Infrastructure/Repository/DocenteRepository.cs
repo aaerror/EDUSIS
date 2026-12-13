@@ -14,12 +14,50 @@ internal class DocenteRepository : PersonaRepository<Docente>, IDocenteRepositor
 	protected override IQueryable<Docente> Consulta() =>
 		_context.Docentes.Include(x => x.Puestos);
 
-	public async Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string nombreCompleto) =>
-		await Consulta()
-			.Where(x =>
-				EF.Functions.Like(x.DatosPersonales.Nombre.Trim().ToLower(), $"%{nombreCompleto.Trim().ToLower()}%") ||
-				EF.Functions.Like(x.DatosPersonales.Apellido.Trim().ToLower(), $"%{nombreCompleto.Trim().ToLower()}%"))
+	public async Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string termino)
+	{
+		var texto = termino.Trim();
+		var consulta = _context.Docentes.AsNoTracking();
+
+		// Legajo y DNI son sólo dígitos y un nombre nunca los tiene: no hace falta combinar los dos
+		// criterios en la misma consulta.
+		if (texto.Length > 0 && texto.All(char.IsDigit))
+		{
+			consulta = consulta.Where(x => x.Legajo == texto || x.DatosPersonales.Documento == texto);
+		}
+		else
+		{
+			// Cada palabra restringe: "Juan Pérez" exige "Juan" y "Pérez", cada una en el nombre o en
+			// el apellido, y no la frase entera en uno de los dos.
+			foreach (var palabra in texto.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+			{
+				var patron = $"%{EscaparLike(palabra)}%";
+				consulta = consulta.Where(x =>
+					EF.Functions.Like(x.DatosPersonales.Nombre, patron, ESCAPE_LIKE) ||
+					EF.Functions.Like(x.DatosPersonales.Apellido, patron, ESCAPE_LIKE));
+			}
+		}
+
+		return await consulta
+			.OrderBy(x => x.DatosPersonales.Apellido)
+			.ThenBy(x => x.DatosPersonales.Nombre)
 			.ToListAsync();
+	}
+
+	public async Task<IReadOnlyCollection<Docente>> BuscarLegajosAsync(bool soloActivos) =>
+		await Consulta()
+			.AsNoTracking()
+			.Where(x => !soloActivos || x.Periodo.FechaFin == null)
+			.ToListAsync();
+
+	private const string ESCAPE_LIKE = "\\";
+
+	// Un "%", un "_" o un "[" escritos por el usuario son texto, no comodines.
+	private static string EscaparLike(string texto) =>
+		texto.Replace(ESCAPE_LIKE, ESCAPE_LIKE + ESCAPE_LIKE)
+			 .Replace("%", ESCAPE_LIKE + "%")
+			 .Replace("_", ESCAPE_LIKE + "_")
+			 .Replace("[", ESCAPE_LIKE + "[");
 
 	public async Task<IReadOnlyCollection<Docente>> BuscarActivosAsync() =>
 		await Consulta().Where(x => x.Periodo.FechaFin == null).ToListAsync();

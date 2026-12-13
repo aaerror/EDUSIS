@@ -16,7 +16,8 @@ public interface IServicioDocente
 	Task<AlertasDocentesResponse> ConsultarAlertasDocentesAsync();
 
 	Task<LegajoDocenteResponse> MostrarLegajoDocenteAsync(DocenteIDRequest request);
-	Task RegistrarDocenteAsync(RegistrarDocenteRequest request);
+	/// <returns>El identificador del docente registrado, para que la pantalla abra su ficha.</returns>
+	Task<Guid> RegistrarDocenteAsync(RegistrarDocenteRequest request);
 	Task ActualizarContacto(CambiarContactoRequest request);
 	Task ActualizarDomicilio(CambiarDomicilioRequest request);
 	Task ActualizarSexo(CambiarSexoRequest request);

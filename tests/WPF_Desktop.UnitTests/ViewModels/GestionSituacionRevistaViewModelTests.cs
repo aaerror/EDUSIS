@@ -57,7 +57,8 @@ public class GestionSituacionRevistaViewModelTests
 
 		public GestionSituacionRevistaViewModel ViewModel { get; }
 
-		public Contexto()
+		/// <param name="designacion">El docente que se viene a designar desde su ficha, si lo hay.</param>
+		public Contexto(DesignacionStore? designacion = null)
 		{
 			MateriaStore.Materia = new MateriaSeleccionada(Guid.NewGuid(), Guid.NewGuid(), "Matematica");
 			CatedraStore.Catedra = CatedraID;
@@ -75,7 +76,8 @@ public class GestionSituacionRevistaViewModelTests
 															 MateriaStore,
 															 CatedraStore,
 															 BuscarContextoStore,
-															 Mensajero, new SesionFalsa());
+															 Mensajero, new SesionFalsa(),
+															 designacion ?? new DesignacionStore());
 		}
 
 		/// <remarks>
@@ -151,8 +153,7 @@ public class GestionSituacionRevistaViewModelTests
 		/// <summary>Elige un docente de la busqueda y abre el formulario de alta (lo que hace <c>SeleccionarCommand</c>).</summary>
 		public SituacionRevistaViewModel PrepararAlta(string cargo, bool enFunciones = false)
 		{
-			var docente = new LegajoDocenteResponse(Guid.NewGuid(), "Perez Juan", "30111222", "20301112223", "L-2", DateTime.Today.AddYears(-1), null, true);
-			ViewModel.LegajoDocente = new LegajoDocenteViewModel(docente);
+			ViewModel.DocenteElegido = new DocenteElegidoMessage(Guid.NewGuid(), "Perez Juan");
 			ViewModel.SeleccionarCommand.Execute(null);
 
 			var alta = ViewModel.SituacionRevistaINSERT;
@@ -413,14 +414,34 @@ public class GestionSituacionRevistaViewModelTests
 		var contexto = new Contexto();
 		contexto.ViewModel.RegistrarCommand.Execute("SituacionRevista");
 		var docenteID = Guid.NewGuid();
-		var elegido = new LegajoDocenteViewModel(new LegajoDocenteResponse(docenteID, "Luna, Juan", "30111222", "20301112223", "L-9", DateTime.Today, null, true));
-
-		contexto.Mensajero.Send(new DocenteElegidoMessage(elegido));
+		contexto.Mensajero.Send(new DocenteElegidoMessage(docenteID, "Luna, Juan"));
 
 		contexto.ViewModel.HabilitarNuevaSituacionRevista.ShouldBeTrue();
 		contexto.ViewModel.SituacionRevistaINSERT.ShouldNotBeNull();
 		contexto.ViewModel.SituacionRevistaINSERT.DocenteID.ShouldBe(docenteID);
 		contexto.ViewModel.SituacionRevistaINSERT.Docente.ShouldBe("Luna, Juan");
+	}
+
+	/// <summary>
+	/// Desde la ficha del docente: al cargar la cátedra, el alta ya está abierta a su nombre, sin
+	/// buscador, y una recarga posterior no la vuelve a abrir.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task El_docente_que_viene_de_su_ficha_abre_el_alta_al_cargar_y_una_sola_vez()
+	{
+		var docenteID = Guid.NewGuid();
+		var designacion = new DesignacionStore { DocenteID = docenteID, NombreCompleto = "Luna, Ana" };
+		var contexto = new Contexto(designacion);
+
+		designacion.DocenteID.ShouldBeNull();
+
+		await contexto.ViewModel.CargarSituacionRevistasCommandAsync.ExecuteAsync(null);
+
+		contexto.ViewModel.SituacionRevistaINSERT.ShouldNotBeNull();
+		contexto.ViewModel.SituacionRevistaINSERT.DocenteID.ShouldBe(docenteID);
+		contexto.ViewModel.SituacionRevistaINSERT.Docente.ShouldBe("Luna, Ana");
+		contexto.NavegarAlBuscador.Llamadas.ShouldBe(0);
 	}
 	#endregion
 

@@ -85,11 +85,35 @@
 
 							<Border Grid.ColumnSpan="3" Grid.Row="1"
 									Style="{ StaticResource ResourceKey=Superficie.Seccion }">
-								<Button Command="{ Binding Path=ContinuarCommand }"
-										Content="Continuar"
-										HorizontalAlignment="Right"
-										Style="{ StaticResource ResourceKey=Btn.Primario }"
-										ToolTip="Guardar los datos personales y pasar al legajo"/>
+								<!-- Cancelar junto a confirmar, como en el resto de los formularios. -->
+								<Grid>
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto"/>
+										<ColumnDefinition Width="*"/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+
+									<Button Grid.Column="0"
+											Command="{ Binding Path=CancelarCommand }"
+											Content="Cancelar"
+											Style="{ StaticResource ResourceKey=Btn.Terciario }"
+											ToolTip="Volver al listado de docentes sin registrar"/>
+
+									<TextBlock Grid.Column="1"
+											   Margin="16 0"
+											   Style="{ StaticResource ResourceKey=Txt.Error.Campo }"
+											   Text="{ Binding Path=ErroresDelPaso, Mode=OneWay }"
+											   TextWrapping="Wrap"
+											   VerticalAlignment="Center"
+											   Visibility="{ Binding Path=ErroresDelPaso, Mode=OneWay, Converter={ StaticResource ResourceKey=visibleSiHayTexto } }"/>
+
+									<Button Grid.Column="2"
+											Command="{ Binding Path=ContinuarCommand }"
+											Content="Continuar"
+											IsDefault="True"
+											Style="{ StaticResource ResourceKey=Btn.Primario }"
+											ToolTip="Guardar los datos personales y pasar al legajo"/>
+								</Grid>
 							</Border>
 						</Grid>
 					</ScrollViewer>
@@ -110,7 +134,9 @@
 								<Grid>
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="Auto"/>
+										<ColumnDefinition Width="Auto"/>
 										<ColumnDefinition Width="*"/>
+										<ColumnDefinition Width="Auto"/>
 									</Grid.ColumnDefinitions>
 
 									<Button Grid.Column="0"
@@ -120,9 +146,24 @@
 											ToolTip="Volver a los datos personales"/>
 
 									<Button Grid.Column="1"
+											Command="{ Binding Path=CancelarCommand }"
+											Content="Cancelar"
+											Margin="8 0 0 0"
+											Style="{ StaticResource ResourceKey=Btn.Terciario }"
+											ToolTip="Volver al listado de docentes sin registrar"/>
+
+									<TextBlock Grid.Column="2"
+											   Margin="16 0"
+											   Style="{ StaticResource ResourceKey=Txt.Error.Campo }"
+											   Text="{ Binding Path=ErroresDelPaso, Mode=OneWay }"
+											   TextWrapping="Wrap"
+											   VerticalAlignment="Center"
+											   Visibility="{ Binding Path=ErroresDelPaso, Mode=OneWay, Converter={ StaticResource ResourceKey=visibleSiHayTexto } }"/>
+
+									<Button Grid.Column="3"
 											Command="{ Binding Path=GuardarCommand }"
 											Content="Registrar docente"
-											HorizontalAlignment="Right"
+											IsDefault="True"
 											Style="{ StaticResource ResourceKey=Btn.Primario }"
 											ToolTip="Dar de alta el docente con este legajo y puesto"/>
 								</Grid>

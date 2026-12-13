@@ -12,15 +12,33 @@ public sealed class DocenteRepositorioFake : RepositorioDePersonasEnMemoria<Doce
 	/// <summary>Legajos que la prueba fuerza como inválidos, además de los ya presentes en el repo.</summary>
 	public HashSet<string> LegajosInvalidos { get; } = new();
 
-	public Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string nombreCompleto)
+	/// <summary>Mismo criterio que el repositorio real: dígitos = legajo o DNI; si no, cada palabra.</summary>
+	public Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string termino)
 	{
+		var texto = termino.Trim();
+		var palabras = texto.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+		bool Contiene(string campo, string palabra) =>
+			campo.Contains(palabra, StringComparison.OrdinalIgnoreCase);
+
 		IReadOnlyCollection<Docente> coincidencias = _entidades
-			.Where(x =>
-				x.DatosPersonales.Nombre.Trim().ToLower().Contains(nombreCompleto.Trim().ToLower()) ||
-				x.DatosPersonales.Apellido.Trim().ToLower().Contains(nombreCompleto.Trim().ToLower()))
+			.Where(x => texto.Length > 0 && texto.All(char.IsDigit)
+				? x.Legajo == texto || x.DatosPersonales.Documento == texto
+				: palabras.All(p => Contiene(x.DatosPersonales.Nombre, p) || Contiene(x.DatosPersonales.Apellido, p)))
+			.OrderBy(x => x.DatosPersonales.Apellido)
+			.ThenBy(x => x.DatosPersonales.Nombre)
 			.ToList();
 
 		return Task.FromResult(coincidencias);
+	}
+
+	public Task<IReadOnlyCollection<Docente>> BuscarLegajosAsync(bool soloActivos)
+	{
+		IReadOnlyCollection<Docente> legajos = _entidades
+			.Where(x => !soloActivos || x.Activo)
+			.ToList();
+
+		return Task.FromResult(legajos);
 	}
 
 	public Task<IReadOnlyCollection<Docente>> BuscarActivosAsync()

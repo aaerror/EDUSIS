@@ -7,6 +7,7 @@ using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.DTOs.Responses;
 using Core.ServicioDocentes;
 using Core.ServicioCatedras;
+using Core.Shared.Catalogos;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -79,8 +80,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	private LegajoStore _perfilBuscadoStore;
 
 	/// <summary>
-	/// Texto del filtro. No lleva <c>[Required]</c>: la pantalla arranca con el listado
-	/// completo y el filtro es opcional.
+	/// Texto del filtro: nombre, legajo, DNI o CUIL. No lleva <c>[Required]</c>: la pantalla arranca
+	/// con el listado completo y el filtro es opcional.
 	/// </summary>
 	/// <remarks>
 	/// El atributo anterior tenía un efecto que no se veía venir: con el campo vacío
@@ -89,7 +90,44 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	/// deshabilitado. Había que escribir algo para poder hacer cualquier cosa.
 	/// </remarks>
 	[ObservableProperty]
-	private string _searchedText = string.Empty;
+	[NotifyCanExecuteChangedFor(nameof(LimpiarFiltroCommand))]
+	private string _termino = string.Empty;
+
+	public const string TODAS = "Todas";
+	public const string EN_EJERCICIO = "En ejercicio";
+	public const string PENDIENTE = "Pendiente";
+
+	public IReadOnlyList<string> OpcionesDePosicion { get; } = new[] { TODAS }.Concat(Catalogo.Posiciones).ToList();
+	public IReadOnlyList<string> OpcionesDeEstado { get; } = new[] { TODAS, EN_EJERCICIO, PENDIENTE };
+
+	/// <summary>
+	/// Posición y estado se cumplen en el MISMO puesto: "Preceptor pendiente" no trae al profesor en
+	/// ejercicio que además espera un cargo de auxiliar.
+	/// </summary>
+	[ObservableProperty]
+	private string _posicionFiltrada = TODAS;
+
+	[ObservableProperty]
+	private string _estadoFiltrado = TODAS;
+
+	public const string ORDEN_LEGAJO = "Legajo";
+	public const string ORDEN_DOCENTE = "Docente";
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(EncabezadoLegajo))]
+	[NotifyPropertyChangedFor(nameof(EncabezadoDocente))]
+	private string _ordenadoPor = ORDEN_DOCENTE;
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(EncabezadoLegajo))]
+	[NotifyPropertyChangedFor(nameof(EncabezadoDocente))]
+	private bool _ordenDescendente;
+
+	public string EncabezadoLegajo => Encabezado("LEGAJO", ORDEN_LEGAJO);
+	public string EncabezadoDocente => Encabezado("DOCENTE", ORDEN_DOCENTE);
+
+	private string Encabezado(string texto, string columna) =>
+		OrdenadoPor != columna ? texto : $"{texto} {(OrdenDescendente ? "▼" : "▲")}";
 
 	[ObservableProperty]
 	private bool _cargando;
@@ -152,6 +190,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public IRelayCommand VerCatedrasSinDocenteCommand { get; }
 	public IRelayCommand<AlertaDocentesViewModel> AplicarAlertaCommand { get; }
 	public IRelayCommand QuitarAlertaCommand { get; }
+	public IRelayCommand<string> OrdenarCommand { get; }
+	public IRelayCommand LimpiarFiltroCommand { get; }
 	#endregion
 
 
@@ -182,6 +222,10 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 		DocentesFiltrados = CollectionViewSource.GetDefaultView(LegajosDocentes);
 		DocentesFiltrados.Filter = CoincideConFiltro;
+		AplicarOrden();
+
+		OrdenarCommand = new RelayCommand<string>(ExecuteOrdenarCommand);
+		LimpiarFiltroCommand = new RelayCommand(() => Termino = string.Empty, () => !string.IsNullOrEmpty(Termino));
 
 		RegistrarCommand = new RelayCommand<string>(_ => _registrarDocenteNavigationService.Navigate(), _sesion.Permite<string>(Permiso.GestionarDocentes));
 		CargarCommandAsync = new AsyncRelayCommand(ExecuteCargarCommandAsync);
@@ -193,8 +237,9 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	#region Filtro
 	/// <summary>
-	/// Coincidencia por nombre o por legajo, sin distinguir mayúsculas ni acentos de más: el
-	/// personal de secretaría busca tanto por apellido como por número de legajo.
+	/// Coincidencia por nombre, legajo, DNI o CUIL, sin distinguir mayúsculas: el personal de
+	/// secretaría busca tanto por apellido como por número de legajo, y el CUIL es el dato con que
+	/// llegan las notificaciones de la obra social y de la caja.
 	/// </summary>
 	private bool CoincideConFiltro(object item)
 	{
@@ -213,23 +258,70 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			return false;
 		}
 
-		if (string.IsNullOrWhiteSpace(SearchedText))
+		if (!TienePuestoFiltrado(docente))
+		{
+			return false;
+		}
+
+		if (string.IsNullOrWhiteSpace(Termino))
 		{
 			return true;
 		}
 
-		string filtro = SearchedText.Trim();
+		string filtro = Termino.Trim();
+		// El CUIL se escribe con o sin guiones: se compara sin ellos.
+		string sinGuiones = filtro.Replace("-", string.Empty);
 
 		return docente.NombreCompleto.Contains(filtro, StringComparison.OrdinalIgnoreCase)
 			|| docente.Legajo.Contains(filtro, StringComparison.OrdinalIgnoreCase)
-			|| docente.DocumentoNacionalIdentidad.Contains(filtro, StringComparison.OrdinalIgnoreCase);
+			|| docente.DocumentoNacionalIdentidad.Contains(filtro, StringComparison.OrdinalIgnoreCase)
+			|| (sinGuiones.Length > 0 && docente.CodigoUnicoIdentificacionLaboral.Contains(sinGuiones, StringComparison.OrdinalIgnoreCase));
 	}
 
-	partial void OnSearchedTextChanged(string value)
+	private bool TienePuestoFiltrado(LegajoDocenteViewModel docente)
+	{
+		if (PosicionFiltrada == TODAS && EstadoFiltrado == TODAS)
+		{
+			return true;
+		}
+
+		string? estado = EstadoFiltrado switch
+		{
+			EN_EJERCICIO => EstadosDePuesto.Activo,
+			PENDIENTE => EstadosDePuesto.Pendiente,
+			_ => null
+		};
+
+		return docente.Puestos.Any(x => (PosicionFiltrada == TODAS || x.Posicion == PosicionFiltrada)
+									 && (estado is null || x.Estado == estado));
+	}
+
+	/// <summary>
+	/// Qué dice la lista vacía. "No coincide con el filtro" sin ningún docente cargado mandaba a
+	/// revisar un filtro que no tenía la culpa.
+	/// </summary>
+	public string MensajeListaVacia =>
+		LegajosDocentes.Count == 0
+			? "Todavía no hay docentes registrados."
+			: !MostrarDesafectados && LegajosDocentes.All(x => !x.EstaActivo)
+				? "No hay docentes activos: los desafectados se ven con «Mostrar desafectados»."
+				: "Ningún docente coincide con el filtro.";
+
+	private void Refiltrar()
 	{
 		DocentesFiltrados.Refresh();
 		OnPropertyChanged(nameof(Resumen));
+		OnPropertyChanged(nameof(MensajeListaVacia));
 	}
+
+	partial void OnTerminoChanged(string value) =>
+		Refiltrar();
+
+	partial void OnPosicionFiltradaChanged(string value) =>
+		Refiltrar();
+
+	partial void OnEstadoFiltradoChanged(string value) =>
+		Refiltrar();
 
 	partial void OnCargandoChanged(bool value) =>
 		OnPropertyChanged(nameof(Resumen));
@@ -242,8 +334,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			LegajoDocenteSeleccionado = null;
 		}
 
-		DocentesFiltrados.Refresh();
-		OnPropertyChanged(nameof(Resumen));
+		Refiltrar();
 	}
 
 	partial void OnAlertaAplicadaChanged(AlertaDocentesViewModel? value)
@@ -254,8 +345,42 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			LegajoDocenteSeleccionado = null;
 		}
 
-		DocentesFiltrados.Refresh();
-		OnPropertyChanged(nameof(Resumen));
+		Refiltrar();
+	}
+	#endregion
+
+	#region Orden
+	/// <summary>
+	/// Clic en el encabezado: la misma columna invierte el sentido, otra ordena ascendente por ella.
+	/// El apellido desempata siempre, así dos legajos iguales no saltan de lugar entre recargas.
+	/// </summary>
+	private void ExecuteOrdenarCommand(string? columna)
+	{
+		if (columna is not (ORDEN_LEGAJO or ORDEN_DOCENTE))
+		{
+			return;
+		}
+
+		OrdenDescendente = columna == OrdenadoPor && !OrdenDescendente;
+		OrdenadoPor = columna;
+		AplicarOrden();
+	}
+
+	private void AplicarOrden()
+	{
+		var sentido = OrdenDescendente ? ListSortDirection.Descending : ListSortDirection.Ascending;
+
+		using (DocentesFiltrados.DeferRefresh())
+		{
+			DocentesFiltrados.SortDescriptions.Clear();
+			DocentesFiltrados.SortDescriptions.Add(new SortDescription(
+				OrdenadoPor == ORDEN_LEGAJO ? nameof(LegajoDocenteViewModel.Legajo) : nameof(LegajoDocenteViewModel.NombreCompleto), sentido));
+
+			if (OrdenadoPor == ORDEN_LEGAJO)
+			{
+				DocentesFiltrados.SortDescriptions.Add(new SortDescription(nameof(LegajoDocenteViewModel.NombreCompleto), ListSortDirection.Ascending));
+			}
+		}
 	}
 	#endregion
 
@@ -328,6 +453,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		{
 			Cargando = false;
 			OnPropertyChanged(nameof(Resumen));
+			OnPropertyChanged(nameof(MensajeListaVacia));
 		}
 
 		await CargarCatedrasSinDocenteAsync();

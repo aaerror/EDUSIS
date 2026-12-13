@@ -18,6 +18,15 @@ using WPF_Desktop.ViewModels.Shared.Messages;
 
 namespace WPF_Desktop.ViewModels.Docentes;
 
+/// <summary>Los bloques editables del perfil docente. Se edita uno por vez.</summary>
+internal enum BloqueDelPerfil
+{
+	Identificacion,
+	DatosPersonales,
+	Contacto,
+	Domicilio
+}
+
 internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 {
 	#region Servicio
@@ -27,6 +36,9 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 
 	private LegajoStore _perfilBuscadoStore;
 
+	/// <summary>El docente del perfil, tomado del store una vez validado en el constructor.</summary>
+	private readonly Guid _docenteID;
+
 	/// <summary>
 	/// Ruta hasta acá. Esta pantalla era una de las siete sin ninguna salida: se entraba desde
 	/// el índice de docentes y el único camino de vuelta era elegir otra sección en el rail.
@@ -34,10 +46,10 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	public IReadOnlyList<Migaja> Ruta { get; }
 
 	#region Response
-	private PerfilDocenteResponse _docenteTemporal;
+	private PerfilDocenteResponse? _docenteTemporal;
 
 	[ObservableProperty]
-	private PerfilDocenteResponse _docente;
+	private PerfilDocenteResponse? _docente;
 	#endregion
 
 	/// <summary>
@@ -52,34 +64,30 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	private SituacionLaboralViewModel? _situacionLaboral;
 
 	#region Request
-	private CambiarSexoRequest _cambiarSexoRequest = null;
-	private CambiarContactoRequest _cambiarContactoRequest = null;
-	private CambiarDomicilioRequest _cambiarDomicilioRequest = null;
+	private CambiarSexoRequest? _cambiarSexoRequest;
+	private CambiarContactoRequest? _cambiarContactoRequest;
+	private CambiarDomicilioRequest? _cambiarDomicilioRequest;
 	#endregion
 
+	/// <summary>
+	/// El bloque con la edición abierta, o ninguno. Reemplaza a cuatro banderas que podían quedar
+	/// varias en true a la vez y a los switch por texto que las leían: un nombre mal escrito en la
+	/// vista dejaba el botón deshabilitado sin error. La vista pasa el bloque con x:Static.
+	/// </summary>
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(EditandoIdentificacion))]
+	[NotifyPropertyChangedFor(nameof(EditandoDatosPersonales))]
+	[NotifyPropertyChangedFor(nameof(EditandoContacto))]
+	[NotifyPropertyChangedFor(nameof(EditandoDomicilio))]
 	[NotifyCanExecuteChangedFor(nameof(EditarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(CancelarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
-	private bool _habilitarEditarSexo;
+	private BloqueDelPerfil? _bloqueAbierto;
 
-	[ObservableProperty]
-	[NotifyCanExecuteChangedFor(nameof(EditarCommand))]
-	[NotifyCanExecuteChangedFor(nameof(CancelarCommand))]
-	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
-	private bool _habilitarEditarContacto;
-
-	[ObservableProperty]
-	[NotifyCanExecuteChangedFor(nameof(EditarCommand))]
-	[NotifyCanExecuteChangedFor(nameof(CancelarCommand))]
-	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
-	private bool _habilitarEditarDomicilio;
-
-	[ObservableProperty]
-	[NotifyCanExecuteChangedFor(nameof(EditarCommand))]
-	[NotifyCanExecuteChangedFor(nameof(CancelarCommand))]
-	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
-	private bool _habilitarEditarIdentificacion;
+	public bool EditandoIdentificacion => BloqueAbierto == BloqueDelPerfil.Identificacion;
+	public bool EditandoDatosPersonales => BloqueAbierto == BloqueDelPerfil.DatosPersonales;
+	public bool EditandoContacto => BloqueAbierto == BloqueDelPerfil.Contacto;
+	public bool EditandoDomicilio => BloqueAbierto == BloqueDelPerfil.Domicilio;
 
 	#region Commands
 	public IAsyncRelayCommand CargarPerfilCommandAsync { get; }
@@ -94,8 +102,12 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 								  IDialogService dialogService,
 								  INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService,
 								  LegajoStore perfilBuscadoStore,
-								  ISesionActual sesion)
+								  ISesionActual sesion,
+								  FichaDocenteViewModel ficha)
 	{
+		Ficha = ficha;
+		Ficha.Seccion = FichaDocenteViewModel.PERFIL;
+
 		_servicioDocentes = servicioDocentes;
 		_dialogService = dialogService;
 		_perfilBuscadoStore = perfilBuscadoStore;
@@ -108,6 +120,8 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 			throw new ArgumentNullException(nameof(perfilBuscadoStore), "Error al ver el perfil del docente. Primero debe buscar un docente antes de continuar.");
 		}
 
+		_docenteID = _perfilBuscadoStore.PersonaID.Value;
+
 		CargarPerfilCommandAsync = new AsyncRelayCommand(CargarPerfilCommandAsyncExecute);
 		VolverCommand = new RelayCommand(gestionDocentesNavigationService.Navigate);
 
@@ -119,17 +133,20 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 
 		// Los tres casos de uso de guardado exigen GestionarDocentes en Core. Sin la guarda acá, quien
 		// entra al perfil sólo para consultar abría el bloque, editaba y recién al guardar se enteraba.
-		EditarCommand = new RelayCommand<string>(EditarCommandExecute, sesion.Permite<string>(Permiso.GestionarDocentes, EditarCommandCanExecute));
-		CancelarCommand = new AsyncRelayCommand<string>(CancelarCommandExecute, CancelarCommandCanExecute);
-		GuardarCommand = new AsyncRelayCommand<string>(GuardarCommandExecute, sesion.Permite<string>(Permiso.GestionarDocentes, GuardarCommandCanExecute));
-
-		HabilitarEditarSexo = false;
-		HabilitarEditarDomicilio = false;
-		HabilitarEditarContacto = false;
+		EditarCommand = new RelayCommand<BloqueDelPerfil>(bloque => BloqueAbierto = bloque, sesion.Permite<BloqueDelPerfil>(Permiso.GestionarDocentes, _ => BloqueAbierto is null));
+		CancelarCommand = new AsyncRelayCommand<BloqueDelPerfil>(CancelarCommandExecute, bloque => BloqueAbierto == bloque);
+		GuardarCommand = new AsyncRelayCommand<BloqueDelPerfil>(GuardarCommandExecute, sesion.Permite<BloqueDelPerfil>(Permiso.GestionarDocentes, bloque => BloqueAbierto == bloque));
 	}
 
-	public async Task CargarPerfilCommandAsyncExecute() =>
+	/// <summary>Cabecera común con Puestos y Licencias: a quién pertenece la pantalla y el salto entre las tres.</summary>
+	public FichaDocenteViewModel Ficha { get; }
+
+	// La ficha primero y no en paralelo: comparte el DbContext de la pantalla.
+	public async Task CargarPerfilCommandAsyncExecute()
+	{
+		await Ficha.CargarCommandAsync.ExecuteAsync(null);
 		await IntentarCargarPerfilAsync();
+	}
 
 	/// <summary>
 	/// Carga el perfil desde Core y avisa si falla. Devuelve si pudo cargarlo.
@@ -143,8 +160,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	{
 		try
 		{
-			// .Value es seguro: el constructor ya rechaza un store sin persona elegida.
-			var request = new DocenteIDRequest(_perfilBuscadoStore.PersonaID.Value);
+			var request = new DocenteIDRequest(_docenteID);
 			_docenteTemporal = await _servicioDocentes.VerPerfilDocenteAsync(request);
 			Docente = _docenteTemporal;
 		}
@@ -166,7 +182,7 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	{
 		try
 		{
-			var resumen = await _servicioDocentes.VerResumenDocenteAsync(new DocenteIDRequest(_perfilBuscadoStore.PersonaID!.Value));
+			var resumen = await _servicioDocentes.VerResumenDocenteAsync(new DocenteIDRequest(_docenteID));
 			SituacionLaboral = resumen is null ? null : new SituacionLaboralViewModel(resumen);
 		}
 		catch (Exception ex)
@@ -176,111 +192,24 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 		}
 	}
 
-	/// <summary>Hay un bloque con la edición abierta.</summary>
-	private bool HayBloqueAbierto => HabilitarEditarContacto || HabilitarEditarDomicilio || HabilitarEditarSexo || HabilitarEditarIdentificacion;
-
-	#region EditarCommand
-	/// <summary>
-	/// Se abre un bloque por vez. Cancelar recarga el perfil entero desde Core: con dos bloques
-	/// abiertos, cancelar uno descartaba en silencio lo tipeado en el otro. Cada
-	/// <c>HabilitarEditar*</c> ya notifica a este comando, así que el "Editar" de los demás
-	/// bloques se apaga apenas se abre uno.
-	/// </summary>
-	private bool EditarCommandCanExecute(object? obj) => obj switch
+	#region EditarCommand y CancelarCommand
+	/*
+		Se abre un bloque por vez. Cancelar recarga el perfil entero desde Core: con dos bloques
+		abiertos, cancelar uno descartaba en silencio lo tipeado en el otro. BloqueAbierto notifica a
+		los tres comandos, así que el "Editar" de los demás bloques se apaga apenas se abre uno.
+	*/
+	private async Task CancelarCommandExecute(BloqueDelPerfil bloque)
 	{
-		"Contacto" or "Domicilio" or "Sexo" or "Identificacion" => !HayBloqueAbierto,
-		_ => false
-	};
-
-	private void EditarCommandExecute(object? obj)
-	{
-		switch (obj as string)
+		// Si la recarga falla el bloque queda abierto: cerrarlo mostraría como guardado lo que se
+		// tipeó y no se guardó.
+		if (await IntentarCargarPerfilAsync())
 		{
-			case "Contacto":
-				HabilitarEditarContacto = true;
-				break;
-			case "Domicilio":
-				HabilitarEditarDomicilio = true;
-				break;
-			case "Sexo":
-				HabilitarEditarSexo = true;
-				break;
-			case "Identificacion":
-				HabilitarEditarIdentificacion = true;
-				break;
-			default:
-				_dialogService.MostrarError("El bloque pedido no existe en esta pantalla.", "No se pudo abrir la edición");
-				break;
-		}
-	}
-	#endregion
-
-	#region CancelarCommand
-	private bool CancelarCommandCanExecute(object? obj)
-	{
-		switch (obj as string)
-		{
-			case "Contacto":
-				return HabilitarEditarContacto;
-			case "Domicilio":
-				return HabilitarEditarDomicilio;
-			case "Sexo":
-				return HabilitarEditarSexo;
-			case "Identificacion":
-				return HabilitarEditarIdentificacion;
-			default:
-				return false;
-		}
-	}
-
-	private async Task CancelarCommandExecute(object? obj)
-	{
-		if (!await IntentarCargarPerfilAsync())
-		{
-			return;
-		}
-
-		switch (obj as string)
-		{
-			case "Contacto":
-				HabilitarEditarContacto = false;
-
-				break;
-			case "Domicilio":
-				HabilitarEditarDomicilio = false;
-
-				break;
-			case "Sexo":
-				HabilitarEditarSexo = false;
-
-				break;
-			case "Identificacion":
-				HabilitarEditarIdentificacion = false;
-
-				break;
-			default: return;
+			BloqueAbierto = null;
 		}
 	}
 	#endregion
 
 	#region GuardarCommand
-	private bool GuardarCommandCanExecute(object? obj)
-	{
-		switch (obj as string)
-		{
-			case "Contacto":
-				return HabilitarEditarContacto;
-			case "Domicilio":
-				return HabilitarEditarDomicilio;
-			case "Sexo":
-				return HabilitarEditarSexo;
-			case "Identificacion":
-				return HabilitarEditarIdentificacion;
-			default:
-				return false;
-		}
-	}
-
 	/// <summary>
 	/// Guarda el bloque que se estaba editando.
 	/// </summary>
@@ -297,20 +226,26 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 	/// el bloque, así que se sabe cuál de los tres se guardó.
 	/// </para>
 	/// </remarks>
-	private async Task GuardarCommandExecute(object? obj)
+	private async Task GuardarCommandExecute(BloqueDelPerfil bloque)
 	{
-		switch (obj)
+		// Sin perfil cargado no hay bloque abierto, y GuardarCommand no se ofrece.
+		if (Docente is not { } docente)
 		{
-			case "Contacto":
+			return;
+		}
+
+		switch (bloque)
+		{
+			case BloqueDelPerfil.Contacto:
 				try
 				{
-					_cambiarContactoRequest = new CambiarContactoRequest(Docente.DocenteID,
-																		 Docente.ContactoDTO.Telefono,
-																		 Docente.ContactoDTO.Email);
+					_cambiarContactoRequest = new CambiarContactoRequest(docente.DocenteID,
+																		 docente.ContactoDTO.Telefono,
+																		 docente.ContactoDTO.Email);
 					await _servicioDocentes.ActualizarContacto(_cambiarContactoRequest);
 
-					HabilitarEditarContacto = false;
-					_dialogService.MostrarInformacion($"Teléfono {Docente.ContactoDTO.Telefono} y correo {Docente.ContactoDTO.Email}.", "Contacto guardado");
+					BloqueAbierto = null;
+					_dialogService.MostrarInformacion($"Teléfono {docente.ContactoDTO.Telefono} y correo {docente.ContactoDTO.Email}.", "Contacto guardado");
 				}
 				catch (Exception ex)
 				{
@@ -318,21 +253,21 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				}
 				break;
 
-			case "Domicilio":
+			case BloqueDelPerfil.Domicilio:
 				try
 				{
-					_cambiarDomicilioRequest = new CambiarDomicilioRequest(Docente.DocenteID,
-																		   Docente.DomicilioDTO.Calle,
-																		   Docente.DomicilioDTO.Altura,
-																		   Docente.DomicilioDTO.Vivienda,
-																		   Docente.DomicilioDTO.Observacion,
-																		   Docente.DomicilioDTO.Localidad,
-																		   Docente.DomicilioDTO.Provincia,
-																		   Docente.DomicilioDTO.Pais);
+					_cambiarDomicilioRequest = new CambiarDomicilioRequest(docente.DocenteID,
+																		   docente.DomicilioDTO.Calle,
+																		   docente.DomicilioDTO.Altura,
+																		   docente.DomicilioDTO.Vivienda,
+																		   docente.DomicilioDTO.Observacion,
+																		   docente.DomicilioDTO.Localidad,
+																		   docente.DomicilioDTO.Provincia,
+																		   docente.DomicilioDTO.Pais);
 					await _servicioDocentes.ActualizarDomicilio(_cambiarDomicilioRequest);
 
-					HabilitarEditarDomicilio = false;
-					_dialogService.MostrarInformacion($"{Docente.DomicilioDTO.Calle} {Docente.DomicilioDTO.Altura}, {Docente.DomicilioDTO.Localidad}.", "Domicilio guardado");
+					BloqueAbierto = null;
+					_dialogService.MostrarInformacion($"{docente.DomicilioDTO.Calle} {docente.DomicilioDTO.Altura}, {docente.DomicilioDTO.Localidad}.", "Domicilio guardado");
 				}
 				catch (Exception ex)
 				{
@@ -340,17 +275,17 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				}
 				break;
 
-			case "Sexo":
+			case BloqueDelPerfil.DatosPersonales:
 				try
 				{
-					_cambiarSexoRequest = new CambiarSexoRequest(Docente.DocenteID,
-																 Docente.InformacionPersonalDTO.Apellido,
-																 Docente.InformacionPersonalDTO.Nombre,
-																 Docente.InformacionPersonalDTO.Sexo);
+					_cambiarSexoRequest = new CambiarSexoRequest(docente.DocenteID,
+																 docente.InformacionPersonalDTO.Apellido,
+																 docente.InformacionPersonalDTO.Nombre,
+																 docente.InformacionPersonalDTO.Sexo);
 					await _servicioDocentes.ActualizarSexo(_cambiarSexoRequest);
 
-					HabilitarEditarSexo = false;
-					_dialogService.MostrarInformacion($"{Docente.InformacionPersonalDTO.Apellido}, {Docente.InformacionPersonalDTO.Nombre}.", "Datos personales guardados");
+					BloqueAbierto = null;
+					_dialogService.MostrarInformacion($"{docente.InformacionPersonalDTO.Apellido}, {docente.InformacionPersonalDTO.Nombre}.", "Datos personales guardados");
 				}
 				catch (Exception ex)
 				{
@@ -358,18 +293,18 @@ internal partial class PerfilDocenteViewModel : ObservableObject, IUbicacion
 				}
 				break;
 
-			case "Identificacion":
+			case BloqueDelPerfil.Identificacion:
 				try
 				{
 					// Legajo, CUIL y documento van juntos: el cuerpo del CUIL es el documento.
 					await _servicioDocentes.CorregirIdentificacionDocenteAsync(new CorregirIdentificacionDocenteRequest(
-						DocenteID: Docente.DocenteID,
-						Legajo: Docente.Legajo,
-						CUIL: Docente.CUIL,
-						Documento: Docente.InformacionPersonalDTO.DNI));
+						DocenteID: docente.DocenteID,
+						Legajo: docente.Legajo,
+						CUIL: docente.CUIL,
+						Documento: docente.InformacionPersonalDTO.DNI));
 
-					HabilitarEditarIdentificacion = false;
-					_dialogService.MostrarInformacion($"Legajo {Docente.Legajo}, CUIL {Docente.CUIL} y DNI {Docente.InformacionPersonalDTO.DNI}.", "Identificación guardada");
+					BloqueAbierto = null;
+					_dialogService.MostrarInformacion($"Legajo {docente.Legajo}, CUIL {docente.CUIL} y DNI {docente.InformacionPersonalDTO.DNI}.", "Identificación guardada");
 				}
 				catch (Exception ex)
 				{

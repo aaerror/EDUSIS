@@ -53,11 +53,20 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	private bool _habilitarRegistro;
 
+	/// <summary>
+	/// El listado admite elegir y operar. Mientras el formulario está abierto queda a la vista pero
+	/// deshabilitado: cambiar de fila cambiaría el puesto que se está editando.
+	/// </summary>
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(EditarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommandAsync))]
+	[NotifyCanExecuteChangedFor(nameof(RevocarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(ActivarCommandAsync))]
 	private bool _habilitarListadoPuestos;
+
+	/// <summary>El docente tiene algún puesto: decide si el listado se muestra.</summary>
+	[ObservableProperty]
+	private bool _hayPuestos;
 
 	[ObservableProperty]
 	private string _legajo = string.Empty;
@@ -69,6 +78,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(EditarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(EliminarCommandAsync))]
+	[NotifyCanExecuteChangedFor(nameof(RevocarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(CancelarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(ActivarCommandAsync))]
@@ -87,6 +97,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	public IAsyncRelayCommand CancelarCommandAsync { get; }
 	public IRelayCommand EditarCommandAsync { get; }
 	public IAsyncRelayCommand EliminarCommandAsync { get; }
+	public IAsyncRelayCommand RevocarCommandAsync { get; }
 	public IAsyncRelayCommand GuardarCommandAsync { get; }
 
 	public IRelayCommand RegistrarCommand { get; }
@@ -99,8 +110,12 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	public GestionPuestosViewModel(IServicioDocente servicioDocentes,
 								   IDialogService dialogService,
 								   INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService,
-								   LegajoStore perfilBuscadoStore, ISesionActual sesion)
+								   LegajoStore perfilBuscadoStore, ISesionActual sesion,
+								   FichaDocenteViewModel ficha)
 	{
+		Ficha = ficha;
+		Ficha.Seccion = FichaDocenteViewModel.PUESTOS;
+
 		_sesion = sesion;
 		_servicioDocentes = servicioDocentes;
 		_dialogService = dialogService;
@@ -116,11 +131,12 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 		};
 
 		ActivarCommandAsync = new AsyncRelayCommand(ExecuteActivarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteActivarCommand));
-		CargarPuestosCommandAsync = new AsyncRelayCommand(ExecuteCargarPuestosDocentesAsync);
-		CancelarCommandAsync = new AsyncRelayCommand<string>(ExecuteCancelarCommandAsync, CanExecuteCancelarCommand);
+		CargarPuestosCommandAsync = new AsyncRelayCommand(ExecuteCargarPantallaAsync);
+		CancelarCommandAsync = new AsyncRelayCommand(ExecuteCancelarCommandAsync, () => HabilitarRegistro);
 		EditarCommandAsync = new RelayCommand(ExecuteEditarCommand, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteEditarCommand));
-		EliminarCommandAsync = new AsyncRelayCommand<string>(ExecuteEliminarCommandAsync, _sesion.Permite<string>(Permiso.GestionarDocentes, CanExecuteEliminarCommand));
-		GuardarCommandAsync = new AsyncRelayCommand<string>(ExecuteGuardarCommandAsync, _sesion.Permite<string>(Permiso.GestionarDocentes, CanExecuteGuardarCommand));
+		EliminarCommandAsync = new AsyncRelayCommand(ExecuteEliminarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, () => SeleccionadoEn(EstadosDePuesto.Pendiente)));
+		RevocarCommandAsync = new AsyncRelayCommand(ExecuteRevocarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, () => SeleccionadoEn(EstadosDePuesto.Activo)));
+		GuardarCommandAsync = new AsyncRelayCommand(ExecuteGuardarCommandAsync, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteGuardarCommand));
 
 		RegistrarCommand = new RelayCommand(ExecuteRegistrarCommand, _sesion.Permite(Permiso.GestionarDocentes, CanExecuteRegistrarCommand));
 
@@ -137,6 +153,17 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	/// aplicación. Lo que falló acá es una lectura, y lo que corresponde es decirlo y dejar la
 	/// pantalla en pie.
 	/// </remarks>
+	/// <summary>Cabecera común con Perfil y Licencias: a quién pertenece la pantalla y el salto entre las tres.</summary>
+	public FichaDocenteViewModel Ficha { get; }
+
+	// La ficha sólo al abrir la pantalla, y antes que los puestos: comparte el DbContext. Las recargas
+	// después de guardar van directo a los puestos.
+	private async Task ExecuteCargarPantallaAsync()
+	{
+		await Ficha.CargarCommandAsync.ExecuteAsync(null);
+		await ExecuteCargarPuestosDocentesAsync();
+	}
+
 	private async Task ExecuteCargarPuestosDocentesAsync()
 	{
 		try
@@ -153,6 +180,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 			{
 				Mensaje = $"{NombreCompleto} todavía no tiene puestos registrados. Agregá el primero con «Agregar puesto».";
 				HabilitarMensaje = true;
+				HayPuestos = false;
 				HabilitarListadoPuestos = false;
 			}
 			else
@@ -164,6 +192,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 
 				Mensaje = string.Empty;
 				HabilitarMensaje = false;
+				HayPuestos = true;
 				HabilitarListadoPuestos = true;
 			}
 		}
@@ -175,7 +204,11 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 
 	#region ActivarCommandAsync
 	private bool CanExecuteActivarCommand() =>
-		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Pendiente);
+		SeleccionadoEn(EstadosDePuesto.Pendiente);
+
+	/// <summary>Hay un puesto elegido en el listado, con el listado operable, y está en ese estado.</summary>
+	private bool SeleccionadoEn(string estado) =>
+		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(estado);
 
 	/// <summary>
 	/// Toma de posesión: pasa el puesto pendiente a activo.
@@ -212,35 +245,20 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	#endregion
 
 	#region CancelarCommandAsync
-	private bool CanExecuteCancelarCommand(object? obj)
-	{
-		switch (obj)
-		{
-			case "Nuevo":
-				return HabilitarRegistro;
-
-			default:
-				return false;
-		}
-	}
-
-	private async Task ExecuteCancelarCommandAsync(object? obj)
+	/// <summary>
+	/// Cierra el formulario. Recarga porque el formulario edita la fila del listado en el lugar: sin
+	/// recargar, lo escrito y descartado seguiría a la vista.
+	/// </summary>
+	private async Task ExecuteCancelarCommandAsync()
 	{
 		await ExecuteCargarPuestosDocentesAsync();
-
-		switch (obj)
-		{
-			case "Nuevo":
-				HabilitarRegistro = false;
-
-				break;
-		}
+		HabilitarRegistro = false;
 	}
 	#endregion
 
 	#region EditarCommandAsync
 	private bool CanExecuteEditarCommand() =>
-		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Pendiente);
+		SeleccionadoEn(EstadosDePuesto.Pendiente);
 
 	/// <summary>
 	/// Abre el puesto elegido en el formulario de abajo. No guarda nada por su cuenta.
@@ -252,105 +270,76 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	}
 	#endregion
 
-	#region EliminarCommandAsync
-	private bool CanExecuteEliminarCommand(object? obj)
+	#region EliminarCommandAsync y RevocarCommandAsync
+	/*
+		Las dos acciones destructivas de la pantalla, en dos comandos. Compartían uno con un
+		CommandParameter de texto y un switch: un parámetro mal escrito en la vista dejaba el botón
+		deshabilitado para siempre, sin error.
+
+		No son sinónimos y el diálogo lo dice. Revocar cierra un puesto que está ACTIVO —queda en el
+		legajo con su fecha de fin—, y eliminar borra un puesto PENDIENTE que nunca entró en
+		vigencia. Antes las dos preguntaban "¿Está seguro que desea…?" con un ícono de información, y
+		la de eliminar no nombraba ni el puesto.
+	*/
+	private async Task ExecuteRevocarCommandAsync()
 	{
-		switch (obj)
+		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
+				titulo: $"Revocar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
+				consecuencia: "El puesto se cierra con fecha de hoy y deja de contar como activo. "
+							+ "Queda registrado en el legajo con su período, así que la antigüedad ya cumplida no se pierde.",
+				verbo: "Revocar puesto")))
 		{
-			case "Revocar":
-				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Activo);
-
-			case "Eliminar":
-				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Pendiente);
-
-			default:
-				return false;
+			return;
 		}
+
+		try
+		{
+			var request = new RevocarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
+														  PuestoID: PuestoDocente.PuestoID,
+														  FechaFin: null);
+			await _servicioDocentes.RevocarPuestoDocenteAsync(request);
+
+			_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto revocado");
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "No se pudo revocar el puesto");
+		}
+
+		await ExecuteCargarPuestosDocentesAsync();
 	}
 
-	/// <summary>
-	/// Revocar y eliminar: las dos acciones destructivas de la pantalla.
-	/// </summary>
-	/// <remarks>
-	/// <para>
-	/// No son sinónimos y el diálogo lo dice. <b>Revocar</b> cierra un puesto que está ACTIVO
-	/// —queda en el legajo con su fecha de fin—, y <b>eliminar</b> borra un puesto PENDIENTE que
-	/// nunca entró en vigencia. Antes las dos preguntaban "¿Está seguro que desea…?" con un
-	/// ícono de información, y la de eliminar no nombraba ni el puesto.
-	/// </para>
-	/// </remarks>
-	private async Task ExecuteEliminarCommandAsync(object? obj)
+	private async Task ExecuteEliminarCommandAsync()
 	{
-		switch (obj)
+		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
+				titulo: $"Eliminar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
+				consecuencia: "El puesto está pendiente, así que se borra del legajo sin dejar registro. "
+							+ "Esta acción no se puede deshacer.",
+				verbo: "Eliminar puesto")))
 		{
-			case "Revocar":
-				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Revocar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
-						consecuencia: "El puesto se cierra con fecha de hoy y deja de contar como activo. "
-									+ "Queda registrado en el legajo con su período, así que la antigüedad ya cumplida no se pierde.",
-						verbo: "Revocar puesto")))
-				{
-					return;
-				}
-
-				try
-				{
-					var request = new RevocarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
-																  PuestoID: PuestoDocente.PuestoID,
-																  FechaFin: null);
-					await _servicioDocentes.RevocarPuestoDocenteAsync(request);
-
-					_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto revocado");
-				}
-				catch (Exception ex)
-				{
-					_dialogService.MostrarError(ex.Message, "No se pudo revocar el puesto");
-				}
-
-				await ExecuteCargarPuestosDocentesAsync();
-				break;
-
-			case "Eliminar":
-				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Eliminar el puesto {PuestoDocente.Posicion} de {NombreCompleto}",
-						consecuencia: "El puesto está pendiente, así que se borra del legajo sin dejar registro. "
-									+ "Esta acción no se puede deshacer.",
-						verbo: "Eliminar puesto")))
-				{
-					return;
-				}
-
-				try
-				{
-					var request = new EliminarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
-																   PuestoID: PuestoDocente.PuestoID);
-					await _servicioDocentes.EliminarPuestoDocenteAsync(request);
-
-					_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto eliminado");
-				}
-				catch (Exception ex)
-				{
-					_dialogService.MostrarError(ex.Message, "No se pudo eliminar el puesto");
-				}
-
-				await ExecuteCargarPuestosDocentesAsync();
-				break;
+			return;
 		}
+
+		try
+		{
+			var request = new EliminarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
+														   PuestoID: PuestoDocente.PuestoID);
+			await _servicioDocentes.EliminarPuestoDocenteAsync(request);
+
+			_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto eliminado");
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "No se pudo eliminar el puesto");
+		}
+
+		await ExecuteCargarPuestosDocentesAsync();
 	}
 	#endregion
 
 	#region GuardarCommandAsync
-	private bool CanExecuteGuardarCommand(object? obj)
-	{
-		switch (obj)
-		{
-			case "Upsert":
-				return HabilitarRegistro && PuestoDocente is not null && !PuestoDocente.HasErrors;
-
-			default:
-				return false;
-		}
-	}
+	private bool CanExecuteGuardarCommand() =>
+		HabilitarRegistro && PuestoDocente is not null && !PuestoDocente.HasErrors;
 
 	/// <summary>
 	/// Guarda el puesto del formulario: lo crea si es nuevo, lo edita si ya existía.
@@ -360,52 +349,46 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 	/// preguntarle "¿Está seguro?" encima no agrega información —no se pierde nada, el puesto
 	/// se puede editar o eliminar después— y convertía un alta en tres clics.
 	/// </remarks>
-	private async Task ExecuteGuardarCommandAsync(object? obj)
+	private async Task ExecuteGuardarCommandAsync()
 	{
-		switch (obj)
+		var puestoID = PuestoDocente.PuestoID;
+		bool esNuevo = Guid.Empty.Equals(puestoID);
+
+		try
 		{
-			case "Upsert":
-				var puestoID = PuestoDocente.PuestoID;
-				bool esNuevo = Guid.Empty.Equals(puestoID);
+			if (esNuevo)
+			{
+				var request = new RegistrarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
+																Posicion: PuestoDocente.Posicion,
+																Estado: PuestoDocente.Estado,
+																FechaInicio: PuestoDocente.FechaInicio,
+																FechaFin: PuestoDocente.FechaFin);
+				await _servicioDocentes.AgregarPuestoDocenteAsync(request);
 
-				try
-				{
-					if (esNuevo)
-					{
-						var request = new RegistrarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
-																		Posicion: PuestoDocente.Posicion,
-																		Estado: PuestoDocente.Estado,
-																		FechaInicio: PuestoDocente.FechaInicio,
-																		FechaFin: PuestoDocente.FechaFin);
-						await _servicioDocentes.AgregarPuestoDocenteAsync(request);
+				_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} para {NombreCompleto}, desde el {PuestoDocente.FechaInicio.EnFormatoCorto()}.", "Puesto agregado");
+			}
+			else
+			{
+				var request = new EditarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
+															 PuestoID: puestoID,
+															 Posicion: PuestoDocente.Posicion,
+															 FechaInicio: PuestoDocente.FechaInicio,
+															 FechaFin: PuestoDocente.FechaFin);
+				await _servicioDocentes.EditarPuestoDocenteAsync(request);
 
-						_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} para {NombreCompleto}, desde el {PuestoDocente.FechaInicio.EnFormatoCorto()}.", "Puesto agregado");
-					}
-					else
-					{
-						var request = new EditarPuestoDocenteRequest(DocenteID: _legajoDocenteResponse.DocenteID,
-																	 PuestoID: puestoID,
-																	 Posicion: PuestoDocente.Posicion,
-																	 FechaInicio: PuestoDocente.FechaInicio,
-																	 FechaFin: PuestoDocente.FechaFin);
-						await _servicioDocentes.EditarPuestoDocenteAsync(request);
-
-						_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto actualizado");
-					}
-				}
-				catch (Exception ex)
-				{
-					// El formulario queda abierto con lo cargado: antes se recargaba la lista y se
-					// cerraba también ante el rechazo, y el usuario perdía lo que había escrito.
-					_dialogService.MostrarError(ex.Message, esNuevo ? "No se pudo agregar el puesto" : "No se pudo actualizar el puesto");
-					return;
-				}
-
-				await ExecuteCargarPuestosDocentesAsync();
-				HabilitarRegistro = false;
-
-				break;
+				_dialogService.MostrarInformacion($"{PuestoDocente.Posicion} de {NombreCompleto}.", "Puesto actualizado");
+			}
 		}
+		catch (Exception ex)
+		{
+			// El formulario queda abierto con lo cargado: antes se recargaba la lista y se
+			// cerraba también ante el rechazo, y el usuario perdía lo que había escrito.
+			_dialogService.MostrarError(ex.Message, esNuevo ? "No se pudo agregar el puesto" : "No se pudo actualizar el puesto");
+			return;
+		}
+
+		await ExecuteCargarPuestosDocentesAsync();
+		HabilitarRegistro = false;
 	}
 	#endregion
 

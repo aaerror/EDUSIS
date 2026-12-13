@@ -119,9 +119,9 @@ public class GestionDivisionesViewModelTests
 		return new DivisionResponse(Guid.NewGuid(), letra, preceptorID, preceptor, cursantes);
 	}
 
-	private static LegajoDocenteViewModel CrearDocente(Guid docenteID, string nombreCompleto = "Luna, Juan")
+	private static DocenteElegidoMessage CrearDocente(Guid docenteID, string nombreCompleto = "Luna, Juan")
 	{
-		return new LegajoDocenteViewModel(new LegajoDocenteResponse(docenteID, nombreCompleto, "30111222", "20301112229", "L-2", new DateTime(2021, 3, 1), null, true));
+		return new DocenteElegidoMessage(docenteID, nombreCompleto);
 	}
 
 	#region ListarDivisionesAsync
@@ -528,7 +528,7 @@ public class GestionDivisionesViewModelTests
 		var docenteID = Guid.NewGuid();
 		contexto.ViewModel.Division = new DivisionViewModel(division);
 
-		contexto.Mensajero.Send(new DocenteElegidoMessage(CrearDocente(docenteID)));
+		contexto.Mensajero.Send(CrearDocente(docenteID));
 		await contexto.ViewModel.PreceptorElegidoCommandAsync.ExecutionTask;
 
 		_ = contexto.ServicioDivision.Received(1).AsignarPreceptorAsync(new RegistrarPreceptorRequest(contexto.CursoID, division.DivisionID, docenteID));
@@ -545,7 +545,7 @@ public class GestionDivisionesViewModelTests
 		var division = CrearDivision("A", preceptorID: null, preceptor: null);
 		contexto.ViewModel.Division = new DivisionViewModel(division);
 
-		contexto.Mensajero.Send(new DocenteElegidoMessage(CrearDocente(Guid.NewGuid())));
+		contexto.Mensajero.Send(CrearDocente(Guid.NewGuid()));
 		await contexto.ViewModel.PreceptorElegidoCommandAsync.ExecutionTask;
 
 		_ = contexto.ServicioDivision.Received(1).AsignarPreceptorAsync(Arg.Any<RegistrarPreceptorRequest>());
@@ -557,7 +557,7 @@ public class GestionDivisionesViewModelTests
 	{
 		var contexto = new Contexto();
 
-		contexto.Mensajero.Send(new DocenteElegidoMessage(CrearDocente(Guid.NewGuid())));
+		contexto.Mensajero.Send(CrearDocente(Guid.NewGuid()));
 		await contexto.ViewModel.PreceptorElegidoCommandAsync.ExecutionTask;
 
 		_ = contexto.ServicioDivision.DidNotReceive().AsignarPreceptorAsync(Arg.Any<RegistrarPreceptorRequest>());
@@ -617,7 +617,7 @@ public class GestionDivisionesViewModelTests
 		var docenteID = Guid.NewGuid();
 		contexto.ViewModel.Division = new DivisionViewModel(division);
 
-		contexto.Mensajero.Send(new DocenteElegidoMessage(CrearDocente(docenteID)));
+		contexto.Mensajero.Send(CrearDocente(docenteID));
 		await contexto.ViewModel.PreceptorElegidoCommandAsync.ExecutionTask;
 
 		_ = contexto.ServicioDivision.Received(1).ModificarPreceptorAsync(new ModificarPreceptorRequest(contexto.CursoID, division.DivisionID, docenteID));
@@ -640,7 +640,7 @@ public class GestionDivisionesViewModelTests
 		var vacante = CrearDivision("B", preceptorID: null, preceptor: null);
 		contexto.ViewModel.Division = new DivisionViewModel(vacante);
 
-		contexto.Mensajero.Send(new DocenteElegidoMessage(CrearDocente(Guid.NewGuid())));
+		contexto.Mensajero.Send(CrearDocente(Guid.NewGuid()));
 		await contexto.ViewModel.PreceptorElegidoCommandAsync.ExecutionTask;
 
 		_ = contexto.ServicioDivision.Received(1).AsignarPreceptorAsync(Arg.Any<RegistrarPreceptorRequest>());
@@ -655,7 +655,7 @@ public class GestionDivisionesViewModelTests
 		contexto.ViewModel.Division = new DivisionViewModel(CrearDivision("A", Guid.NewGuid(), "Perez, Ana"));
 		contexto.Dialogos.RespuestaDeConfirmacion = false;
 
-		contexto.Mensajero.Send(new DocenteElegidoMessage(CrearDocente(Guid.NewGuid())));
+		contexto.Mensajero.Send(CrearDocente(Guid.NewGuid()));
 		await contexto.ViewModel.PreceptorElegidoCommandAsync.ExecutionTask;
 
 		_ = contexto.ServicioDivision.DidNotReceive().ModificarPreceptorAsync(Arg.Any<ModificarPreceptorRequest>());

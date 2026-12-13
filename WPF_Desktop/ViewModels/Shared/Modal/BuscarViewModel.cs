@@ -63,7 +63,7 @@ internal partial class BuscarViewModel : ObservableObject
 
 	[NotifyCanExecuteChangedFor(nameof(ElegirCommand))]
 	[ObservableProperty]
-	private LegajoDocenteViewModel _seleccionado = null;
+	private LegajoDocenteViewModel? _seleccionado;
 
 	public IAsyncRelayCommand BuscarCommandAsync { get; }
 	public IRelayCommand ElegirCommand { get; }
@@ -134,10 +134,13 @@ internal partial class BuscarViewModel : ObservableObject
 	/// </remarks>
 	private void ExecuteElegirCommand()
 	{
-		var elegido = Seleccionado;
+		if (Seleccionado is not { } elegido)
+		{
+			return;
+		}
 
 		Cerrar();
-		_messenger.Send(new DocenteElegidoMessage(elegido));
+		_messenger.Send(new DocenteElegidoMessage(elegido.DocenteID, elegido.NombreCompleto));
 	}
 	#endregion
 

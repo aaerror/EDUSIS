@@ -8,10 +8,13 @@ using Core.ServicioDocentes;
 using Core.Shared.DTOs.Personas.Requests;
 using Core.Shared.DTOs.Personas.Responses;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
 using System.Threading.Tasks;
 using System;
 using WPF_Desktop.Navigation;
 using WPF_Desktop.Shared;
+using WPF_Desktop.Store;
 using WPF_Desktop.ViewModels.Docentes.Puestos;
 using WPF_Desktop.ViewModels.Shared;
 
@@ -23,6 +26,8 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 
 	private readonly IServicioDocente _servicioDocentes;
 	private readonly IDialogService _dialogService;
+	private readonly LegajoStore _legajoStore;
+	private readonly INavigationService _perfilNavigationService;
 
 	#region ViewModels
 	[ObservableProperty]
@@ -44,11 +49,20 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 	[ObservableProperty]
 	private int _tab = 0;
 
+	/// <summary>
+	/// Cuántos datos del paso faltan o están mal, al pie junto al botón que no avanzó. El motivo de
+	/// cada uno sigue debajo de su campo: esto sólo avisa que hay que buscarlos, en un formulario de
+	/// catorce campos donde el marcado puede quedar fuera de la vista.
+	/// </summary>
+	[ObservableProperty]
+	private string _erroresDelPaso = string.Empty;
+
 	#region Commands
 	public IAsyncRelayCommand GuardarCommand { get; }
 	public IRelayCommand ContinuarCommand { get; }
 	public IRelayCommand AtrasCommand { get; }
 	public IRelayCommand VolverCommand { get; }
+	public IRelayCommand CancelarCommand { get; }
 	#endregion
 
 	public IReadOnlyList<Migaja> Ruta { get; }
@@ -56,11 +70,15 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 
 	public RegistrarDocenteViewModel(IServicioDocente servicioDocentes,
 									 IDialogService dialogService,
-									 INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService, ISesionActual sesion)
+									 INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService, ISesionActual sesion,
+									 INavigationService<PerfilDocenteViewModel> perfilNavigationService,
+									 LegajoStore legajoStore)
 	{
 		_sesion = sesion;
 		_servicioDocentes = servicioDocentes;
 		_dialogService = dialogService;
+		_legajoStore = legajoStore;
+		_perfilNavigationService = perfilNavigationService;
 
 		_informacionPersonal = new();
 		_contacto = new(null);
@@ -91,6 +109,7 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 			error aparece en el campo que lo tiene.
 		*/
 		AtrasCommand = new RelayCommand(ExecuteAtrasCommand);
+		CancelarCommand = new RelayCommand(ExecuteCancelarCommand);
 		ContinuarCommand = new RelayCommand(ExecuteContinuarCommand);
 		GuardarCommand = new AsyncRelayCommand(ExecuteGuardarCommand, _sesion.Permite(Permiso.GestionarDocentes));
 	}
@@ -127,7 +146,7 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 		LegajoDocente.Validar();
 		PuestoDocente.Validar();
 
-		if (LegajoDocente.HasErrors || PuestoDocente.HasErrors)
+		if (!PasoSinErrores(LegajoDocente, PuestoDocente))
 		{
 			return;
 		}
@@ -137,7 +156,7 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 			Nombre: InformacionPersonal.Nombre,
 			Documento: InformacionPersonal.DocumentoNacionalIdentidad,
 			Sexo: InformacionPersonal.Sexo.ToString(),
-			FechaNacimiento: InformacionPersonal.FechaNacimiento,
+			FechaNacimiento: InformacionPersonal.FechaNacimiento.GetValueOrDefault(),
 			Nacionalidad: InformacionPersonal.Nacionalidad);
 
 		var requestDomicilio = new RegistrarDomicilioRequest(
@@ -173,19 +192,16 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 
 		try
 		{
-			await _servicioDocentes.RegistrarDocenteAsync(request);
+			var docenteID = await _servicioDocentes.RegistrarDocenteAsync(request);
 
-			InformacionPersonal = new InformacionPersonalViewModel(null);
-			Domicilio = new DomicilioViewModel(null);
-			Contacto = new ContactoViewModel(null);
-			LegajoDocente = new LegajoDocenteViewModel(null);
-			// El constructor sin parámetros es el del alta (Pendiente, inicio hoy). El de respuesta con
-			// null dejaba estado vacío y fecha 01/01/0001: la segunda alta seguida no podía validar.
-			PuestoDocente = new PuestoDocenteViewModel();
+			// A la ficha del docente recién registrado: es donde se sigue (sus puestos, su designación)
+			// y confirma el alta mejor que un formulario vacío. El aviso al pie sobrevive a la
+			// navegación.
+			_legajoStore.PersonaID = docenteID;
+			_legajoStore.Documento = request.DatosPersonales.Documento;
 
-			Tab = 0;
-
-			_dialogService.MostrarInformacion($"{nombreCompleto}, legajo {request.Legajo}. Ya figura en el listado de docentes.", "Docente registrado");
+			_dialogService.MostrarInformacion($"{nombreCompleto}, legajo {request.Legajo}.", "Docente registrado");
+			_perfilNavigationService.Navigate();
 		}
 		catch (Exception ex)
 		{
@@ -215,8 +231,8 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 	/// <para>
 	/// Validar los tres bloques enteros marca cada campo donde está, con su propio motivo, y
 	/// de paso atrapa lo que la lista no miraba: el documento de cinco dígitos, el correo sin
-	/// arroba, el teléfono con letras. Por eso tampoco queda aviso al pie: sería repetir en un
-	/// cartel lo que ya está escrito debajo de cada campo.
+	/// arroba, el teléfono con letras. El aviso al pie no repite esos motivos: sólo dice cuántos
+	/// datos hay que corregir, porque en catorce campos el marcado puede quedar fuera de la vista.
 	/// </para>
 	/// </remarks>
 	private void ExecuteContinuarCommand()
@@ -225,7 +241,7 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 		Domicilio.Validar();
 		Contacto.Validar();
 
-		if (InformacionPersonal.HasErrors || Domicilio.HasErrors || Contacto.HasErrors)
+		if (!PasoSinErrores(InformacionPersonal, Domicilio, Contacto))
 		{
 			return;
 		}
@@ -237,7 +253,49 @@ internal partial class RegistrarDocenteViewModel : ObservableValidator, IUbicaci
 	#endregion
 
 	#region AtrasCommand
-	private void ExecuteAtrasCommand() =>
+	private void ExecuteAtrasCommand()
+	{
+		ErroresDelPaso = string.Empty;
 		Tab = 0;
+	}
 	#endregion
+
+	#region CancelarCommand
+	/// <summary>
+	/// Vuelve al índice sin registrar. Con algo ya escrito pregunta antes, porque se pierde todo lo
+	/// cargado en los dos pasos.
+	/// </summary>
+	private void ExecuteCancelarCommand()
+	{
+		var hayDatos = !string.IsNullOrWhiteSpace(InformacionPersonal.Apellido)
+					|| !string.IsNullOrWhiteSpace(InformacionPersonal.Nombre)
+					|| !string.IsNullOrWhiteSpace(InformacionPersonal.DocumentoNacionalIdentidad)
+					|| !string.IsNullOrWhiteSpace(LegajoDocente.Legajo);
+
+		if (hayDatos && !_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
+				titulo: "Cancelar el alta del docente",
+				consecuencia: "Se descarta todo lo cargado en los dos pasos y no se registra ningún docente.",
+				verbo: "Descartar el alta")))
+		{
+			return;
+		}
+
+		VolverCommand.Execute(null);
+	}
+	#endregion
+
+	/// <summary>Deja en <see cref="ErroresDelPaso"/> cuántos datos hay que corregir; vacío si ninguno.</summary>
+	private bool PasoSinErrores(params ObservableValidator[] bloques)
+	{
+		var errores = bloques.Sum(bloque => bloque.GetErrors().Count());
+
+		ErroresDelPaso = errores switch
+		{
+			0 => string.Empty,
+			1 => "Hay 1 dato por corregir en este paso: el motivo está debajo del campo marcado.",
+			_ => $"Hay {errores} datos por corregir en este paso: el motivo está debajo de cada campo marcado."
+		};
+
+		return errores == 0;
+	}
 }

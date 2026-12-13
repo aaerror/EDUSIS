@@ -6,7 +6,17 @@ namespace Domain.Docentes;
 
 public interface IDocenteRepository : IPersonaRepository<Docente>
 {
-	Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string nombreCompleto);
+	/// <summary>
+	/// Un texto sólo de dígitos busca por legajo o DNI exactos; si no, cada palabra tiene que aparecer
+	/// en el nombre o en el apellido, así "Juan Pérez" encuentra a Pérez, Juan. Sin puestos y sin
+	/// seguimiento: es para listar, no para modificar.
+	/// </summary>
+	Task<IReadOnlyCollection<Docente>> BuscarSegunNombreCompletoAsync(string termino);
+
+	/// <summary>Legajos para listar, con sus puestos y sin seguimiento.</summary>
+	Task<IReadOnlyCollection<Docente>> BuscarLegajosAsync(bool soloActivos);
+
+	/// <summary>Docentes activos con sus puestos.</summary>
 	Task<IReadOnlyCollection<Docente>> BuscarActivosAsync();
 	Task<IReadOnlyCollection<Docente>> BuscarSegunPosicionAsync(Posicion posicion);
 	Task<bool> ExisteDocenteConLegajoAsync(Guid docenteID, string legajo);

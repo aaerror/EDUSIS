@@ -5,6 +5,7 @@
 			 xmlns:dominio="clr-namespace:Domain.Shared;assembly=Domain"
 
 			 xmlns:shared="clr-namespace:WPF_Desktop.Shared"
+			 xmlns:vm="clr-namespace:WPF_Desktop.ViewModels.Docentes"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
 
@@ -22,13 +23,56 @@
 
 		El contenido tiene ancho máximo: en una ventana maximizada, tres columnas estiradas a
 		todo lo ancho separaban el rótulo de su vecino más que de su propio valor.
+
+		Los cuatro bloques comparten la cabecera "Editar" y el pie Cancelar/Guardar: están acá
+		una vez, como estilo y plantilla, y cada bloque sólo dice cuál es (x:Static del enum).
 	-->
+	<UserControl.Resources>
+		<Style x:Key="Btn.EditarBloque" TargetType="{ x:Type Button }" BasedOn="{ StaticResource ResourceKey=Btn.Terciario }">
+			<Setter Property="Command" Value="{ Binding Path=EditarCommand }"/>
+			<Setter Property="shared:Habilitacion.OcultarSiDeshabilitado" Value="True"/>
+			<Setter Property="ContentTemplate">
+				<Setter.Value>
+					<DataTemplate>
+						<StackPanel Orientation="Horizontal">
+							<fa:IconBlock FontSize="11"
+										  Icon="Pen"
+										  Margin="0 0 8 0"
+										  VerticalAlignment="Center"/>
+							<TextBlock Text="Editar" VerticalAlignment="Center"/>
+						</StackPanel>
+					</DataTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<!-- El contenido es el bloque: los botones lo pasan como parámetro a los comandos del perfil. -->
+		<DataTemplate x:Key="PieDeEdicion">
+			<StackPanel HorizontalAlignment="Right"
+						Margin="0 0 0 8"
+						Orientation="Horizontal">
+				<Button Command="{ Binding Path=DataContext.CancelarCommand, RelativeSource={ RelativeSource AncestorType={ x:Type UserControl } } }"
+						CommandParameter="{ Binding }"
+						Content="Cancelar"
+						Margin="0 0 8 0"
+						Style="{ StaticResource ResourceKey=Btn.Terciario }"/>
+				<Button Command="{ Binding Path=DataContext.GuardarCommand, RelativeSource={ RelativeSource AncestorType={ x:Type UserControl } } }"
+						CommandParameter="{ Binding }"
+						Content="Guardar cambios"
+						Style="{ StaticResource ResourceKey=Btn.Primario }"/>
+			</StackPanel>
+		</DataTemplate>
+	</UserControl.Resources>
 
 	<Grid Margin="28 24">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
+
+		<!-- Nombre y legajo del docente, y el salto a sus otras dos pantallas. -->
+		<ContentControl Grid.Row="1" Content="{ Binding Path=Ficha }" Focusable="False"/>
 
 		<components:PaginaComponent Grid.Row="0"
 									Margin="0 0 0 20"
@@ -36,7 +80,7 @@
 									Titulo="Perfil del docente"
 									Subtitulo="Identificación, datos personales, contacto y domicilio, cada bloque editable por separado, y la situación laboral en sólo lectura."/>
 
-		<Border Grid.Row="1" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
+		<Border Grid.Row="2" Style="{ StaticResource ResourceKey=Superficie.Tarjeta }">
 			<Grid>
 			<ScrollViewer VerticalScrollBarVisibility="Auto">
 				<!--
@@ -91,23 +135,13 @@
 					-->
 					<GroupBox Header="IDENTIFICACIÓN" Style="{ StaticResource ResourceKey=Seccion.ConAccion }">
 						<GroupBox.Tag>
-							<Button Command="{ Binding Path=EditarCommand }"
-									CommandParameter="Identificacion"
-									Style="{ StaticResource ResourceKey=Btn.Terciario }"
-									ToolTip="Corregir legajo, CUIL y DNI"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<StackPanel Orientation="Horizontal">
-									<fa:IconBlock FontSize="11"
-												  Icon="Pen"
-												  Margin="0 0 8 0"
-												  VerticalAlignment="Center"/>
-									<TextBlock Text="Editar" VerticalAlignment="Center"/>
-								</StackPanel>
-							</Button>
+							<Button CommandParameter="{ x:Static vm:BloqueDelPerfil.Identificacion }"
+									Style="{ StaticResource ResourceKey=Btn.EditarBloque }"
+									ToolTip="Corregir legajo, CUIL y DNI"/>
 						</GroupBox.Tag>
 
 						<StackPanel>
-							<Grid IsEnabled="{ Binding Path=HabilitarEditarIdentificacion, Mode=OneWay }">
+							<Grid IsEnabled="{ Binding Path=EditandoIdentificacion, Mode=OneWay }">
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="*"/>
 									<ColumnDefinition Width="*"/>
@@ -142,20 +176,10 @@
 								</HeaderedContentControl>
 							</Grid>
 
-							<StackPanel HorizontalAlignment="Right"
-										Margin="0 0 0 8"
-										Orientation="Horizontal"
-										Visibility="{ Binding Path=HabilitarEditarIdentificacion, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<Button Command="{ Binding Path=CancelarCommand }"
-										CommandParameter="Identificacion"
-										Content="Cancelar"
-										Margin="0 0 8 0"
-										Style="{ StaticResource ResourceKey=Btn.Terciario }"/>
-								<Button Command="{ Binding Path=GuardarCommand }"
-										CommandParameter="Identificacion"
-										Content="Guardar cambios"
-										Style="{ StaticResource ResourceKey=Btn.Primario }"/>
-							</StackPanel>
+							<ContentControl Content="{ x:Static vm:BloqueDelPerfil.Identificacion }"
+											ContentTemplate="{ StaticResource ResourceKey=PieDeEdicion }"
+											Focusable="False"
+											Visibility="{ Binding Path=EditandoIdentificacion, Converter={ StaticResource ResourceKey=visibilidad } }"/>
 						</StackPanel>
 					</GroupBox>
 					<!--#endregion-->
@@ -163,44 +187,24 @@
 					<!--#region DATOS PERSONALES-->
 					<GroupBox Header="DATOS PERSONALES" Style="{ StaticResource ResourceKey=Seccion.ConAccion }">
 						<GroupBox.Tag>
-							<Button Command="{ Binding Path=EditarCommand }"
-									CommandParameter="Sexo"
-									Style="{ StaticResource ResourceKey=Btn.Terciario }"
-									ToolTip="Editar apellido, nombre y sexo"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<StackPanel Orientation="Horizontal">
-									<fa:IconBlock FontSize="11"
-												  Icon="Pen"
-												  Margin="0 0 8 0"
-												  VerticalAlignment="Center"/>
-									<TextBlock Text="Editar" VerticalAlignment="Center"/>
-								</StackPanel>
-							</Button>
+							<Button CommandParameter="{ x:Static vm:BloqueDelPerfil.DatosPersonales }"
+									Style="{ StaticResource ResourceKey=Btn.EditarBloque }"
+									ToolTip="Editar apellido, nombre y sexo"/>
 						</GroupBox.Tag>
 
 						<StackPanel>
 							<components:InfoPersonalComponent Apellido="{ Binding Path=Docente.InformacionPersonalDTO.Apellido, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 															  Documento="{ Binding Path=Docente.InformacionPersonalDTO.DNI }"
-															  EstaHabilitado="{ Binding Path=HabilitarEditarSexo, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
+															  EstaHabilitado="{ Binding Path=EditandoDatosPersonales, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 															  FechaNacimiento="{ Binding Path=Docente.InformacionPersonalDTO.FechaNacimiento, StringFormat={ x:Static dominio:Fechas.PATRON_LARGO } }"
 															  Nacionalidad="{ Binding Path=Docente.InformacionPersonalDTO.Nacionalidad }"
 															  Nombre="{ Binding Path=Docente.InformacionPersonalDTO.Nombre, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 															  Sexo="{ Binding Path=Docente.InformacionPersonalDTO.Sexo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
 
-							<StackPanel HorizontalAlignment="Right"
-										Margin="0 0 0 8"
-										Orientation="Horizontal"
-										Visibility="{ Binding Path=HabilitarEditarSexo, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<Button Command="{ Binding Path=CancelarCommand }"
-										CommandParameter="Sexo"
-										Content="Cancelar"
-										Margin="0 0 8 0"
-										Style="{ StaticResource ResourceKey=Btn.Terciario }"/>
-								<Button Command="{ Binding Path=GuardarCommand }"
-										CommandParameter="Sexo"
-										Content="Guardar cambios"
-										Style="{ StaticResource ResourceKey=Btn.Primario }"/>
-							</StackPanel>
+							<ContentControl Content="{ x:Static vm:BloqueDelPerfil.DatosPersonales }"
+											ContentTemplate="{ StaticResource ResourceKey=PieDeEdicion }"
+											Focusable="False"
+											Visibility="{ Binding Path=EditandoDatosPersonales, Converter={ StaticResource ResourceKey=visibilidad } }"/>
 						</StackPanel>
 					</GroupBox>
 					<!--#endregion-->
@@ -208,40 +212,20 @@
 					<!--#region CONTACTO-->
 					<GroupBox Header="CONTACTO" Style="{ StaticResource ResourceKey=Seccion.ConAccion }">
 						<GroupBox.Tag>
-							<Button Command="{ Binding Path=EditarCommand }"
-									CommandParameter="Contacto"
-									Style="{ StaticResource ResourceKey=Btn.Terciario }"
-									ToolTip="Editar el teléfono y el correo"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<StackPanel Orientation="Horizontal">
-									<fa:IconBlock FontSize="11"
-												  Icon="Pen"
-												  Margin="0 0 8 0"
-												  VerticalAlignment="Center"/>
-									<TextBlock Text="Editar" VerticalAlignment="Center"/>
-								</StackPanel>
-							</Button>
+							<Button CommandParameter="{ x:Static vm:BloqueDelPerfil.Contacto }"
+									Style="{ StaticResource ResourceKey=Btn.EditarBloque }"
+									ToolTip="Editar el teléfono y el correo"/>
 						</GroupBox.Tag>
 
 						<StackPanel>
 							<components:InfoContactoComponent Email="{ Binding Path=Docente.ContactoDTO.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
-															  EstaHabilitado="{ Binding Path=HabilitarEditarContacto, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
+															  EstaHabilitado="{ Binding Path=EditandoContacto, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 															  Telefono="{ Binding Path=Docente.ContactoDTO.Telefono, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
 
-							<StackPanel HorizontalAlignment="Right"
-										Margin="0 0 0 8"
-										Orientation="Horizontal"
-										Visibility="{ Binding Path=HabilitarEditarContacto, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<Button Command="{ Binding Path=CancelarCommand }"
-										CommandParameter="Contacto"
-										Content="Cancelar"
-										Margin="0 0 8 0"
-										Style="{ StaticResource ResourceKey=Btn.Terciario }"/>
-								<Button Command="{ Binding Path=GuardarCommand }"
-										CommandParameter="Contacto"
-										Content="Guardar cambios"
-										Style="{ StaticResource ResourceKey=Btn.Primario }"/>
-							</StackPanel>
+							<ContentControl Content="{ x:Static vm:BloqueDelPerfil.Contacto }"
+											ContentTemplate="{ StaticResource ResourceKey=PieDeEdicion }"
+											Focusable="False"
+											Visibility="{ Binding Path=EditandoContacto, Converter={ StaticResource ResourceKey=visibilidad } }"/>
 						</StackPanel>
 					</GroupBox>
 					<!--#endregion-->
@@ -249,47 +233,27 @@
 					<!--#region DOMICILIO-->
 					<GroupBox Header="DOMICILIO" Style="{ StaticResource ResourceKey=Seccion.ConAccion }">
 						<GroupBox.Tag>
-							<Button Command="{ Binding Path=EditarCommand }"
-									CommandParameter="Domicilio"
-									Style="{ StaticResource ResourceKey=Btn.Terciario }"
-									ToolTip="Editar el domicilio"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<StackPanel Orientation="Horizontal">
-									<fa:IconBlock FontSize="11"
-												  Icon="Pen"
-												  Margin="0 0 8 0"
-												  VerticalAlignment="Center"/>
-									<TextBlock Text="Editar" VerticalAlignment="Center"/>
-								</StackPanel>
-							</Button>
+							<Button CommandParameter="{ x:Static vm:BloqueDelPerfil.Domicilio }"
+									Style="{ StaticResource ResourceKey=Btn.EditarBloque }"
+									ToolTip="Editar el domicilio"/>
 						</GroupBox.Tag>
 
 						<StackPanel>
 							<components:InfoDireccionDomicilioComponent Altura="{ Binding Path=Docente.DomicilioDTO.Altura, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 																		Calle="{ Binding Path=Docente.DomicilioDTO.Calle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
-																		EstaHabilitado="{ Binding Path=HabilitarEditarDomicilio, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
+																		EstaHabilitado="{ Binding Path=EditandoDomicilio, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 																		Observacion="{ Binding Path=Docente.DomicilioDTO.Observacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 																		Vivienda="{ Binding Path=Docente.DomicilioDTO.Vivienda, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
 
-							<components:InfoUbicacionDomicilioComponent EstaHabilitado="{ Binding Path=HabilitarEditarDomicilio, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
+							<components:InfoUbicacionDomicilioComponent EstaHabilitado="{ Binding Path=EditandoDomicilio, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 																		Localidad="{ Binding Path=Docente.DomicilioDTO.Localidad, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 																		Pais="{ Binding Path=Docente.DomicilioDTO.Pais, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 																		Provincia="{ Binding Path=Docente.DomicilioDTO.Provincia, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
 
-							<StackPanel HorizontalAlignment="Right"
-										Margin="0 0 0 8"
-										Orientation="Horizontal"
-										Visibility="{ Binding Path=HabilitarEditarDomicilio, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=visibilidad } }">
-								<Button Command="{ Binding Path=CancelarCommand }"
-										CommandParameter="Domicilio"
-										Content="Cancelar"
-										Margin="0 0 8 0"
-										Style="{ StaticResource ResourceKey=Btn.Terciario }"/>
-								<Button Command="{ Binding Path=GuardarCommand }"
-										CommandParameter="Domicilio"
-										Content="Guardar cambios"
-										Style="{ StaticResource ResourceKey=Btn.Primario }"/>
-							</StackPanel>
+							<ContentControl Content="{ x:Static vm:BloqueDelPerfil.Domicilio }"
+											ContentTemplate="{ StaticResource ResourceKey=PieDeEdicion }"
+											Focusable="False"
+											Visibility="{ Binding Path=EditandoDomicilio, Converter={ StaticResource ResourceKey=visibilidad } }"/>
 						</StackPanel>
 					</GroupBox>
 					<!--#endregion-->

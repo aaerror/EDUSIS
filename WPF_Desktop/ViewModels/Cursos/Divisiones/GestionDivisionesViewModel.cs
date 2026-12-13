@@ -43,6 +43,9 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 
 	#region Stores
 	private readonly CursoStore _cursoStore;
+
+	/// <summary>El curso del drill-down, leído del store en el constructor.</summary>
+	private readonly CursoSeleccionado _cursoElegido;
 	private readonly DivisionStore _divisionStore;
 	private readonly CicloLectivoStore _cicloLectivoStore;
 	private readonly BuscarContextoStore _buscarContextoStore;
@@ -76,7 +79,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	[ObservableProperty]
 	private int _totalDivisiones;
 	[ObservableProperty]
-	private string _curso;
+	private string _curso = string.Empty;
 	[ObservableProperty]
 	private string _nivelEducativo;
 
@@ -91,9 +94,9 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	[NotifyCanExecuteChangedFor(nameof(AsignarPreceptorCommand))]
 	[NotifyPropertyChangedFor(nameof(VerboPreceptor))]
 	[ObservableProperty]
-	private DivisionViewModel _division;
+	private DivisionViewModel? _division;
 	[ObservableProperty]
-	private ListCollectionView _listCollectionDocentes;
+	private ListCollectionView? _listCollectionDocentes;
 
 	/// <summary>
 	/// La ficha del ciclo de la división elegida, o <c>null</c> sin división o mientras se trae.
@@ -161,14 +164,16 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		_gestionAsistenciasNavigationService = gestionAsistenciasNavigationService;
 		_buscarDocenteModalNavigationService = buscarDocenteModalNavigationService;
 		_cursoStore = cursoStore;
+		_cursoElegido = cursoStore.Curso
+			?? throw new ArgumentNullException(nameof(cursoStore), "Error al abrir las divisiones del curso. Primero debe elegir un curso antes de continuar.");
 		_divisionStore = divisionStore;
 		_cicloLectivoStore = cicloLectivoStore;
 		_buscarContextoStore = buscarContextoStore;
 		_dialogService = dialogService;
 		_messenger = messenger;
 
-		Curso = _cursoStore.Curso.Grado.ToString();
-		NivelEducativo = _cursoStore.Curso.NivelEducativo.ToString();
+		Curso = _cursoElegido.Grado.ToString();
+		NivelEducativo = _cursoElegido.NivelEducativo.ToString();
 
 		_divisiones = new ObservableCollection<DivisionViewModel>();
 
@@ -180,7 +185,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		RegistrarCommandAsync = new AsyncRelayCommand<string>(ExecuteRegistrarCommandAsync, _sesion.Permite<string>(Permiso.GestionarCursos, CanExecuteRegistrarCommand));
 
 		AsignarPreceptorCommand = new RelayCommand(ExecuteAsignarPreceptorCommand, _sesion.Permite(Permiso.GestionarPreceptores, CanExecuteAsignarPreceptorCommand));
-		PreceptorElegidoCommandAsync = new AsyncRelayCommand<LegajoDocenteViewModel>(ExecutePreceptorElegidoCommandAsync);
+		PreceptorElegidoCommandAsync = new AsyncRelayCommand<DocenteElegidoMessage>(ExecutePreceptorElegidoCommandAsync);
 
 		NavigationCommand = new RelayCommand<string>(ExecuteNavigationCommand, CanExecuteNavigationCommand);
 		VolverCommand = new RelayCommand(gestionCursosNavigationService.Navigate);
@@ -195,7 +200,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		// transacción TERMINA en este comando. Antes el mensaje sólo dejaba el docente en una
 		// propiedad y abría una tarjeta al pie de la página para que el usuario confirmara ahí.
 		_messenger.Register<GestionDivisionesViewModel, DocenteElegidoMessage>(this, (receptor, mensaje) =>
-			receptor.PreceptorElegidoCommandAsync.Execute(mensaje.Docente));
+			receptor.PreceptorElegidoCommandAsync.Execute(mensaje));
 	}
 
 	private async Task CargarDivisionesAsync()
@@ -208,7 +213,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		_divisiones.Clear();
 		try
 		{
-			var divisiones = await _servicioDivision.ListarDivisionesAsync(new ListarDivisionesRequest(_cursoStore.Curso.CursoID, _cicloLectivoStore.CicloLectivo));
+			var divisiones = await _servicioDivision.ListarDivisionesAsync(new ListarDivisionesRequest(_cursoElegido.CursoID, _cicloLectivoStore.CicloLectivo));
 			TotalDivisiones = divisiones.Count;
 
 			// El curso sin divisiones es justamente el caso donde más sirve tener la letra
@@ -244,7 +249,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	{
 		try
 		{
-			Descripcion = await _servicioDivision.ProponerDescripcionDivisionAsync(new ProponerDescripcionRequest(_cursoStore.Curso.CursoID));
+			Descripcion = await _servicioDivision.ProponerDescripcionDivisionAsync(new ProponerDescripcionRequest(_cursoElegido.CursoID));
 		}
 		catch (Exception)
 		{
@@ -253,7 +258,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	}
 
 	#region CargarResumenCommandAsync
-	partial void OnDivisionChanged(DivisionViewModel value) =>
+	partial void OnDivisionChanged(DivisionViewModel? value) =>
 		CargarResumenCommandAsync.Execute(null);
 
 	/// <summary>
@@ -311,7 +316,12 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 
 	private void ExecuteAsignarPreceptorCommand()
 	{
-		_buscarContextoStore.Declarar(ContextoDelBuscador());
+		if (Division is null)
+		{
+			return;
+		}
+
+		_buscarContextoStore.Declarar(ContextoDelBuscador(Division));
 		_buscarDocenteModalNavigationService.Navigate();
 	}
 
@@ -336,16 +346,16 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	/// que entra o el que sale. Repetir el nombre cuesta unas palabras y no deja lugar a la duda
 	/// en el único renglón donde la duda importa.
 	/// </remarks>
-	private BuscarContexto ContextoDelBuscador()
+	private BuscarContexto ContextoDelBuscador(DivisionViewModel seleccion)
 	{
-		var division = $"{Grados.Decir(Curso)} {Division.Descripcion}";
+		var division = $"{Grados.Decir(Curso)} {seleccion.Descripcion}";
 
-		return Division.PreceptorID is null
+		return seleccion.PreceptorID is null
 			? new BuscarContexto(Titulo: $"Preceptor de {division}",
 								 Detalle: "La preceptoría está vacante. Sin preceptor no se puede abrir la planilla de asistencia de la división.",
 								 Verbo: "Asignar preceptor")
 			: new BuscarContexto(Titulo: $"Preceptor de {division}",
-								 Detalle: $"La preceptoría está a cargo de {Division.Preceptor}. El docente que elijas toma el cargo y {Division.Preceptor} pierde el acceso a las planillas de la división.",
+								 Detalle: $"La preceptoría está a cargo de {seleccion.Preceptor}. El docente que elijas toma el cargo y {seleccion.Preceptor} pierde el acceso a las planillas de la división.",
 								 Verbo: "Cambiar preceptor");
 	}
 	#endregion
@@ -365,12 +375,17 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		switch (obj)
 		{
 			case "Division":
+				if (Division is null)
+				{
+					break;
+				}
+
 				// El texto que había acá afirmaba que "Core rechaza la operación si todavía tiene
 				// cursantes inscriptos: primero hay que darlos de baja o cambiarlos de división", y
 				// desde el 2026-11-06 es FALSO: el borrado cascadea la matrícula entera. Es el mismo
 				// defecto que tenía el diálogo de alumno antes de ee75a3c —un texto que describía un
 				// comportamiento inexistente— así que ahora las cifras salen del caso de uso.
-				var requestDivision = new EliminarDivisionRequest(_cursoStore.Curso.CursoID, Division.DivisionID);
+				var requestDivision = new EliminarDivisionRequest(_cursoElegido.CursoID, Division.DivisionID);
 
 				// Se lee antes de recargar: CargarDivisionesAsync deja la selección en null.
 				var divisionEliminada = Division.Descripcion;
@@ -412,6 +427,11 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 				break;
 
 			case "Preceptor":
+				if (Division is null)
+				{
+					break;
+				}
+
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
 						titulo: $"Quitar a {Division.Preceptor} de la división {Division.Descripcion}",
 						consecuencia: "La división queda sin preceptor, y sin preceptor no se puede abrir la planilla "
@@ -426,7 +446,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 
 				try
 				{
-					var request = new EliminarPreceptorRequest(_cursoStore.Curso.CursoID, Division.DivisionID);
+					var request = new EliminarPreceptorRequest(_cursoElegido.CursoID, Division.DivisionID);
 					await _servicioDivision.QuitarPreceptorAsync(request);
 
 					await CargarDivisionesAsync();
@@ -552,11 +572,21 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 				break;
 
 			case "Cursantes":
+				if (Division is null)
+				{
+					break;
+				}
+
 				_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID, Division.Descripcion);
 				_gestionCursantesNavigationService.Navigate();
 				break;
 
 			case "Asistencias":
+				if (Division is null)
+				{
+					break;
+				}
+
 				// La división es el parámetro de navegación: se escribe ANTES de navegar porque el
 				// ViewModel destino la lee en su constructor, y el destino nace recién en Navigate().
 				_divisionStore.Division = new DivisionSeleccionada(Division.DivisionID, Division.Descripcion);
@@ -587,7 +617,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 				// viene precargado con la sugerencia de Core y el usuario pudo escribir otra.
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
 						titulo: $"Crear la división {Descripcion.ToUpper()}",
-						mensaje: $"Queda en {Grados.Decir(_cursoStore.Curso.Grado)} de {_cursoStore.Curso.NivelEducativo.ToLower()}, sin preceptor y sin cursantes.",
+						mensaje: $"Queda en {Grados.Decir(_cursoElegido.Grado)} de {_cursoElegido.NivelEducativo.ToLower()}, sin preceptor y sin cursantes.",
 						verbo: "Crear división")))
 				{
 					return;
@@ -595,7 +625,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 
 				try
 				{
-					await _servicioDivision.AgregarDivisionAsync(new AgregarDivisionRequest(_cursoStore.Curso.CursoID, Descripcion));
+					await _servicioDivision.AgregarDivisionAsync(new AgregarDivisionRequest(_cursoElegido.CursoID, Descripcion));
 
 					await CargarDivisionesAsync();
 					_dialogService.MostrarInformacion($"División {Descripcion.ToUpper()} de {Grados.Decir(Curso)}. Asignale un preceptor para poder tomar asistencia.", "División creada");
@@ -631,7 +661,7 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	/// Reemplazar al preceptor no es quitar y volver a asignar —eso dejaría el cargo vacante en el
 	/// medio— sino <c>ModificarPreceptorAsync</c>, una sola unidad de trabajo.
 	/// </remarks>
-	private async Task ExecutePreceptorElegidoCommandAsync(LegajoDocenteViewModel? docente)
+	private async Task ExecutePreceptorElegidoCommandAsync(DocenteElegidoMessage? docente)
 	{
 		if (docente is null || Division is null)
 		{
@@ -642,11 +672,11 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		{
 			if (Division.PreceptorID is null)
 			{
-				await AsignarPreceptorAsync(docente);
+				await AsignarPreceptorAsync(Division, docente);
 			}
 			else
 			{
-				await ModificarPreceptorAsync(docente);
+				await ModificarPreceptorAsync(Division, docente);
 			}
 		}
 		catch (Exception ex)
@@ -662,17 +692,17 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 	/// leer para tomar justamente esta decisión. El caso que sí saca a alguien —cambiar— conserva
 	/// el suyo, en rojo.
 	/// </remarks>
-	private async Task AsignarPreceptorAsync(LegajoDocenteViewModel docente)
+	private async Task AsignarPreceptorAsync(DivisionViewModel seleccion, DocenteElegidoMessage docente)
 	{
 		try
 		{
-			var request = new RegistrarPreceptorRequest(CursoID: _cursoStore.Curso.CursoID,
-														DivisionID: Division.DivisionID,
+			var request = new RegistrarPreceptorRequest(CursoID: _cursoElegido.CursoID,
+														DivisionID: seleccion.DivisionID,
 														DocenteID: docente.DocenteID);
 
 			await _servicioDivision.AsignarPreceptorAsync(request);
 
-			var division = Division.Descripcion;
+			var division = seleccion.Descripcion;
 
 			await CargarDivisionesAsync();
 			_dialogService.MostrarInformacion($"{docente.NombreCompleto} quedó a cargo de {Grados.Decir(Curso)} {division}. Ya puede abrir y firmar las planillas de asistencia.", "Preceptor asignado");
@@ -683,13 +713,13 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 		}
 	}
 
-	private async Task ModificarPreceptorAsync(LegajoDocenteViewModel docente)
+	private async Task ModificarPreceptorAsync(DivisionViewModel seleccion, DocenteElegidoMessage docente)
 	{
 		// Cambiar el preceptor saca a alguien de su cargo, así que se avisa en rojo: no es lo
 		// mismo que asignar uno a una división que no tenía.
 		if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-				titulo: $"Pasar la división {Division.Descripcion} a {docente.NombreCompleto}",
-				consecuencia: $"{Division.Preceptor} deja el cargo de preceptor de {Grados.Decir(Curso)} {Division.Descripcion} "
+				titulo: $"Pasar la división {seleccion.Descripcion} a {docente.NombreCompleto}",
+				consecuencia: $"{seleccion.Preceptor} deja el cargo de preceptor de {Grados.Decir(Curso)} {seleccion.Descripcion} "
 							+ "y pierde el acceso a las planillas de asistencia de la división.",
 				verbo: "Cambiar preceptor")))
 		{
@@ -698,13 +728,13 @@ internal partial class GestionDivisionesViewModel : ObservableValidator, IUbicac
 
 		try
 		{
-			var request = new ModificarPreceptorRequest(CursoID: _cursoStore.Curso.CursoID,
-														DivisionID: Division.DivisionID,
+			var request = new ModificarPreceptorRequest(CursoID: _cursoElegido.CursoID,
+														DivisionID: seleccion.DivisionID,
 														DocenteID: docente.DocenteID);
 
 			await _servicioDivision.ModificarPreceptorAsync(request);
 
-			var division = Division.Descripcion;
+			var division = seleccion.Descripcion;
 
 			await CargarDivisionesAsync();
 			_dialogService.MostrarInformacion($"{Grados.Decir(Curso)} {division} quedó a cargo de {docente.NombreCompleto}.", "Preceptor cambiado");

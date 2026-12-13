@@ -7,6 +7,9 @@ namespace Infrastructure.EntityConfigurations;
 
 internal class PersonasConfiguration : IEntityTypeConfiguration<Persona>
 {
+	// Es el nombre que EF le dio por convención al crearlo: declararlo no cambia el modelo.
+	internal const string IX_PERSONA_EMAIL = "IX_persona_email";
+
 	public void Configure(EntityTypeBuilder<Persona> builder)
 	{
 		ConfigureTablePersonas(builder);
@@ -93,8 +96,10 @@ internal class PersonasConfiguration : IEntityTypeConfiguration<Persona>
 			   .HasMaxLength(50)
 			   .IsUnicode(false);
 
+		// Nombre fijo: UnitOfWork lo traduce a EmailDuplicadoException.
 		builder.HasIndex(x => x.Email)
-			   .IsUnique();
+			   .IsUnique()
+			   .HasDatabaseName(IX_PERSONA_EMAIL);
 		#endregion
 	}
 

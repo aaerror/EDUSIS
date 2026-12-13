@@ -59,7 +59,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 
 	[NotifyCanExecuteChangedFor(nameof(SeleccionarCommand))]
 	[ObservableProperty]
-	private LegajoDocenteViewModel _legajoDocente;
+	private DocenteElegidoMessage? _docenteElegido;
 
 	[NotifyCanExecuteChangedFor(nameof(CancelarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
@@ -192,8 +192,17 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 											MateriaStore materiaStore,
 											CatedraStore catedraStore,
 											BuscarContextoStore buscarContextoStore,
-											IMessenger messenger, ISesionActual sesion)
+											IMessenger messenger, ISesionActual sesion,
+											DesignacionStore designacionStore)
 	{
+		// Viene de la ficha del docente: el alta se abre a su nombre al terminar de cargar. Se copia y
+		// se vacía acá, para que la próxima vez que se entre a la pantalla no se repita.
+		if (designacionStore.DocenteID is { } docenteID)
+		{
+			_aDesignar = new DocenteElegidoMessage(docenteID, designacionStore.NombreCompleto);
+			designacionStore.Limpiar();
+		}
+
 		_sesion = sesion;
 		_gestionCatedrasNavigationService = gestionCatedrasNavigationService;
 		_buscarDocenteModalNavigationService = buscarDocenteModalNavigationService;
@@ -219,7 +228,7 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 		// El buscador vive en el modal y no conoce a sus llamadores: el elegido vuelve por acá.
 		_messenger.Register<GestionSituacionRevistaViewModel, DocenteElegidoMessage>(this, (receptor, mensaje) =>
 		{
-			receptor.LegajoDocente = mensaje.Docente;
+			receptor.DocenteElegido = mensaje;
 			receptor.SeleccionarCommand.Execute(null);
 		});
 
@@ -367,6 +376,8 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 
 			HabilitarGestionSituacionRevista = true;
 			HabilitarInfoSituacionRevista = true;
+
+			AbrirAltaDelDocenteADesignar();
 		}
 		catch (Exception ex)
 		{
@@ -773,15 +784,37 @@ internal partial class GestionSituacionRevistaViewModel : ObservableValidator, I
 	}
 	#endregion
 
+	#region Designación desde la ficha del docente
+	private DocenteElegidoMessage? _aDesignar;
+
+	/// <summary>
+	/// Lo mismo que elegir en el buscador, sin abrirlo: el docente ya se eligió en su ficha. Sólo una
+	/// vez, y sólo si la sesión puede registrar (la guarda sigue en Core).
+	/// </summary>
+	private void AbrirAltaDelDocenteADesignar()
+	{
+		if (_aDesignar is null || !RegistrarCommand.CanExecute("SituacionRevista"))
+		{
+			return;
+		}
+
+		HabilitarInfoSituacionRevista = false;
+		HabilitarInsert = true;
+		DocenteElegido = _aDesignar;
+		_aDesignar = null;
+		SeleccionarCommand.Execute(null);
+	}
+	#endregion
+
 	#region SeleccionarCommand
 	private bool CanExecuteCommand() =>
-		LegajoDocente is not null;
+		DocenteElegido is not null;
 
 	private void ExecuteSeleccionarCommand()
 	{
 		HabilitarNuevaSituacionRevista = true;
 
-		SituacionRevistaINSERT = new(docenteID: LegajoDocente.DocenteID, docente: LegajoDocente.NombreCompleto);
+		SituacionRevistaINSERT = new(docenteID: DocenteElegido!.DocenteID, docente: DocenteElegido.NombreCompleto);
 	}
 	#endregion
 	#endregion

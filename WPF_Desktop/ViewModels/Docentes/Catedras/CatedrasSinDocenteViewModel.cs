@@ -29,6 +29,15 @@ internal partial class CatedrasSinDocenteViewModel : ObservableObject, IUbicacio
 	private readonly CursoStore _cursoStore;
 	private readonly MateriaStore _materiaStore;
 	private readonly CatedraStore _catedraStore;
+	private readonly DesignacionStore _designacionStore;
+
+	// Docente que se viene a designar desde su ficha. Se copia y el store se vacía al entrar: si el
+	// usuario se va por el menú, la próxima Situación de revista no lo arrastra. Se repone al abrir.
+	private readonly (Guid DocenteID, string NombreCompleto)? _aDesignar;
+
+	/// <summary>Nombre del docente que se está por designar; vacío si se entró a consultar.</summary>
+	public string Designando =>
+		_aDesignar?.NombreCompleto ?? string.Empty;
 
 	[ObservableProperty]
 	private ObservableCollection<CatedraSinDocenteViewModel> _catedras = new();
@@ -54,8 +63,16 @@ internal partial class CatedrasSinDocenteViewModel : ObservableObject, IUbicacio
 									   INavigationService<GestionSituacionRevistaViewModel> situacionRevistaNavigationService,
 									   CursoStore cursoStore,
 									   MateriaStore materiaStore,
-									   CatedraStore catedraStore)
+									   CatedraStore catedraStore,
+									   DesignacionStore designacionStore)
 	{
+		_designacionStore = designacionStore;
+		if (designacionStore.DocenteID is { } docenteID)
+		{
+			_aDesignar = (docenteID, designacionStore.NombreCompleto);
+			designacionStore.Limpiar();
+		}
+
 		_servicioCatedra = servicioCatedra;
 		_dialogService = dialogService;
 		_situacionRevistaNavigationService = situacionRevistaNavigationService;
@@ -93,6 +110,13 @@ internal partial class CatedrasSinDocenteViewModel : ObservableObject, IUbicacio
 	private void ExecuteAbrirCommand()
 	{
 		Seleccionada!.Elegir(_cursoStore, _materiaStore, _catedraStore); // CanExecute ya descartó el null
+
+		if (_aDesignar is { } docente)
+		{
+			_designacionStore.DocenteID = docente.DocenteID;
+			_designacionStore.NombreCompleto = docente.NombreCompleto;
+		}
+
 		_situacionRevistaNavigationService.Navigate();
 	}
 }

@@ -69,6 +69,7 @@ internal static class WPF_DesktopDI
 		services.AddSingleton<MateriaStore>();
 		services.AddSingleton<CicloLectivoStore>();
 		services.AddSingleton<CatedraStore>();
+		services.AddSingleton<DesignacionStore>();
 		// Parámetro de navegación del modal: PARA QUÉ se lo abre. Ver BuscarContexto.
 		services.AddSingleton<BuscarContextoStore>();
 
@@ -120,6 +121,7 @@ internal static class WPF_DesktopDI
 		services.AddSingleton<IEstadoDeSesion>(provider => provider.GetRequiredService<MateriaStore>());
 		services.AddSingleton<IEstadoDeSesion>(provider => provider.GetRequiredService<CicloLectivoStore>());
 		services.AddSingleton<IEstadoDeSesion>(provider => provider.GetRequiredService<CatedraStore>());
+		services.AddSingleton<IEstadoDeSesion>(provider => provider.GetRequiredService<DesignacionStore>());
 		services.AddSingleton<IEstadoDeSesion>(provider => provider.GetRequiredService<BuscarContextoStore>());
 		services.AddSingleton<IEstadoDeSesion>(provider => provider.GetRequiredService<AvisoStore>());
 
@@ -182,17 +184,33 @@ internal static class WPF_DesktopDI
 											Navegacion<GestionSituacionRevistaViewModel, MainWindowNavigationStore>(provider),
 											provider.GetRequiredService<CursoStore>(),
 											provider.GetRequiredService<MateriaStore>(),
-											provider.GetRequiredService<CatedraStore>()));
+											provider.GetRequiredService<CatedraStore>(),
+											provider.GetRequiredService<DesignacionStore>()));
 		services.AddTransient<RegistrarDocenteViewModel>(provider =>
 			new RegistrarDocenteViewModel(provider.GetRequiredService<IServicioDocente>(),
 										  provider.GetRequiredService<IDialogService>(),
-										  Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider), provider.GetRequiredService<ISesionActual>()));
+										  Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider), provider.GetRequiredService<ISesionActual>(),
+										  Navegacion<PerfilDocenteViewModel, MainWindowNavigationStore>(provider),
+										  provider.GetRequiredService<LegajoStore>()));
+		// Cabecera de Perfil, Puestos y Licencias. Se resuelve en el scope de la pantalla que la monta,
+		// así comparte su DbContext: por eso la carga la pantalla y no la vista.
+		services.AddTransient<FichaDocenteViewModel>(provider =>
+			new FichaDocenteViewModel(provider.GetRequiredService<IServicioDocente>(),
+									  provider.GetRequiredService<IDialogService>(),
+									  provider.GetRequiredService<LegajoStore>(),
+									  provider.GetRequiredService<DesignacionStore>(),
+									  provider.GetRequiredService<ISesionActual>(),
+									  Navegacion<PerfilDocenteViewModel, MainWindowNavigationStore>(provider),
+									  Navegacion<GestionPuestosViewModel, MainWindowNavigationStore>(provider),
+									  Navegacion<GestionLicenciasViewModel, MainWindowNavigationStore>(provider),
+									  Navegacion<CatedrasSinDocenteViewModel, MainWindowNavigationStore>(provider)));
 		services.AddTransient<PerfilDocenteViewModel>(provider =>
 			new PerfilDocenteViewModel(provider.GetRequiredService<IServicioDocente>(),
 									   provider.GetRequiredService<IDialogService>(),
 									   Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider),
 									   provider.GetRequiredService<LegajoStore>(),
-									   provider.GetRequiredService<ISesionActual>()));
+									   provider.GetRequiredService<ISesionActual>(),
+									   provider.GetRequiredService<FichaDocenteViewModel>()));
 		// Las dos se registran con fábrica y no por reflexión: reciben un
 		// INavigationService<GestionDocentesViewModel>, que no está registrado en el contenedor —cada
 		// destino se arma con Navegacion<,>—, así que la resolución automática fallaría al navegar.
@@ -200,14 +218,16 @@ internal static class WPF_DesktopDI
 			new GestionPuestosViewModel(provider.GetRequiredService<IServicioDocente>(),
 										provider.GetRequiredService<IDialogService>(),
 										Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider),
-										provider.GetRequiredService<LegajoStore>(), provider.GetRequiredService<ISesionActual>()));
+										provider.GetRequiredService<LegajoStore>(), provider.GetRequiredService<ISesionActual>(),
+										provider.GetRequiredService<FichaDocenteViewModel>()));
 		services.AddTransient<GestionLicenciasViewModel>(provider =>
 			new GestionLicenciasViewModel(provider.GetRequiredService<IServicioLicencia>(),
 										  provider.GetRequiredService<IDialogService>(),
 										  Navegacion<GestionDocentesViewModel, MainWindowNavigationStore>(provider),
 										  provider.GetRequiredService<LegajoStore>(),
 										  provider.GetRequiredService<ISesionActual>(),
-										  provider.GetRequiredService<CatedrasSinCubrirViewModel>()));
+										  provider.GetRequiredService<CatedrasSinCubrirViewModel>(),
+										  provider.GetRequiredService<FichaDocenteViewModel>()));
 		// ViewModel hijo de las dos pantallas que aprueban licencias. Se resuelve en el scope de la
 		// pantalla que lo monta, así comparte su IServicioCatedra (y su DbContext).
 		services.AddTransient<CatedrasSinCubrirViewModel>(provider =>
@@ -248,7 +268,9 @@ internal static class WPF_DesktopDI
 										 provider.GetRequiredService<IServicioDivision>(),
 										 provider.GetRequiredService<IDialogService>(),
 										 Navegacion<GestionAlumnosViewModel, MainWindowNavigationStore>(provider),
-										 provider.GetRequiredService<CicloLectivoStore>(), provider.GetRequiredService<ISesionActual>()));
+										 provider.GetRequiredService<CicloLectivoStore>(), provider.GetRequiredService<ISesionActual>(),
+										 Navegacion<PerfilAlumnoViewModel, MainWindowNavigationStore>(provider),
+										 provider.GetRequiredService<LegajoStore>()));
 		services.AddTransient<InscripcionAlumnoViewModel>(provider =>
 			new InscripcionAlumnoViewModel(provider.GetRequiredService<IServicioCurso>(),
 										   provider.GetRequiredService<IServicioCursante>(),
@@ -256,7 +278,8 @@ internal static class WPF_DesktopDI
 										   provider.GetRequiredService<IDialogService>(),
 										   Navegacion<GestionAlumnosViewModel, MainWindowNavigationStore>(provider),
 										   provider.GetRequiredService<LegajoStore>(),
-										   provider.GetRequiredService<CicloLectivoStore>(), provider.GetRequiredService<ISesionActual>()));
+										   provider.GetRequiredService<CicloLectivoStore>(), provider.GetRequiredService<ISesionActual>(),
+										   provider.GetRequiredService<IServicioAlumno>()));
 		#endregion
 
 		#region Cursos
@@ -365,7 +388,8 @@ internal static class WPF_DesktopDI
 												 provider.GetRequiredService<MateriaStore>(),
 												 provider.GetRequiredService<CatedraStore>(),
 												 provider.GetRequiredService<BuscarContextoStore>(),
-												 provider.GetRequiredService<IMessenger>(), provider.GetRequiredService<ISesionActual>()));
+												 provider.GetRequiredService<IMessenger>(), provider.GetRequiredService<ISesionActual>(),
+												 provider.GetRequiredService<DesignacionStore>()));
 		#endregion
 
 		#region Documentación y reportes

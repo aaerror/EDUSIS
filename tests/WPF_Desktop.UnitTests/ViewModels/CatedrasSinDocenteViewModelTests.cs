@@ -45,7 +45,7 @@ public class CatedrasSinDocenteViewModelTests
 		var materiaStore = new MateriaStore();
 		var catedraStore = new CatedraStore();
 		var viewModel = new CatedrasSinDocenteViewModel(servicio, new DialogServiceFalso(),
-			new NavegacionFalsa<GestionDocentesViewModel>(), situacionRevista, cursoStore, materiaStore, catedraStore);
+			new NavegacionFalsa<GestionDocentesViewModel>(), situacionRevista, cursoStore, materiaStore, catedraStore, new DesignacionStore());
 
 		await viewModel.CargarCommandAsync.ExecuteAsync(null);
 		viewModel.Seleccionada = viewModel.Catedras.ShouldHaveSingleItem();
@@ -65,11 +65,41 @@ public class CatedrasSinDocenteViewModelTests
 				.Returns(Task.FromResult<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>>(Array.Empty<CatedraSinDocenteEnFuncionesResponse>()));
 		var viewModel = new CatedrasSinDocenteViewModel(servicio, new DialogServiceFalso(),
 			new NavegacionFalsa<GestionDocentesViewModel>(), new NavegacionFalsa<GestionSituacionRevistaViewModel>(),
-			new CursoStore(), new MateriaStore(), new CatedraStore());
+			new CursoStore(), new MateriaStore(), new CatedraStore(), new DesignacionStore());
 
 		await viewModel.CargarCommandAsync.ExecuteAsync(null);
 
 		viewModel.SinPendientes.ShouldBeTrue();
 		viewModel.AbrirCommand.CanExecute(null).ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// El docente que viene de su ficha cruza un solo salto: el store se vacía al entrar (si el usuario
+	/// se va por el menú no queda colgado) y se repone recién al abrir la cátedra.
+	/// </summary>
+	[Fact]
+	public async Task El_docente_a_designar_se_toma_al_entrar_y_se_repone_al_abrir_la_catedra()
+	{
+		var servicio = Substitute.For<IServicioCatedra>();
+		servicio.ListarCatedrasSinDocenteEnFuncionesAsync()
+				.Returns(Task.FromResult<IReadOnlyCollection<CatedraSinDocenteEnFuncionesResponse>>(new[] { Catedra() }));
+		var docenteID = Guid.NewGuid();
+		var designacion = new DesignacionStore { DocenteID = docenteID, NombreCompleto = "Luna, Ana" };
+		var situacionRevista = new NavegacionFalsa<GestionSituacionRevistaViewModel>();
+		Guid? enElStoreAlNavegar = null;
+		situacionRevista.AlNavegar = () => enElStoreAlNavegar = designacion.DocenteID;
+
+		var viewModel = new CatedrasSinDocenteViewModel(servicio, new DialogServiceFalso(),
+			new NavegacionFalsa<GestionDocentesViewModel>(), situacionRevista,
+			new CursoStore(), new MateriaStore(), new CatedraStore(), designacion);
+
+		viewModel.Designando.ShouldBe("Luna, Ana");
+		designacion.DocenteID.ShouldBeNull();
+
+		await viewModel.CargarCommandAsync.ExecuteAsync(null);
+		viewModel.Seleccionada = viewModel.Catedras.ShouldHaveSingleItem();
+		viewModel.AbrirCommand.Execute(null);
+
+		enElStoreAlNavegar.ShouldBe(docenteID);
 	}
 }

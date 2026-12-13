@@ -1,0 +1,83 @@
+<UserControl x:Class="WPF_Desktop.Views.Docentes.FichaDocenteView"
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:habilitacion="clr-namespace:WPF_Desktop.Shared"
+			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 mc:Ignorable="d">
+	<!--
+		CABECERA COMÚN DE PERFIL, PUESTOS Y LICENCIAS.
+
+		A quién pertenece la pantalla y el salto entre las tres sin volver al índice. La pestaña de
+		la pantalla actual se marca con el mismo mecanismo que el resto de los conmutadores (Tag con
+		esIgualA contra Seccion) y queda deshabilitada: ya se está ahí.
+
+		Sin CargaDePantalla: la carga la hace la pantalla anfitriona antes que la suya, porque las dos
+		comparten el DbContext del scope y no pueden consultar a la vez.
+	-->
+	<Border BorderBrush="{ StaticResource ResourceKey=Linea }"
+			BorderThickness="0 0 0 1"
+			Margin="0 0 0 16"
+			SnapsToDevicePixels="True">
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto"/>
+				<ColumnDefinition Width="*"/>
+				<ColumnDefinition Width="Auto"/>
+			</Grid.ColumnDefinitions>
+
+			<StackPanel Grid.Column="0"
+						Margin="0 0 24 0"
+						Orientation="Horizontal"
+						VerticalAlignment="Center">
+				<TextBlock Style="{ StaticResource ResourceKey=Txt.CuerpoFuerte }"
+						   Text="{ Binding Path=NombreCompleto, Mode=OneWay }"
+						   VerticalAlignment="Center"/>
+				<TextBlock Margin="12 0 0 0"
+						   Style="{ StaticResource ResourceKey=Txt.Identificador }"
+						   Text="{ Binding Path=Legajo, Mode=OneWay, StringFormat=Legajo {0} }"
+						   VerticalAlignment="Center"/>
+			</StackPanel>
+
+			<StackPanel Grid.Column="1"
+						AutomationProperties.Name="Secciones del docente"
+						Orientation="Horizontal">
+				<Button Command="{ Binding Path=IrACommand }"
+						CommandParameter="Perfil"
+						Content="Perfil"
+						Style="{ StaticResource ResourceKey=Btn.Pestana }"
+						Tag="{ Binding Path=Seccion, Converter={ StaticResource ResourceKey=esIgualA }, ConverterParameter=Perfil }"
+						ToolTip="Datos personales y de contacto del docente"/>
+				<Button Command="{ Binding Path=IrACommand }"
+						CommandParameter="Puestos"
+						Content="Puestos"
+						Style="{ StaticResource ResourceKey=Btn.Pestana }"
+						Tag="{ Binding Path=Seccion, Converter={ StaticResource ResourceKey=esIgualA }, ConverterParameter=Puestos }"
+						ToolTip="Cargos del docente en la institución"/>
+				<Button Command="{ Binding Path=IrACommand }"
+						CommandParameter="Licencias"
+						Content="Licencias"
+						Style="{ StaticResource ResourceKey=Btn.Pestana }"
+						Tag="{ Binding Path=Seccion, Converter={ StaticResource ResourceKey=esIgualA }, ConverterParameter=Licencias }"
+						ToolTip="Licencias del docente"/>
+			</StackPanel>
+
+			<Button Grid.Column="2"
+					Command="{ Binding Path=DesignarCommand }"
+					Margin="0 0 0 6"
+					Style="{ StaticResource ResourceKey=Btn.Secundario }"
+					ToolTip="Elegir una cátedra sin docente en funciones y designarlo en ella"
+					VerticalAlignment="Center"
+					habilitacion:Habilitacion.OcultarSiDeshabilitado="True">
+				<StackPanel Orientation="Horizontal">
+					<fa:IconBlock FontSize="11"
+								  Icon="Chalkboard"
+								  Margin="0 0 8 0"
+								  VerticalAlignment="Center"/>
+					<TextBlock Text="Designar en cátedra" VerticalAlignment="Center"/>
+				</StackPanel>
+			</Button>
+		</Grid>
+	</Border>
+</UserControl>

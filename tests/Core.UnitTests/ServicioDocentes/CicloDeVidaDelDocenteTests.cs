@@ -1,5 +1,6 @@
 using Core.ServicioDocentes;
 using Core.ServicioDocentes.DTOs.Requests;
+using Core.ServicioDocentes.DTOs.Responses;
 using Core.ServicioDocentes.Exceptions;
 using Core.UnitTests.Infraestructura;
 using Domain.Catedras.SituacionesRevista;
@@ -153,6 +154,32 @@ public class CicloDeVidaDelDocenteTests
 
 		docentes.Count.ShouldBe(2);
 		docentes.ShouldContain(x => x.DocenteID == desafectado.Id && !x.Activo);
+	}
+
+	/// <summary>
+	/// El índice filtra por posición y estado del puesto y marca a quien está de licencia: los datos
+	/// llegan en cada legajo, sin una consulta por fila.
+	/// </summary>
+	[Fact]
+	public async Task ListarDocentesAsync_informa_los_puestos_vigentes_y_la_licencia_en_curso()
+	{
+		var docente = SembrarDocente(x => x
+			.ConPuesto("Profesor", "Activo", DateTime.Today.AddYears(-1))
+			.ConPuesto("Preceptor", "Pendiente", DateTime.Today.AddDays(10)));
+		var sinLicencia = SembrarDocente();
+		_host.UnidadDeTrabajo.LicenciasFake.Sembrar(new LicenciaBuilder().ConDocente(docente.Id).ConFechaInicio(DateTime.Today.AddDays(-1)).Aprobada().Build());
+
+		var docentes = await _servicio.ListarDocentesAsync();
+
+		var legajo = docentes.Single(x => x.DocenteID == docente.Id);
+		legajo.EnLicencia.ShouldBeTrue();
+		legajo.Puestos.ShouldNotBeNull();
+		legajo.Puestos.ShouldBe(new[]
+		{
+			new PuestoEnIndiceResponse("Profesor", "Activo"),
+			new PuestoEnIndiceResponse("Preceptor", "Pendiente")
+		}, ignoreOrder: true);
+		docentes.Single(x => x.DocenteID == sinLicencia.Id).EnLicencia.ShouldBeFalse();
 	}
 	#endregion
 

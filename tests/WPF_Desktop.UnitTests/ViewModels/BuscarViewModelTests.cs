@@ -186,8 +186,8 @@ public class BuscarViewModelTests
 		contexto.ViewModel.ElegirCommand.Execute(null);
 
 		recibido.ShouldNotBeNull();
-		recibido.Docente.DocenteID.ShouldBe(docenteID);
-		recibido.Docente.NombreCompleto.ShouldBe("Luna, Juan");
+		recibido.DocenteID.ShouldBe(docenteID);
+		recibido.NombreCompleto.ShouldBe("Luna, Juan");
 		contexto.ModalStore.EstaAbierto.ShouldBeFalse();
 	}
 	#endregion

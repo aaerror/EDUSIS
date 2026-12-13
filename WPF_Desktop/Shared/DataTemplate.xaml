@@ -81,6 +81,11 @@
 		<vDocentes:PerfilDocenteView/>
 	</DataTemplate>
 
+	<!-- Cabecera común de Perfil, Puestos y Licencias: ViewModel hijo, no pantalla. -->
+	<DataTemplate DataType="{ x:Type vmDocentes:FichaDocenteViewModel }">
+		<vDocentes:FichaDocenteView/>
+	</DataTemplate>
+
 	<DataTemplate DataType="{ x:Type vmDocentes:RegistrarDocenteViewModel }">
 		<vDocentes:RegistrarDocenteView/>
 	</DataTemplate>

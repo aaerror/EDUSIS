@@ -78,7 +78,7 @@ public class SituacionLaboralViewModelTests
 				.Returns<Task<ResumenDocenteResponse>>(_ => throw new InvalidOperationException("sin conexión"));
 		var dialogos = new DialogServiceFalso();
 		var viewModel = new PerfilDocenteViewModel(servicio, dialogos, new NavegacionFalsa<GestionDocentesViewModel>(),
-			new LegajoStore { PersonaID = Guid.NewGuid(), Documento = "30111222" }, new SesionFalsa());
+			new LegajoStore { PersonaID = Guid.NewGuid(), Documento = "30111222" }, new SesionFalsa(), FichaDePrueba.Nueva());
 
 		await viewModel.CargarPerfilCommandAsync.ExecuteAsync(null);
 
@@ -93,7 +93,7 @@ public class SituacionLaboralViewModelTests
 		var servicio = Substitute.For<IServicioDocente>();
 		servicio.VerResumenDocenteAsync(Arg.Any<DocenteIDRequest>()).Returns(Task.FromResult(Resumen()));
 		var viewModel = new PerfilDocenteViewModel(servicio, new DialogServiceFalso(), new NavegacionFalsa<GestionDocentesViewModel>(),
-			new LegajoStore { PersonaID = Guid.NewGuid(), Documento = "30111222" }, new SesionFalsa());
+			new LegajoStore { PersonaID = Guid.NewGuid(), Documento = "30111222" }, new SesionFalsa(), FichaDePrueba.Nueva());
 
 		await viewModel.CargarPerfilCommandAsync.ExecuteAsync(null);
 

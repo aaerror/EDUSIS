@@ -1,4 +1,4 @@
-using WPF_Desktop.ViewModels.Docentes;
+using System;
 
 namespace WPF_Desktop.ViewModels.Shared.Messages;
 
@@ -10,9 +10,8 @@ namespace WPF_Desktop.ViewModels.Shared.Messages;
 /// fábrica sin parámetros, así que no hay por dónde pasarle una devolución de llamada: el resultado
 /// viaja por el mensajero, y el que lo abrió ya existe cuando se envía.
 ///
-/// Lleva el ViewModel entero y no sólo el identificador porque las dos pantallas que lo reciben
-/// necesitan además el nombre para confirmar la operación, y <c>LegajoDocenteViewModel</c> sólo se
-/// construye desde un <c>LegajoDocenteResponse</c>: rearmarlo desde primitivas pediría un
-/// constructor nuevo para nada.
+/// Lleva valores y no el ViewModel de la fila: las dos pantallas que lo reciben sólo necesitan el
+/// identificador para la operación y el nombre para confirmarla, y un ViewModel en un mensaje ata al
+/// receptor a la pantalla que lo emitió.
 /// </remarks>
-internal sealed record DocenteElegidoMessage(LegajoDocenteViewModel Docente);
+internal sealed record DocenteElegidoMessage(Guid DocenteID, string NombreCompleto);

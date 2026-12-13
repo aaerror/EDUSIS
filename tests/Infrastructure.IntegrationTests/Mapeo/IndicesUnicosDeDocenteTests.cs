@@ -1,4 +1,5 @@
 using Core.ServicioDocentes.Exceptions;
+using Core.Shared.Personas.Exceptions;
 using EDUSIS.TestSupport.Builders;
 using EDUSIS.TestSupport.Infraestructura;
 using Infrastructure.IntegrationTests.Infraestructura;
@@ -71,5 +72,24 @@ public sealed class IndicesUnicosDeDocenteTests : BaseIntegracion
 		await segunda.Docentes.AgregarAsync(segundo);
 
 		await Should.ThrowAsync<CuilDocenteDuplicadoException>(() => segunda.GuardarCambiosAsync());
+	}
+
+	/// <summary>
+	/// El índice de email es de la tabla persona: sin traducción, la UI mostraba la DbUpdateException
+	/// en inglés.
+	/// </summary>
+	[RequiereSqlServerFact]
+	public async Task Un_email_repetido_se_traduce_a_EmailDuplicadoException()
+	{
+		using (var primera = CrearUnidadDeTrabajo())
+		{
+			await primera.Docentes.AgregarAsync(Docente("930001", "39300010", "repetido.930001@correo.com"));
+			await primera.GuardarCambiosAsync();
+		}
+
+		using var segunda = CrearUnidadDeTrabajo();
+		await segunda.Docentes.AgregarAsync(Docente("930002", "39300020", "repetido.930001@correo.com"));
+
+		await Should.ThrowAsync<EmailDuplicadoException>(() => segunda.GuardarCambiosAsync());
 	}
 }

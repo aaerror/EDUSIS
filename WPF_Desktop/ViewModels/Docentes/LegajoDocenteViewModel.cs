@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioDocentes.DTOs.Responses;
+using Core.Shared.Catalogos;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System;
 
 namespace WPF_Desktop.ViewModels.Docentes;
@@ -68,8 +71,19 @@ internal partial class LegajoDocenteViewModel : ObservableValidator
 	[ObservableProperty]
 	private bool _estaActivo = true;
 
+	#region Índice
+	/// <summary>Puestos en ejercicio o pendientes; sólo los trae el listado del índice.</summary>
+	public IReadOnlyCollection<PuestoEnIndiceResponse> Puestos { get; } = Array.Empty<PuestoEnIndiceResponse>();
 
-	public LegajoDocenteViewModel(LegajoDocenteResponse legajoDocenteResponse)
+	public bool EnLicencia { get; }
+
+	public bool TienePuestoPendiente => Puestos.Any(x => x.Estado == EstadosDePuesto.Pendiente);
+
+	/// <summary>Las posiciones que ejerce o espera ejercer, sin repetir: "Profesor, Preceptor".</summary>
+	public string Posiciones => string.Join(", ", Puestos.Select(x => x.Posicion).Distinct());
+	#endregion
+
+	public LegajoDocenteViewModel(LegajoDocenteResponse? legajoDocenteResponse)
 	{
 		if (legajoDocenteResponse is not null)
 		{
@@ -84,6 +98,8 @@ internal partial class LegajoDocenteViewModel : ObservableValidator
 			FechaAlta = legajoDocenteResponse.FechaInicio;
 			FechaBaja = legajoDocenteResponse.FechaFin;
 			EstaActivo = legajoDocenteResponse.Activo;
+			Puestos = legajoDocenteResponse.Puestos ?? Array.Empty<PuestoEnIndiceResponse>();
+			EnLicencia = legajoDocenteResponse.EnLicencia;
 		}
 	}
 

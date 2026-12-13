@@ -24,20 +24,24 @@
 		necesitar columna. Antes el grupo era un Expander sin estilo, con la flecha de Aero;
 		ahora es la misma banda que usa el índice de cursos.
 
-		El conversor de la columna "¿Es eventual?" decía "Si" sin tilde.
+		El conversor de la columna "¿Es eventual?" decía "Si" sin tilde; ahora es el `siNo` del tema.
+
+		Editar o agregar un puesto deja el listado a la vista, deshabilitado: el formulario de abajo
+		dice qué se edita y el listado sigue diciendo contra qué. Antes desaparecía.
 	-->
-	<UserControl.Resources>
-		<local:BooleanToStringConverter x:Key="siNoConverter" TrueValue="Sí" FalseValue="No"/>
-	</UserControl.Resources>
 
 
 	<Grid Margin="28 24 28 24">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="*"/>
 			<RowDefinition Height="Auto"/>
 		</Grid.RowDefinitions>
+
+		<!-- Nombre y legajo del docente, y el salto a sus otras dos pantallas. -->
+		<ContentControl Grid.Row="1" Content="{ Binding Path=Ficha }" Focusable="False"/>
 
 		<!--#region ENCABEZADO-->
 		<components:PaginaComponent Grid.Row="0"
@@ -49,7 +53,7 @@
 				<Button Command="{ Binding Path=RegistrarCommand }"
 						Style="{ StaticResource ResourceKey=Btn.Primario }"
 						ToolTip="Agregar un puesto al docente"
-						Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+						shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<StackPanel Orientation="Horizontal">
 						<fa:IconBlock FontSize="11"
 									  Icon="Plus"
@@ -63,11 +67,11 @@
 		<!--#endregion-->
 
 		<!--#region AVISO-->
-		<Border Grid.Row="1"
+		<Border Grid.Row="2"
 				IsEnabled="{ Binding Path=HabilitarMensaje, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Margin="0 0 0 16"
 				Style="{ StaticResource ResourceKey=Superficie.Aviso }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
 					   Text="{ Binding Path=Mensaje, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 					   TextWrapping="Wrap"/>
@@ -75,10 +79,10 @@
 		<!--#endregion-->
 
 		<!--#region LISTADO-->
-		<Border Grid.Row="2"
+		<Border Grid.Row="3"
 				IsEnabled="{ Binding Path=HabilitarListadoPuestos, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				Visibility="{ Binding Path=HayPuestos, Mode=OneWay, Converter={ StaticResource ResourceKey=visibilidad } }">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
@@ -123,7 +127,6 @@
 						  Grid.Row="1"
 						  ItemsSource="{ Binding Path=PuestosDocente, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 						  SelectedItem="{ Binding Path=PuestoDocente, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
-						  Loaded="DataGrid_Puestos_Loaded"
 						  MinHeight="160"
 						  Style="{ StaticResource ResourceKey=Grilla }"
 						  Tag="Este docente todavía no tiene puestos. Empezá con &#x201C;Agregar puesto&#x201D;.">
@@ -131,7 +134,7 @@
 						<DataGridTextColumn Binding="{ Binding Path=Posicion, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 											Header="POSICIÓN"
 											Width="2*"/>
-						<DataGridTextColumn Binding="{ Binding Path=EsEventual, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=siNoConverter } }"
+						<DataGridTextColumn Binding="{ Binding Path=EsEventual, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=siNo } }"
 											Header="EVENTUAL"
 											Width="*"/>
 						<DataGridTextColumn Binding="{ Binding Path=FechaInicio, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, StringFormat={ x:Static dominio:Fechas.PATRON_CORTO }, FallbackValue='Sin datos', TargetNullValue='Sin especificar' }"
@@ -184,24 +187,22 @@
 					<HeaderedContentControl.Header>
 						<StackPanel Orientation="Horizontal">
 							<Button Command="{ Binding Path=EliminarCommandAsync, IsAsync=True }"
-									CommandParameter="Eliminar"
 									Content="Eliminar"
 									Margin="0 0 8 0"
 									Style="{ StaticResource ResourceKey=Btn.Peligro }"
 									ToolTip="Eliminar el puesto seleccionado"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+									shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 							<!--
 								Revocar cierra un puesto activo: es destructivo y va en rojo.
 								Estaba en Btn.Secundario, idéntico a "Cambiar preceptor" o
 								"Rechazar", así que la acción que da de baja a alguien de su
 								cargo se veía igual que una navegación.
 							-->
-							<Button Command="{ Binding Path=EliminarCommandAsync, IsAsync=True }"
-									CommandParameter="Revocar"
+							<Button Command="{ Binding Path=RevocarCommandAsync, IsAsync=True }"
 									Content="Revocar"
 									Style="{ StaticResource ResourceKey=Btn.Peligro }"
 									ToolTip="Dar de baja al docente del puesto"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+									shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						</StackPanel>
 					</HeaderedContentControl.Header>
 
@@ -212,13 +213,13 @@
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Secundario }"
 								ToolTip="Editar el puesto seleccionado"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<!-- Activar es lo que hace avanzar a un puesto pendiente: va como primaria. -->
 						<Button Command="{ Binding Path=ActivarCommandAsync, IsAsync=True }"
 								Content="Activar"
 								Style="{ StaticResource ResourceKey=Btn.Primario }"
 								ToolTip="Registrar la toma de posesión del puesto seleccionado"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 					</StackPanel>
 				</HeaderedContentControl>
 			</Grid>
@@ -226,11 +227,11 @@
 		<!--#endregion-->
 
 		<!--#region ALTA Y EDICIÓN-->
-		<Border Grid.Row="3"
+		<Border Grid.Row="4"
 				IsEnabled="{ Binding Path=HabilitarRegistro, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Margin="0 16 0 0"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<ScrollViewer MaxHeight="380" VerticalScrollBarVisibility="Auto">
 				<Grid Margin="20 18">
 					<Grid.RowDefinitions>
@@ -250,18 +251,16 @@
 					<HeaderedContentControl Grid.Row="1" Style="{ StaticResource ResourceKey=Acciones }">
 						<StackPanel Orientation="Horizontal">
 							<Button Command="{ Binding Path=CancelarCommandAsync, IsAsync=True }"
-									CommandParameter="Nuevo"
 									Content="Cancelar"
 									Margin="0 0 8 0"
 									Style="{ StaticResource ResourceKey=Btn.Terciario }"
 									ToolTip="Descartar los cambios del puesto"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+									shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 							<Button Command="{ Binding Path=GuardarCommandAsync, IsAsync=True }"
-									CommandParameter="Upsert"
 									Content="Guardar puesto"
 									Style="{ StaticResource ResourceKey=Btn.Primario }"
 									ToolTip="Guardar el puesto"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+									shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						</StackPanel>
 					</HeaderedContentControl>
 				</Grid>
@@ -270,7 +269,7 @@
 		<!--#endregion-->
 
 		<components:CargandoComponent Grid.Row="0"
-									  Grid.RowSpan="4"
+									  Grid.RowSpan="5"
 									  EstaCargando="{ Binding Path=CargarPuestosCommandAsync.IsRunning }"
 									  Leyenda="CARGANDO LOS PUESTOS"/>
 	</Grid>

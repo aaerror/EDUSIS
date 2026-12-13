@@ -174,7 +174,8 @@ public class UnitOfWork : IUnitOfWork
 		new Dictionary<string, Func<Exception>>
 		{
 			[DocentesConfiguration.IX_DOCENTE_LEGAJO] = () => new Core.ServicioDocentes.Exceptions.LegajoDocenteDuplicadoException(),
-			[DocentesConfiguration.IX_DOCENTE_CUIL] = () => new Core.ServicioDocentes.Exceptions.CuilDocenteDuplicadoException()
+			[DocentesConfiguration.IX_DOCENTE_CUIL] = () => new Core.ServicioDocentes.Exceptions.CuilDocenteDuplicadoException(),
+			[PersonasConfiguration.IX_PERSONA_EMAIL] = () => new Core.Shared.Personas.Exceptions.EmailDuplicadoException()
 		};
 
 	// 2601: clave duplicada en un índice único; 2627: en una restricción UNIQUE o de clave primaria.

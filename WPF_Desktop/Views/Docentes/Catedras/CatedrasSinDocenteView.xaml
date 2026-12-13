@@ -31,22 +31,32 @@
 		<!--#endregion-->
 
 		<!--#region AVISO-->
-		<Border Grid.Row="1"
-				IsEnabled="{ Binding Path=SinPendientes, Mode=OneWay }"
-				Margin="0 0 0 16"
-				Style="{ StaticResource ResourceKey=Superficie.Aviso }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
-			<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
-					   Text="Todas las cátedras tienen un docente en funciones."
-					   TextWrapping="Wrap"/>
-		</Border>
+		<StackPanel Grid.Row="1">
+			<!-- Se llegó desde la ficha del docente: la cátedra que se abra trae el alta a su nombre. -->
+			<Border Margin="0 0 0 16"
+					Style="{ StaticResource ResourceKey=Superficie.Info }"
+					Visibility="{ Binding Path=Designando, Mode=OneWay, Converter={ StaticResource ResourceKey=visibleSiHayTexto } }">
+				<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
+						   Text="{ Binding Path=Designando, Mode=OneWay, StringFormat=Designando a {0}: elegí la cátedra y se abre el alta de su designación. }"
+						   TextWrapping="Wrap"/>
+			</Border>
+
+			<Border IsEnabled="{ Binding Path=SinPendientes, Mode=OneWay }"
+					Margin="0 0 0 16"
+					Style="{ StaticResource ResourceKey=Superficie.Aviso }"
+					shared:Habilitacion.OcultarSiDeshabilitado="True">
+				<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
+						   Text="Todas las cátedras tienen un docente en funciones."
+						   TextWrapping="Wrap"/>
+			</Border>
+		</StackPanel>
 		<!--#endregion-->
 
 		<!--#region LISTADO-->
 		<Border Grid.Row="2"
 				IsEnabled="{ Binding Path=SinPendientes, Mode=OneWay, Converter={ StaticResource ResourceKey=negar } }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
