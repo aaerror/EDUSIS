@@ -220,7 +220,7 @@
 				<HeaderedContentControl Grid.Row="2"
 										IsEnabled="{ Binding Path=SelectedItem, ElementName=Grilla_Catedras, Converter={ StaticResource ResourceKey=noEsNulo } }"
 										Style="{ StaticResource ResourceKey=Acciones }"
-										Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+										shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<HeaderedContentControl.Header>
 						<Button Command="{ Binding Path=VerHorariosCommand }"
 								CommandParameter="{ Binding Path=SelectedItem, ElementName=Grilla_Catedras }"

@@ -42,7 +42,7 @@
 				IsEnabled="{ Binding Path=BandejaVacia, Mode=OneWay }"
 				Margin="0 0 0 16"
 				Style="{ StaticResource ResourceKey=Superficie.Aviso }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
 					   Text="No hay licencias pendientes de tu decisión."
 					   TextWrapping="Wrap"/>
@@ -62,7 +62,7 @@
 		<Border Grid.Row="3"
 				IsEnabled="{ Binding Path=BandejaVacia, Mode=OneWay, Converter={ StaticResource ResourceKey=negar } }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
@@ -127,18 +127,18 @@
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Terciario }"
 								ToolTip="Abrir todas las licencias del docente de la fila seleccionada"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=RechazarCommandAsync, IsAsync=True }"
 								Content="Rechazar"
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Secundario }"
 								ToolTip="Rechazar la licencia seleccionada"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=AprobarCommandAsync, IsAsync=True }"
 								Content="Aprobar"
 								Style="{ StaticResource ResourceKey=Btn.Primario }"
 								ToolTip="Conceder la licencia seleccionada"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 					</StackPanel>
 				</HeaderedContentControl>
 			</Grid>

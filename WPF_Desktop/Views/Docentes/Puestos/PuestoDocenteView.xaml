@@ -1,6 +1,7 @@
 <UserControl x:Class="WPF_Desktop.Views.Docentes.Puestos.PuestoDocenteView"
 			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:habilitacion="clr-namespace:WPF_Desktop.Shared"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Docentes.Puestos"
 
 			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
@@ -15,10 +16,6 @@
 		Va junto al legajo en el mismo paso del alta de docente, así que comparte el idioma de
 		sección en vez de traer su propio encabezado centrado con ícono.
 	-->
-	<UserControl.Resources>
-		<BooleanToVisibilityConverter x:Key="booleanToVisibility"/>
-	</UserControl.Resources>
-
 	<GroupBox Header="PUESTO DOCENTE" Style="{ StaticResource ResourceKey=Seccion }">
 		<Grid>
 			<Grid.ColumnDefinitions>
@@ -85,7 +82,7 @@
 								   Header="Fecha de fin"
 								   IsEnabled="{ Binding Path=EsEventual, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 								   Style="{ StaticResource ResourceKey=Campo.Derecha }"
-								   Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=booleanToVisibility } }">
+								   habilitacion:Habilitacion.OcultarSiDeshabilitado="True">
 				<DatePicker x:Name="fecha_fin"
 							DisplayDate="{ Binding Path=FechaFin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
 							DisplayDateStart="{ Binding Path=SelectedDate, ElementName=fechaInicio, Mode=OneWay }"

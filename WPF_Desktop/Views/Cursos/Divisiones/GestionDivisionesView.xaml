@@ -102,7 +102,7 @@
 		<Border Grid.Row="2"
 				IsEnabled="{ Binding Path=HabilitarDivisiones, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>

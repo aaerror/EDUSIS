@@ -69,7 +69,7 @@
 						CommandParameter="SituacionRevista"
 						Style="{ StaticResource ResourceKey=Btn.Primario }"
 						ToolTip="Designar un docente en esta cátedra"
-						Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+						shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<StackPanel Orientation="Horizontal">
 						<fa:IconBlock FontSize="11"
 									  Icon="Plus"
@@ -92,7 +92,7 @@
 		<Border Grid.Row="1"
 				IsEnabled="{ Binding Path=HabilitarInfoSituacionRevista, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
@@ -433,7 +433,7 @@
 				<HeaderedContentControl Grid.Row="5"
 										IsEnabled="{ Binding Path=HayAccionesSobreLaDesignacion, Mode=OneWay }"
 										Style="{ StaticResource ResourceKey=Acciones }"
-										Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+										shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<HeaderedContentControl.Header>
 						<StackPanel Orientation="Horizontal">
 							<Button Command="{ Binding Path=EliminarCommand }"
@@ -442,7 +442,7 @@
 									Margin="0 0 8 0"
 									Style="{ StaticResource ResourceKey=Btn.Peligro }"
 									ToolTip="Cerrar hoy la designación elegida y liberar el cargo"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+									shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 							<!--
 								NO SE COLAPSA SIN FECHA. Su CanExecute espera el término, y el campo
 								donde se elige está justo encima: colgar la Visibility del IsEnabled
@@ -462,7 +462,7 @@
 									Content="Quitar del aula"
 									Style="{ StaticResource ResourceKey=Btn.Secundario }"
 									ToolTip="Dejar la cátedra sin docente en aula"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+									shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						</StackPanel>
 					</HeaderedContentControl.Header>
 
@@ -471,7 +471,7 @@
 							Content="Poner en aula"
 							Style="{ StaticResource ResourceKey=Btn.Primario }"
 							ToolTip="Poner al docente elegido frente al curso"
-							Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+							shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 				</HeaderedContentControl>
 			</Grid>
 		</Border>
@@ -482,7 +482,7 @@
 				IsEnabled="{ Binding Path=HabilitarInsert, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
 				VerticalAlignment="Top"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
@@ -534,7 +534,7 @@
 						IsEnabled="{ Binding Path=HabilitarNuevaSituacionRevista, TargetNullValue='false', UpdateSourceTrigger=PropertyChanged }"
 						Margin="0 20 0 0"
 						Style="{ StaticResource ResourceKey=Superficie.Seccion }"
-						Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+						shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<local:SituacionRevistaView DataContext="{ Binding Path=SituacionRevistaINSERT, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
 				</Border>
 

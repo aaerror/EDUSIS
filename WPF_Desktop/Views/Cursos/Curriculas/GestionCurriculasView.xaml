@@ -102,7 +102,7 @@
 				IsEnabled="{ Binding Path=HabilitarRegistrarMateria, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Margin="0 0 0 16"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
@@ -163,7 +163,7 @@
 		<Border Grid.Row="3"
 				IsEnabled="{ Binding Path=HabilitarCurriculas, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto"/>
@@ -389,7 +389,7 @@
 							<ContentControl Grid.Row="3"
 											IsEnabled="{ Binding Path=HabilitarEditarMateria, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 											Margin="0 16 0 0"
-											Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+											shared:Habilitacion.OcultarSiDeshabilitado="True">
 								<vMaterias:MateriaView DataContext="{ Binding Path=SelectedItem, ElementName=ListView_Materias }"/>
 							</ContentControl>
 
@@ -415,14 +415,14 @@
 											Margin="0 0 8 0"
 											Style="{ StaticResource ResourceKey=Btn.Terciario }"
 											ToolTip="Descartar los cambios de la materia"
-											Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+											shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 									<Button Command="{ Binding Path=GuardarCommandAsync }"
 											CommandParameter="Update"
 											Content="Guardar materia"
 											Margin="0 0 8 0"
 											Style="{ StaticResource ResourceKey=Btn.Primario }"
 											ToolTip="Guardar los cambios de la materia"
-											Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+											shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 									<Button Command="{ Binding Path=NavigationCommand }"
 											CommandParameter="Catedras"
 											Content="Cátedras de la materia"

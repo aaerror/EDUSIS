@@ -143,10 +143,12 @@ public class TemaTests
 			// Un correo vacío: ContactoViewModel lo rechaza con [Required]. El formato lo valida el
 			// dominio al guardar, así que no sirve para provocar el error en la vista.
 			// global:: porque el namespace de las pruebas también tiene un ViewModels.
+			// Se escribe y se borra: el campo nace vacío y asignarle vacío no dispararía la validación.
 			var contacto = new global::WPF_Desktop.ViewModels.Shared.ContactoViewModel(null)
 			{
-				Email = string.Empty
+				Email = "ana@escuela.edu.ar"
 			};
+			contacto.Email = string.Empty;
 
 			var caja = new TextBox
 			{
@@ -182,6 +184,37 @@ public class TemaTests
 
 			motivo.Text.ShouldNotBeNullOrWhiteSpace(diagnostico);
 			motivo.Visibility.ShouldBe(Visibility.Visible, diagnostico);
+		});
+	}
+
+	/// <summary>
+	/// El control de un <c>Campo</c> se anuncia con su rótulo, y un nombre puesto a mano se respeta.
+	/// </summary>
+	/// <remarks>
+	/// Regresión: UI Automation exponía los cuadros de edición y los combos sin nombre, porque el
+	/// rótulo es un <c>Label</c> hermano y no el nombre del control.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void El_control_de_un_campo_toma_el_rotulo_como_nombre_accesible()
+	{
+		EjecutarEnSTA(() =>
+		{
+			var recursos = ArmarAplicacion().Resources;
+
+			var caja = new TextBox();
+			var conNombre = new TextBox();
+			System.Windows.Automation.AutomationProperties.SetName(conNombre, "Correo del tutor");
+
+			var campo = new HeaderedContentControl { Header = "Correo electrónico", Content = caja, Style = (Style) recursos["Campo"] };
+			var otro = new HeaderedContentControl { Header = "Correo electrónico", Content = conNombre, Style = (Style) recursos["Campo"] };
+
+			// En la aplicación el contenido escrito en XAML llega después que el estilo: lo cubre Loaded.
+			campo.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+			otro.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+			System.Windows.Automation.AutomationProperties.GetName(caja).ShouldBe("Correo electrónico");
+			System.Windows.Automation.AutomationProperties.GetName(conNombre).ShouldBe("Correo del tutor");
 		});
 	}
 

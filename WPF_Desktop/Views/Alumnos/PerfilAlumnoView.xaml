@@ -375,7 +375,7 @@
 									CommandParameter="Sexo"
 									Style="{ StaticResource ResourceKey=Btn.Terciario }"
 									ToolTip="Editar apellido, nombre y sexo"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+									shared:Habilitacion.OcultarSiDeshabilitado="True">
 								<StackPanel Orientation="Horizontal">
 									<fa:IconBlock FontSize="11"
 												  Icon="Pen"
@@ -420,7 +420,7 @@
 									CommandParameter="Contacto"
 									Style="{ StaticResource ResourceKey=Btn.Terciario }"
 									ToolTip="Editar el teléfono y el correo"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+									shared:Habilitacion.OcultarSiDeshabilitado="True">
 								<StackPanel Orientation="Horizontal">
 									<fa:IconBlock FontSize="11"
 												  Icon="Pen"
@@ -461,7 +461,7 @@
 									CommandParameter="Domicilio"
 									Style="{ StaticResource ResourceKey=Btn.Terciario }"
 									ToolTip="Editar el domicilio"
-									Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+									shared:Habilitacion.OcultarSiDeshabilitado="True">
 								<StackPanel Orientation="Horizontal">
 									<fa:IconBlock FontSize="11"
 												  Icon="Pen"

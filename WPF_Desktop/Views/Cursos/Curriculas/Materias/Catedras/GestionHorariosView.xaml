@@ -214,7 +214,7 @@
 							Style="{ StaticResource ResourceKey=Btn.Primario }"
 							ToolTip="Agregar el horario a la cátedra"
 							VerticalAlignment="Bottom"
-							Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+							shared:Habilitacion.OcultarSiDeshabilitado="True">
 						<StackPanel Orientation="Horizontal">
 							<fa:IconBlock FontSize="11"
 										  Icon="Plus"
@@ -308,7 +308,7 @@
 				<HeaderedContentControl Grid.Row="2"
 										IsEnabled="{ Binding Path=SelectedItem, ElementName=Grilla_Horarios, Converter={ StaticResource ResourceKey=noEsNulo } }"
 										Style="{ StaticResource ResourceKey=Acciones }"
-										Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+										shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<HeaderedContentControl.Header>
 						<Button Command="{ Binding Path=QuitarHorarioCommand }"
 								Content="Quitar horario"
