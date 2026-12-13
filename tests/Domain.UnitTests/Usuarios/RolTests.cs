@@ -19,7 +19,7 @@ public class RolTests
 		Rol.Admin.Descripcion.ShouldBe("Administrador");
 		Rol.Direccion.Descripcion.ShouldBe("Dirección");
 		Rol.Docente.Descripcion.ShouldBe("Docente");
-		Rol.Secretaria.Descripcion.ShouldBe("Secretaria");
+		Rol.Secretaria.Descripcion.ShouldBe("Secretaría");
 		Rol.Preceptoria.Descripcion.ShouldBe("Preceptoría");
 		Rol.SecretariaAcademica.Descripcion.ShouldBe("Secretaría Académica");
 	}
@@ -49,7 +49,7 @@ public class RolTests
 	[InlineData("Administrador")]
 	[InlineData("Dirección")]
 	[InlineData("Docente")]
-	[InlineData("Secretaria")]
+	[InlineData("Secretaría")]
 	[InlineData("Preceptoría")]
 	[InlineData("Secretaría Académica")]
 	public void FromDescripcion_resuelve_el_rol_por_su_texto(string descripcion)

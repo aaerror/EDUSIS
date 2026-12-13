@@ -83,7 +83,7 @@ public class UsuarioTests
 	[Fact]
 	public void QuitarRol_desasigna_un_rol_existente()
 	{
-		var usuario = new UsuarioBuilder().ConRol("Docente").ConRol("Secretaria").Build();
+		var usuario = new UsuarioBuilder().ConRol("Docente").ConRol("Secretaría").Build();
 
 		usuario.QuitarRol("Docente");
 

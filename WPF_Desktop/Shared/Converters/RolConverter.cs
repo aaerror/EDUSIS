@@ -5,7 +5,7 @@ using System;
 namespace WPF_Desktop.Shared.Converters;
 
 /// <summary>
-/// Traduce <strong>un</strong> <c>Id</c> de rol a su descripción: <c>4</c> → <c>"Secretaria"</c>.
+/// Traduce <strong>un</strong> <c>Id</c> de rol a su descripción: <c>4</c> → <c>"Secretaría"</c>.
 /// </summary>
 /// <remarks>
 /// <para>

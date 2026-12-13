@@ -632,7 +632,7 @@ namespace Infrastructure.Migrations
                         new
                         {
                             Id = 4,
-                            Descripcion = "Secretaria"
+                            Descripcion = "Secretaría"
                         },
                         new
                         {
