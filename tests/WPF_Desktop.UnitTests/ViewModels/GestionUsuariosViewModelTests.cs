@@ -71,6 +71,24 @@ public class GestionUsuariosViewModelTests
 		contexto.ViewModel.DocentesSinCuenta.ShouldHaveSingleItem().DocenteID.ShouldBe(sinCuenta);
 	}
 
+	/// <remarks>
+	/// Regresión: las listas enlazaban los records de Core y UI Automation nombraba cada fila con su
+	/// ToString, que es "UsuarioResponse { UsuarioID = …, DocenteID = … }".
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Las_filas_se_nombran_por_la_persona_y_no_por_sus_identificadores()
+	{
+		var contexto = new Contexto();
+		contexto.DevolverUsuarios(CrearUsuario(nombre: "Luna, Juan", roles: Rol.Docente.Id));
+		contexto.DevolverDocentes(CrearDocente(nombre: "Soto, Ana"));
+
+		await contexto.ViewModel.CargarCommand.ExecuteAsync(null);
+
+		contexto.ViewModel.Usuarios.Single().ToString().ShouldBe("Luna, Juan (juan.luna)");
+		contexto.ViewModel.DocentesSinCuenta.Single().ToString().ShouldBe("Soto, Ana, legajo L-2");
+	}
+
 	[Fact]
 	[Trait("Categoria", "Unidad")]
 	public async Task Cargar_repone_la_seleccion_por_Id_y_no_por_instancia()

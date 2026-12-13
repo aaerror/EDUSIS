@@ -2,8 +2,6 @@ using WPF_Desktop.Security;
 using Core.Shared.Seguridad;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Core.ServicioAutenticaciones.DTOs.Responses;
-using Core.ServicioDocentes.DTOs.Responses;
 using Core.ServicioDocentes;
 using Core.ServicioUsuarios.DTOs.Requests;
 using Core.ServicioUsuarios;
@@ -66,14 +64,14 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 	#endregion
 
 	#region Listados
-	public ObservableCollection<UsuarioResponse> Usuarios { get; } = new();
+	public ObservableCollection<CuentaDeUsuarioViewModel> Usuarios { get; } = new();
 
 	/// <summary>
 	/// Docentes activos que <strong>todavía no tienen cuenta</strong>. Se cruza acá y no en
 	/// <c>Core</c> porque la pantalla ya tiene las dos listas: pedirle al servicio una tercera
 	/// consulta para cruzarlas sería una ida a la base por un dato que está en memoria.
 	/// </summary>
-	public ObservableCollection<LegajoDocenteResponse> DocentesSinCuenta { get; } = new();
+	public ObservableCollection<DocenteSinCuentaViewModel> DocentesSinCuenta { get; } = new();
 
 	/// <summary>Los seis roles del catálogo, tomados del dominio.</summary>
 	public IReadOnlyCollection<Rol> Roles { get; } = Enumeration.GetAll<Rol>().ToList();
@@ -109,11 +107,11 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 	[NotifyCanExecuteChangedFor(nameof(AsignarRolCommand))]
 	[NotifyCanExecuteChangedFor(nameof(QuitarRolCommand))]
 	[NotifyCanExecuteChangedFor(nameof(RestablecerAccesoCommand))]
-	private UsuarioResponse? _usuarioSeleccionado;
+	private CuentaDeUsuarioViewModel? _usuarioSeleccionado;
 
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(CrearUsuarioCommand))]
-	private LegajoDocenteResponse? _docenteSeleccionado;
+	private DocenteSinCuentaViewModel? _docenteSeleccionado;
 
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(CrearUsuarioCommand))]
@@ -289,7 +287,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 			return true;
 		}
 
-		if (item is not UsuarioResponse cuenta)
+		if (item is not CuentaDeUsuarioViewModel cuenta)
 		{
 			return false;
 		}
@@ -308,7 +306,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 			return true;
 		}
 
-		if (item is not LegajoDocenteResponse docente)
+		if (item is not DocenteSinCuentaViewModel docente)
 		{
 			return false;
 		}
@@ -346,7 +344,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 	partial void OnCargandoChanged(bool value) =>
 		OnPropertyChanged(nameof(Resumen));
 
-	partial void OnUsuarioSeleccionadoChanged(UsuarioResponse? value)
+	partial void OnUsuarioSeleccionadoChanged(CuentaDeUsuarioViewModel? value)
 	{
 		OnPropertyChanged(nameof(EstadoDeLosRoles));
 		OnPropertyChanged(nameof(CuentaSinRoles));
@@ -381,7 +379,7 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 			Usuarios.Clear();
 			foreach (var usuario in usuarios)
 			{
-				Usuarios.Add(usuario);
+				Usuarios.Add(new CuentaDeUsuarioViewModel(usuario));
 			}
 
 			// Se recalcula en cada carga: un alta mueve un docente de esta lista a la de arriba.
@@ -389,10 +387,10 @@ internal partial class GestionUsuariosViewModel : ObservableObject
 			DocentesSinCuenta.Clear();
 			foreach (var docente in docentes.Where(x => !conCuenta.Contains(x.DocenteID)))
 			{
-				DocentesSinCuenta.Add(docente);
+				DocentesSinCuenta.Add(new DocenteSinCuentaViewModel(docente));
 			}
 
-			// La selección se repone por Id y no por instancia: los Response son records nuevos en
+			// La selección se repone por Id y no por instancia: las filas se crean de nuevo en
 			// cada carga, así que la referencia anterior ya no está en la colección y la grilla
 			// quedaría sin fila elegida justo después de asignar un rol — con los dos botones de rol
 			// deshabilitados y sin que se vea por qué.
