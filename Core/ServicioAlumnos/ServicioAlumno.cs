@@ -6,6 +6,8 @@ using Core.Shared.DTOs.Personas.Requests;
 using Core.Shared.DTOs.Personas.Responses;
 using Core.ServicioCursantes;
 using Core.ServicioCursantes.DTOs.Requests;
+using Core.ServicioCursos;
+using Core.ServicioCursos.DTOs.Responses;
 using Core.Shared;
 using Domain.Alumnos;
 using Domain.Asistencias;
@@ -122,7 +124,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -146,6 +148,26 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 			Sexo: alumno.DatosPersonales.Sexo.ToString(),
 			FechaNacimiento: alumno.DatosPersonales.FechaNacimiento.EnFormatoLargo(),
 			Nacionalidad: alumno.DatosPersonales.Nacionalidad);
+
+	public async Task<EncuadreEtarioResponse> ConsultarEncuadreEtarioAsync(ConsultarEncuadreEtarioRequest request)
+	{
+		try
+		{
+			if (request is null)
+			{
+				throw new ArgumentNullException(nameof(request), "Datos incompletos para consultar el encuadre etario.");
+			}
+
+			var alumno = await BuscarAlumnoPorIDAsync(request.AlumnoID);
+
+			return EncuadresEtarios.Evaluar(alumno.DatosPersonales.FechaNacimiento, request.NivelEducativo, request.Grado);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
+			throw;
+		}
+	}
 
 	#region Resumen académico
 	/// <summary>
@@ -229,7 +251,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -440,7 +462,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -489,7 +511,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -521,7 +543,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -544,7 +566,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -610,7 +632,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -712,7 +734,7 @@ internal class ServicioAlumno : IServicio, IServicioAlumno
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}

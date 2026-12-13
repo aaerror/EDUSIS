@@ -1,5 +1,6 @@
 using Core.ServicioAlumnos.DTOs.Requests;
 using Core.ServicioAlumnos.DTOs.Responses;
+using Core.ServicioCursos.DTOs.Responses;
 using Core.Shared.DTOs.Personas.Requests;
 using Core.Shared.DTOs.Personas.Responses;
 
@@ -26,6 +27,12 @@ public interface IServicioAlumno
 	/// Qué cursa el alumno, cómo le va y cuánto asiste, todo referido a un solo ciclo lectivo.
 	/// </summary>
 	Task<ResumenAcademicoResponse> ConsultarResumenAcademicoAsync(PersonaRequest request);
+
+	/// <summary>
+	/// La edad del alumno contra la que espera el grado, para advertirla al inscribirlo en un curso.
+	/// Advierte, no bloquea: la inscripción no la consulta.
+	/// </summary>
+	Task<EncuadreEtarioResponse> ConsultarEncuadreEtarioAsync(ConsultarEncuadreEtarioRequest request);
 
 	Task<Guid> RegistrarAlumnoAsync(RegistrarAlumnoRequest request);
 	/// <summary>

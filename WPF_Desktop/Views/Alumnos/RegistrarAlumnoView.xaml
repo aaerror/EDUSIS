@@ -82,11 +82,27 @@
 							<!--#region ACCIONES-->
 							<Border Grid.ColumnSpan="3" Grid.Row="1"
 									Style="{ StaticResource ResourceKey=Superficie.Seccion }">
-								<Button Command="{ Binding Path=ContinuarCommand }"
-										Content="Continuar"
-										HorizontalAlignment="Right"
-										Style="{ StaticResource ResourceKey=Btn.Primario }"
-										ToolTip="Guardar los datos personales y pasar a la inscripción"/>
+								<Grid>
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*"/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+
+									<TextBlock Grid.Column="0"
+											   Margin="0 0 16 0"
+											   Style="{ StaticResource ResourceKey=Txt.Error.Campo }"
+											   Text="{ Binding Path=ErroresDelPaso, Mode=OneWay }"
+											   TextWrapping="Wrap"
+											   VerticalAlignment="Center"
+											   Visibility="{ Binding Path=ErroresDelPaso, Mode=OneWay, Converter={ StaticResource ResourceKey=visibleSiHayTexto } }"/>
+
+									<Button Grid.Column="1"
+											Command="{ Binding Path=ContinuarCommand }"
+											Content="Continuar"
+											IsDefault="True"
+											Style="{ StaticResource ResourceKey=Btn.Primario }"
+											ToolTip="Guardar los datos personales y pasar a la inscripción"/>
+								</Grid>
 							</Border>
 							<!--#endregion-->
 						</Grid>

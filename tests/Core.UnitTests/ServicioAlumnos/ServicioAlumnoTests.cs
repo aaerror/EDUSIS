@@ -203,6 +203,31 @@ public class ServicioAlumnoTests
 	}
 	#endregion
 
+	#region Encuadre etario
+	/// <summary>
+	/// La inscripción de un alumno existente advierte la sobreedad igual que el alta: la regla es la
+	/// misma de <c>EdadEscolar</c>, con la fecha de nacimiento guardada.
+	/// </summary>
+	[Fact]
+	public async Task ConsultarEncuadreEtarioAsync_compara_la_edad_del_alumno_con_la_del_grado()
+	{
+		var alumno = new AlumnoBuilder().ConDatosPersonales(new DatosPersonalesBuilder().ConEdad(18)).Build();
+		_host.UnidadDeTrabajo.AlumnosFake.Sembrar(alumno);
+
+		var encuadre = await _servicio.ConsultarEncuadreEtarioAsync(new ConsultarEncuadreEtarioRequest(alumno.Id, "Secundaria", "Primero"));
+
+		encuadre.Edad.ShouldBe(18);
+		encuadre.ConSobreedad.ShouldBeTrue();
+	}
+
+	[Fact]
+	public async Task ConsultarEncuadreEtarioAsync_con_un_alumno_inexistente_lanza_AlumnoNoEncontrado()
+	{
+		await Should.ThrowAsync<AlumnoNoEncontradoException>(
+			() => _servicio.ConsultarEncuadreEtarioAsync(new ConsultarEncuadreEtarioRequest(Guid.NewGuid(), "Secundaria", "Primero")));
+	}
+	#endregion
+
 	#region Alta
 	[Fact]
 	public async Task RegistrarAlumnoAsync_da_de_alta_al_alumno_y_persiste_los_cambios()

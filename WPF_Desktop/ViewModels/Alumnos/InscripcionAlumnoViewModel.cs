@@ -3,6 +3,8 @@ using Domain.Usuarios;
 using Core.Shared.Seguridad;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Core.ServicioAlumnos;
+using Core.ServicioAlumnos.DTOs.Requests;
 using Core.ServicioCursantes.DTOs.Requests;
 using Core.ServicioCursantes;
 using Core.ServicioCursos;
@@ -28,6 +30,7 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 	private readonly IServicioCurso _servicioCursos;
 	private readonly IServicioCursante _servicioCursantes;
 	private readonly IServicioDivision _servicioDivisiones;
+	private readonly IServicioAlumno _servicioAlumnos;
 	private readonly IDialogService _dialogService;
 	#endregion
 
@@ -61,6 +64,28 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 	[ObservableProperty]
 	private DateTime _fechaInicio = DateTime.Today;
 
+	#region ENCUADRE ETARIO
+	/// <summary>
+	/// La edad del alumno contra la que espera el grado elegido, como en el paso 02 del alta. Advierte,
+	/// no bloquea: nada de esto deshabilita "Inscribir".
+	/// </summary>
+	[ObservableProperty]
+	private string _encuadreMedicion = string.Empty;
+
+	[ObservableProperty]
+	private string _encuadreDesvio = string.Empty;
+
+	[ObservableProperty]
+	private string _encuadreGuia = string.Empty;
+
+	private void MostrarEncuadre(RedaccionDeEncuadre redaccion)
+	{
+		EncuadreMedicion = redaccion.Medicion;
+		EncuadreDesvio = redaccion.Desvio;
+		EncuadreGuia = redaccion.Guia;
+	}
+	#endregion
+
 	public ObservableCollection<CursoViewModel> Cursos { get; } = new();
 	public ObservableCollection<DivisionViewModel> Divisiones { get; } = new();
 
@@ -70,6 +95,9 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 	public string Periodo => _cicloLectivoStore.CicloLectivo;
 
 	public IAsyncRelayCommand InscribirCommand { get; }
+
+	/// <summary>Carga de los cursos; su <c>IsRunning</c> es el velo de carga de la pantalla.</summary>
+	public IAsyncRelayCommand CargarCommandAsync { get; }
 	public IRelayCommand VolverCommand { get; }
 
 	public IReadOnlyList<Migaja> Ruta { get; }
@@ -81,8 +109,10 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 									  IDialogService dialogService,
 									  INavigationService<GestionAlumnosViewModel> gestionAlumnosNavigationService,
 									  LegajoStore legajoStore,
-									  CicloLectivoStore cicloLectivoStore, ISesionActual sesion)
+									  CicloLectivoStore cicloLectivoStore, ISesionActual sesion,
+									  IServicioAlumno servicioAlumnos)
 	{
+		_servicioAlumnos = servicioAlumnos;
 		_sesion = sesion;
 		_servicioCursos = servicioCursos;
 		_servicioCursantes = servicioCursantes;
@@ -104,7 +134,8 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 		// Las asignaciones a propiedades con [NotifyCanExecuteChangedFor] van DESPUÉS de crear el comando.
 		HabilitarMessage = false;
 
-		_ = ActualizarCursosAsync();
+		CargarCommandAsync = new AsyncRelayCommand(ActualizarCursosAsync);
+		CargarCommandAsync.Execute(null);
 	}
 
 	#region Cursos y divisiones
@@ -130,6 +161,7 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 	{
 		Division = null;
 		Divisiones.Clear();
+		MostrarEncuadre(RedaccionDeEncuadre.Vacia);
 
 		if (value is not null)
 		{
@@ -158,6 +190,38 @@ internal partial class InscripcionAlumnoViewModel : ObservableObject, IUbicacion
 		catch (Exception ex)
 		{
 			_dialogService.MostrarError(ex.Message, "No se pudieron cargar las divisiones del curso");
+		}
+
+		// Después de las divisiones y no en paralelo: las dos consultas comparten el DbContext de
+		// la pantalla, que no admite dos operaciones a la vez.
+		await CargarEncuadreAsync(cursoID);
+	}
+
+	/// <remarks>
+	/// Sin diálogo de error: la franja es una advertencia, y si la consulta falla la inscripción
+	/// sigue siendo posible. Queda vacía, igual que sin curso elegido.
+	/// </remarks>
+	private async Task CargarEncuadreAsync(Guid cursoID)
+	{
+		if (_legajoStore.PersonaID is not Guid alumnoID || Curso is null || Curso.CursoID != cursoID)
+		{
+			return;
+		}
+
+		var curso = Curso;
+
+		try
+		{
+			var encuadre = await _servicioAlumnos.ConsultarEncuadreEtarioAsync(new ConsultarEncuadreEtarioRequest(alumnoID, curso.NivelEducativo, curso.Grado));
+
+			if (ReferenceEquals(Curso, curso))
+			{
+				MostrarEncuadre(RedaccionDeEncuadre.De(encuadre, curso.NivelEducativo, curso.Grado));
+			}
+		}
+		catch (Exception)
+		{
+			MostrarEncuadre(RedaccionDeEncuadre.Vacia);
 		}
 	}
 	#endregion

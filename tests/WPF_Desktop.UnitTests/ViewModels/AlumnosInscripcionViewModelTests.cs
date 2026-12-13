@@ -54,6 +54,7 @@ public class AlumnosInscripcionViewModelTests
 		public DialogServiceFalso Dialogos { get; } = new();
 
 		public NavegacionFalsa<GestionAlumnosViewModel> NavegarAAlumnos { get; } = new();
+		public NavegacionFalsa<PerfilAlumnoViewModel> NavegarAlPerfil { get; } = new();
 
 		public Guid AlumnoID { get; } = Guid.NewGuid();
 		public CursoResponse Primero { get; } = new(Guid.NewGuid(), nameof(Grado.Primero), nameof(NivelEducativo.Secundaria));
@@ -74,7 +75,7 @@ public class AlumnosInscripcionViewModelTests
 
 		public InscripcionAlumnoViewModel CrearInscripcion()
 		{
-			return new InscripcionAlumnoViewModel(ServicioCursos, ServicioCursantes, ServicioDivisiones, Dialogos, NavegarAAlumnos, LegajoStore, CicloLectivoStore, new SesionFalsa());
+			return new InscripcionAlumnoViewModel(ServicioCursos, ServicioCursantes, ServicioDivisiones, Dialogos, NavegarAAlumnos, LegajoStore, CicloLectivoStore, new SesionFalsa(), ServicioAlumnos);
 		}
 
 		/// <summary>
@@ -86,7 +87,7 @@ public class AlumnosInscripcionViewModelTests
 
 		public RegistrarAlumnoViewModel CrearRegistro()
 		{
-			return new RegistrarAlumnoViewModel(ServicioAlumnos, ServicioCursos, ServicioDivisiones, Dialogos, NavegarAAlumnos, CicloLectivoStore, new SesionFalsa());
+			return new RegistrarAlumnoViewModel(ServicioAlumnos, ServicioCursos, ServicioDivisiones, Dialogos, NavegarAAlumnos, CicloLectivoStore, new SesionFalsa(), NavegarAlPerfil, LegajoStore);
 		}
 	}
 
@@ -226,6 +227,44 @@ public class AlumnosInscripcionViewModelTests
 		await viewModel.InscribirCommand.ExecuteAsync(null);
 
 		await contexto.ServicioCursantes.Received(1).InscribirCursanteAsync(Arg.Is<RegistrarCursanteRequest>(r => r.EsRecursante == false));
+	}
+
+	/// <summary>
+	/// La inscripción de un alumno existente muestra la misma franja de encuadre que el alta, con
+	/// la edad que <c>Core</c> calcula de la fecha de nacimiento guardada.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Al_elegir_curso_muestra_el_encuadre_etario_del_alumno()
+	{
+		var contexto = new Contexto();
+		contexto.ServicioAlumnos.ConsultarEncuadreEtarioAsync(Arg.Any<ConsultarEncuadreEtarioRequest>())
+				.Returns(Task.FromResult(new EncuadreEtarioResponse(Edad: 15, EdadEsperada: 12, AniosDeDesvio: 3, ConSobreedad: true, PorDebajoDeLaEdadEsperada: false)));
+		var viewModel = contexto.CrearInscripcion();
+
+		viewModel.Curso = viewModel.Cursos[0];
+
+		contexto.ServicioAlumnos.Received(1).ConsultarEncuadreEtarioAsync(Arg.Is<ConsultarEncuadreEtarioRequest>(r =>
+			r.AlumnoID == contexto.AlumnoID && r.Grado == contexto.Primero.Grado));
+		viewModel.EncuadreMedicion.ShouldStartWith("15 años");
+		viewModel.EncuadreDesvio.ShouldBe("+3");
+		viewModel.EncuadreGuia.ShouldContain("repitencia");
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Si_la_consulta_del_encuadre_falla_la_franja_queda_vacia_sin_dialogo()
+	{
+		var contexto = new Contexto();
+		contexto.ServicioAlumnos.ConsultarEncuadreEtarioAsync(Arg.Any<ConsultarEncuadreEtarioRequest>())
+				.Returns(Task.FromException<EncuadreEtarioResponse>(new InvalidOperationException("falla")));
+		var viewModel = contexto.CrearInscripcion();
+
+		viewModel.Curso = viewModel.Cursos[0];
+
+		viewModel.EncuadreMedicion.ShouldBeEmpty();
+		contexto.Dialogos.Errores.ShouldBeEmpty();
+		viewModel.Divisiones.ShouldNotBeEmpty();
 	}
 
 	[Fact]
@@ -394,10 +433,13 @@ public class AlumnosInscripcionViewModelTests
 		viewModel.InformacionPersonal.DocumentoNacionalIdentidad = "33998731";
 		viewModel.InformacionPersonal.Sexo = "Femenino";
 		viewModel.InformacionPersonal.Nacionalidad = "Argentina";
+		viewModel.InformacionPersonal.FechaNacimiento = DateTime.Today.AddYears(-12);
 		viewModel.Domicilio.Calle = "Rivadavia";
+		viewModel.Domicilio.Altura = "1234";
 		viewModel.Domicilio.Vivienda = "Casa";
 		viewModel.Domicilio.Localidad = "Moron";
 		viewModel.Domicilio.Provincia = "Buenos Aires";
+		viewModel.Domicilio.Pais = "Argentina";
 		viewModel.Contacto.Telefono = "1144556677";
 		viewModel.Contacto.Email = "ana.perez@ejemplo.com";
 	}
@@ -472,7 +514,9 @@ public class AlumnosInscripcionViewModelTests
 	public async Task Guardar_da_de_alta_e_inscribe_en_una_sola_llamada_con_los_datos_de_los_dos_pasos()
 	{
 		var contexto = new Contexto();
+		var alumnoID = Guid.NewGuid();
 		contexto.ServicioAlumnos.ExisteDocumentoAsync(Arg.Any<DocumentoRequest>()).Returns(Task.FromResult(false));
+		contexto.ServicioAlumnos.RegistrarEInscribirAlumnoAsync(Arg.Any<RegistrarEInscribirAlumnoRequest>()).Returns(Task.FromResult(alumnoID));
 		var viewModel = contexto.CrearRegistro();
 		CompletarFormulario(viewModel);
 		await viewModel.ContinuarCommand.ExecuteAsync(null);
@@ -488,7 +532,41 @@ public class AlumnosInscripcionViewModelTests
 			r.Periodo == CicloDelStore));
 		await contexto.ServicioAlumnos.DidNotReceive().RegistrarAlumnoAsync(Arg.Any<RegistrarAlumnoRequest>());
 		await contexto.ServicioCursantes.DidNotReceive().InscribirCursanteAsync(Arg.Any<RegistrarCursanteRequest>());
+
+		// Tras inscribir se abre la ficha del alumno nuevo, en lugar de dejar el formulario vacío.
+		contexto.LegajoStore.PersonaID.ShouldBe(alumnoID);
+		contexto.NavegarAlPerfil.Llamadas.ShouldBe(1);
+		contexto.Dialogos.Informaciones.ShouldHaveSingleItem().Titulo.ShouldBe("Alumno inscripto");
+	}
+
+	/// <summary>
+	/// Un formato inválido del paso 1 se marca al continuar, junto al campo, y no recién al inscribir.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Un_formato_invalido_del_paso_1_se_marca_al_continuar()
+	{
+		var contexto = new Contexto();
+		var viewModel = contexto.CrearRegistro();
+		CompletarFormulario(viewModel);
+		viewModel.InformacionPersonal.DocumentoNacionalIdentidad = "123";
+
+		await viewModel.ContinuarCommand.ExecuteAsync(null);
+
 		viewModel.Tab.ShouldBe(0);
+		viewModel.InformacionPersonal.HasErrors.ShouldBeTrue();
+		viewModel.ErroresDelPaso.ShouldStartWith("Hay 1 dato");
+		await contexto.ServicioAlumnos.DidNotReceive().ExisteDocumentoAsync(Arg.Any<DocumentoRequest>());
+	}
+
+	/// <remarks>Regresión: la fecha arrancaba en 01/01/0001, que pasaba como cargada.</remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void La_fecha_de_nacimiento_arranca_vacia()
+	{
+		var viewModel = new Contexto().CrearRegistro();
+
+		viewModel.InformacionPersonal.FechaNacimiento.ShouldBeNull();
 	}
 
 	[Fact]
@@ -604,10 +682,12 @@ public class AlumnosInscripcionViewModelTests
 		// ErrorsChanged el botón conservaba el estado de la última reasignación de la propiedad.
 		var contexto = new Contexto();
 		var viewModel = contexto.CrearRegistro();
+		viewModel.Contacto.Email = "ana@escuela.edu.ar";
 		var avisos = 0;
 		viewModel.ContinuarCommand.CanExecuteChanged += (_, _) => avisos++;
 
-		// Vacío: el formato lo valida el dominio al guardar, el ViewModel sólo exige el campo.
+		// Escrito y borrado: el campo nace vacío, así que asignarle vacío no es un cambio. El formato
+		// lo valida el dominio al guardar; el ViewModel sólo exige el campo.
 		viewModel.Contacto.Email = string.Empty;
 
 		avisos.ShouldBeGreaterThan(0);

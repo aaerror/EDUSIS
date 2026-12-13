@@ -35,6 +35,8 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 	private readonly IServicioDivision _servicioDivisiones;
 	private readonly IDialogService _dialogService;
 	private readonly CicloLectivoStore _cicloLectivoStore;
+	private readonly LegajoStore _legajoStore;
+	private readonly INavigationService _perfilNavigationService;
 
 	#region ViewModels
 	[ObservableProperty]
@@ -70,6 +72,13 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 
 	[ObservableProperty]
 	private int _tab = 0;
+
+	/// <summary>
+	/// Cuántos datos del paso 1 tienen un formato que el dominio va a rechazar (documento, correo,
+	/// fecha posterior a hoy). El motivo está debajo de cada campo; esto avisa que hay que buscarlo.
+	/// </summary>
+	[ObservableProperty]
+	private string _erroresDelPaso = string.Empty;
 
 
 	#region ENCUADRE ETARIO
@@ -129,27 +138,14 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 		var nivel = Curso?.NivelEducativo;
 		var nacimiento = InformacionPersonal?.FechaNacimiento;
 
-		// `default(DateTime)` es el estado inicial del DatePicker: todavía no se cargó la fecha.
-		if (string.IsNullOrWhiteSpace(grado) || string.IsNullOrWhiteSpace(nivel) || nacimiento is null || nacimiento == default(DateTime))
-		{
-			EncuadreMedicion = string.Empty;
-			EncuadreDesvio = string.Empty;
-			EncuadreGuia = string.Empty;
-			return;
-		}
+		// Sin fecha todavía no hay edad que comparar.
+		var redaccion = string.IsNullOrWhiteSpace(grado) || string.IsNullOrWhiteSpace(nivel) || nacimiento is null
+			? RedaccionDeEncuadre.Vacia
+			: RedaccionDeEncuadre.De(EncuadresEtarios.Evaluar(nacimiento.Value, nivel, grado), nivel, grado);
 
-		var encuadre = EncuadresEtarios.Evaluar(nacimiento.Value, nivel, grado);
-		var desvio = encuadre.AniosDeDesvio;
-
-		EncuadreMedicion = $"{encuadre.Edad} años · {Grados.Decir(grado)} de {nivel} espera {encuadre.EdadEsperada}";
-		EncuadreDesvio = desvio > 0 ? $"+{desvio}" : desvio.ToString();
-
-		EncuadreGuia = encuadre switch
-		{
-			{ ConSobreedad: true } => "Puede ser una trayectoria con repitencia o reingreso. Revisá el legajo antes de inscribir.",
-			{ PorDebajoDeLaEdadEsperada: true } => "Verificá la fecha de nacimiento: adelantar año no es una trayectoria habitual.",
-			_ => string.Empty
-		};
+		EncuadreMedicion = redaccion.Medicion;
+		EncuadreDesvio = redaccion.Desvio;
+		EncuadreGuia = redaccion.Guia;
 	}
 
 	partial void OnTabChanged(int value) =>
@@ -178,8 +174,12 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 									IServicioDivision servicioDivisiones,
 									IDialogService dialogService,
 									INavigationService<GestionAlumnosViewModel> gestionAlumnosNavigationService,
-									CicloLectivoStore cicloLectivoStore, ISesionActual sesion)
+									CicloLectivoStore cicloLectivoStore, ISesionActual sesion,
+									INavigationService<PerfilAlumnoViewModel> perfilNavigationService,
+									LegajoStore legajoStore)
 	{
+		_legajoStore = legajoStore;
+		_perfilNavigationService = perfilNavigationService;
 		_sesion = sesion;
 		_servicioAlumnos = servicioAlumnos;
 		_dialogService = dialogService;
@@ -359,7 +359,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 	/// </remarks>
 	private async Task ExecuteContinuarCommand()
 	{
-		if (AvisarDatosPersonalesFaltantes())
+		if (AvisarDatosPersonalesFaltantes() || !DatosPersonalesValidos())
 		{
 			return;
 		}
@@ -402,6 +402,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 		if (string.IsNullOrWhiteSpace(InformacionPersonal.Nombre)) { faltantes.Add("nombre"); }
 		if (string.IsNullOrWhiteSpace(InformacionPersonal.DocumentoNacionalIdentidad)) { faltantes.Add("documento"); }
 		if (string.IsNullOrWhiteSpace(InformacionPersonal.Sexo)) { faltantes.Add("sexo"); }
+		if (InformacionPersonal.FechaNacimiento is null) { faltantes.Add("fecha de nacimiento"); }
 		if (string.IsNullOrWhiteSpace(Domicilio.Calle)) { faltantes.Add("calle"); }
 		if (string.IsNullOrWhiteSpace(Domicilio.Vivienda)) { faltantes.Add("tipo de vivienda"); }
 		if (string.IsNullOrWhiteSpace(Domicilio.Localidad)) { faltantes.Add("localidad"); }
@@ -419,12 +420,36 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 		return true;
 	}
 
+	/// <summary>
+	/// Valida el formato de los tres bloques del paso 1 y marca cada campo con su motivo. Sin esto
+	/// un documento de siete dígitos o un correo sin arroba pasaban al paso 2 y el error del dominio
+	/// aparecía recién al inscribir, lejos del campo que lo causaba.
+	/// </summary>
+	private bool DatosPersonalesValidos()
+	{
+		InformacionPersonal.Validar();
+		Domicilio.Validar();
+		Contacto.Validar();
+
+		var errores = new ObservableValidator[] { InformacionPersonal, Domicilio, Contacto }
+			.Sum(bloque => bloque.GetErrors().Count());
+
+		ErroresDelPaso = errores switch
+		{
+			0 => string.Empty,
+			1 => "Hay 1 dato por corregir en este paso: el motivo está debajo del campo marcado.",
+			_ => $"Hay {errores} datos por corregir en este paso: el motivo está debajo de cada campo marcado."
+		};
+
+		return errores == 0;
+	}
+
 	private RegistrarAlumnoRequest ConstruirAltaDeAlumno() =>
 		new(Apellido: InformacionPersonal.Apellido,
 			Nombre: InformacionPersonal.Nombre,
 			DNI: InformacionPersonal.DocumentoNacionalIdentidad,
 			Sexo: InformacionPersonal.Sexo.ToString(),
-			FechaNacimiento: InformacionPersonal.FechaNacimiento,
+			FechaNacimiento: InformacionPersonal.FechaNacimiento.GetValueOrDefault(),
 			Nacionalidad: InformacionPersonal.Nacionalidad,
 			Telefono: Contacto.Telefono,
 			Email: Contacto.Email,
@@ -468,7 +493,7 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 			return;
 		}
 
-		if (AvisarDatosPersonalesFaltantes())
+		if (AvisarDatosPersonalesFaltantes() || !DatosPersonalesValidos())
 		{
 			Tab = 0;
 
@@ -490,24 +515,19 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 			// El formato de los datos, el cupo y la inscripción duplicada los valida Core: acá sólo
 			// se muestra la excepción.
 			var request = new RegistrarEInscribirAlumnoRequest(ConstruirAltaDeAlumno(), Curso.CursoID, Division.DivisionID, Periodo, FechaInicio);
-			await _servicioAlumnos.RegistrarEInscribirAlumnoAsync(request);
+			var alumnoID = await _servicioAlumnos.RegistrarEInscribirAlumnoAsync(request);
 
 			string inscripto = $"{InformacionPersonal.Apellido}, {InformacionPersonal.Nombre}";
 			string destino = $"{Grados.Decir(Curso.Grado)} {Division.Descripcion} ({Periodo})";
 
-			InformacionPersonal = new(null);
-			Domicilio = new(null);
-			Contacto = new(null);
-
-			Curso = null;
-			FechaInicio = DateTime.Today;
-			Periodo = _cicloLectivoStore.CicloLectivo;
-
-			await ActualizarCursos();
-
-			Tab = 0;
+			// A la ficha del alumno recién inscripto, no a un formulario vacío: el formulario
+			// limpiado conservaba lo elegido en los combos y no confirmaba nada a la vista. El aviso
+			// al pie sobrevive a la navegación.
+			_legajoStore.PersonaID = alumnoID;
+			_legajoStore.Documento = request.Alumno.DNI;
 
 			_dialogService.MostrarInformacion($"{inscripto} quedó inscripto en {destino}.", "Alumno inscripto");
+			_perfilNavigationService.Navigate();
 		}
 		catch (Exception ex)
 		{
