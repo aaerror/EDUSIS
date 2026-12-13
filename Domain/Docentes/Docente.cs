@@ -44,9 +44,10 @@ public sealed class Docente : Persona
 		}
 
 		ValidarLegajo(legajo);
+		var cuilNormalizado = NormalizarCuil(cuil, datosPersonales.Documento);
 
 		Legajo = legajo;
-		CUIL = NormalizarCuil(cuil);
+		CUIL = cuilNormalizado;
 		Periodo = RangoFechas.Create(fechaAlta);
 	}
 	#endregion
@@ -116,14 +117,17 @@ public sealed class Docente : Persona
 	}
 
 	/// <summary>
-	/// Valida el CUIL y lo devuelve como 11 dígitos, sin guiones.
+	/// Valida el CUIL contra el documento y lo devuelve como 11 dígitos, sin guiones.
 	/// </summary>
 	/// <remarks>
 	/// La expresión anterior no tenía anclas —aceptaba texto antes y después— y admitía cualquier
 	/// separador. Además, un CUIL con guiones (13 caracteres) pasaba el dominio y fallaba en SQL
 	/// contra la columna de 11. Ahora sólo se admite el guion como separador y se persiste sin él.
+	/// El cuerpo es el documento con ceros a la izquierda: un DNI de 7 dígitos lleva un 0 adelante.
+	/// Es pública para que Core consulte la unicidad con el mismo texto que se persiste: con el
+	/// texto crudo, un CUIL con guiones no encontraba a su duplicado.
 	/// </remarks>
-	private static string NormalizarCuil(string cuil)
+	public static string NormalizarCuil(string cuil, string documento)
 	{
 		//@"^\d{2}-\d{8}-\d{1}$
 		if (cuil is null || !Regex.IsMatch(cuil, @"^(20|23|24|27|30|33|34)-?\d{8}-?\d$"))
@@ -131,7 +135,46 @@ public sealed class Docente : Persona
 			throw new CuilDocenteInvalidoException(cuil ?? string.Empty);
 		}
 
-		return cuil.Replace("-", string.Empty);
+		var normalizado = cuil.Replace("-", string.Empty);
+
+		if (normalizado[10] - '0' != DigitoVerificadorCuil(normalizado))
+		{
+			throw new CuilDocenteInvalidoException(cuil);
+		}
+
+		if (normalizado.Substring(2, 8) != (documento ?? string.Empty).PadLeft(8, '0'))
+		{
+			throw new CuilNoCorrespondeAlDocumentoException(cuil);
+		}
+
+		return normalizado;
+	}
+
+	/// <summary>
+	/// Dígito verificador (módulo 11) de los diez primeros dígitos del CUIL, o -1 si ninguno es válido.
+	/// </summary>
+	/// <remarks>
+	/// Pesos 5,4,3,2,7,6,5,4,3,2. Un resto de 11 da 0; uno de 10 no tiene dígito: AFIP no emite ese
+	/// CUIL y cambia el prefijo a 23, 24 o 33, que con el mismo documento sí dan un verificador.
+	/// </remarks>
+	private static int DigitoVerificadorCuil(string cuil)
+	{
+		int[] pesos = { 5, 4, 3, 2, 7, 6, 5, 4, 3, 2 };
+		var suma = 0;
+
+		for (var i = 0; i < pesos.Length; i++)
+		{
+			suma += (cuil[i] - '0') * pesos[i];
+		}
+
+		var resto = 11 - suma % 11;
+
+		return resto switch
+		{
+			11 => 0,
+			10 => -1,
+			_ => resto
+		};
 	}
 
 	/// <summary>
@@ -146,7 +189,10 @@ public sealed class Docente : Persona
 	public void CorregirIdentificacion(string legajo, string cuil, string documento)
 	{
 		ValidarLegajo(legajo);
-		var cuilNormalizado = NormalizarCuil(cuil);
+		// El documento se valida antes de compararlo con el CUIL, sin asignarlo todavía: si el CUIL
+		// no corresponde, el docente queda como estaba.
+		var documentoValidado = DatosPersonales.CorregirDocumento(documento).Documento;
+		var cuilNormalizado = NormalizarCuil(cuil, documentoValidado);
 
 		CorregirDocumento(documento);
 		Legajo = legajo;

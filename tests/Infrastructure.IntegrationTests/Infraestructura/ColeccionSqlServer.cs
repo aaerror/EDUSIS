@@ -111,7 +111,6 @@ public abstract class BaseIntegracion : IAsyncLifetime
 
 		var docente = new DocenteBuilder()
 			.ConLegajo(numero)
-			.ConCuil("20" + numero + "00" + numero[..1])
 			.ConEmail($"docente.{numero}@correo.com")
 			.ConDatosPersonales(new DatosPersonalesBuilder()
 				.ConDocumento("3" + numero + "0")

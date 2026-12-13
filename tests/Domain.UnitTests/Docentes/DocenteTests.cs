@@ -22,10 +22,10 @@ public class DocenteTests
 	[Fact]
 	public void Un_docente_nuevo_guarda_legajo_cuil_y_arranca_activo()
 	{
-		var docente = new DocenteBuilder().ConLegajo("100200").ConCuil("20301112229").Build();
+		var docente = new DocenteBuilder().ConLegajo("100200").ConCuil("20301112220").Build();
 
 		docente.Legajo.ShouldBe("100200");
-		docente.CUIL.ShouldBe("20301112229");
+		docente.CUIL.ShouldBe("20301112220");
 		docente.Activo.ShouldBeTrue();
 		docente.Puestos.ShouldBeEmpty();
 	}
@@ -85,9 +85,9 @@ public class DocenteTests
 	/// cualquier carácter como separador.
 	/// </remarks>
 	[Theory]
-	[InlineData("x20301112229")]
-	[InlineData("2030111222999")]
-	[InlineData("20/30111222/9")]
+	[InlineData("x20301112220")]
+	[InlineData("2030111222000")]
+	[InlineData("20/30111222/0")]
 	[InlineData("2030111222")]
 	public void Un_cuil_con_texto_de_mas_o_separador_ajeno_lanza_CuilDocenteInvalidoException(string cuil)
 	{
@@ -102,9 +102,70 @@ public class DocenteTests
 	[Fact]
 	public void Un_cuil_con_guiones_se_guarda_como_11_digitos()
 	{
-		var docente = new DocenteBuilder().ConCuil("20-30111222-9").Build();
+		var docente = new DocenteBuilder().ConCuil("20-30111222-0").Build();
 
-		docente.CUIL.ShouldBe("20301112229");
+		docente.CUIL.ShouldBe("20301112220");
+	}
+
+	/// <remarks>
+	/// Antes el verificador se aceptaba sin calcularlo: el seeder rellenaba todos con 9. 20-30111222
+	/// da 0 (resto 11); 27-30111222 da 5.
+	/// </remarks>
+	[Theory]
+	[InlineData("20301112229")]
+	[InlineData("27301112221")]
+	public void Un_cuil_con_digito_verificador_erroneo_lanza_CuilDocenteInvalidoException(string cuil)
+	{
+		var builder = new DocenteBuilder().ConCuil(cuil);
+
+		Should.Throw<CuilDocenteInvalidoException>(() => builder.Build());
+	}
+
+	/// <remarks>
+	/// 20-12345676 tiene resto 10: no existe con ese prefijo y AFIP lo emite como 23-12345676-9.
+	/// </remarks>
+	[Fact]
+	public void Un_cuil_cuyo_prefijo_no_tiene_verificador_lanza_CuilDocenteInvalidoException()
+	{
+		var builder = new DocenteBuilder()
+			.ConDatosPersonales(new DatosPersonalesBuilder().ConEdad(38).ConDocumento("12345676"))
+			.ConCuil("20123456760");
+
+		Should.Throw<CuilDocenteInvalidoException>(() => builder.Build());
+	}
+
+	[Fact]
+	public void El_prefijo_23_que_emite_AFIP_en_ese_caso_es_valido()
+	{
+		var docente = new DocenteBuilder()
+			.ConDatosPersonales(new DatosPersonalesBuilder().ConEdad(38).ConDocumento("12345676"))
+			.ConCuil("23-12345676-9")
+			.Build();
+
+		docente.CUIL.ShouldBe("23123456769");
+	}
+
+	[Fact]
+	public void Un_cuil_valido_de_otro_documento_lanza_CuilNoCorrespondeAlDocumentoException()
+	{
+		// 20-28444555-5 es un CUIL válido, pero el documento del builder es 30111222.
+		var builder = new DocenteBuilder().ConCuil("20284445555");
+
+		Should.Throw<CuilNoCorrespondeAlDocumentoException>(() => builder.Build());
+	}
+
+	/// <remarks>
+	/// El cuerpo del CUIL tiene 8 dígitos: un DNI de 7 lleva un 0 adelante.
+	/// </remarks>
+	[Fact]
+	public void Un_documento_de_7_digitos_corresponde_al_cuil_con_un_cero_adelante()
+	{
+		var docente = new DocenteBuilder()
+			.ConDatosPersonales(new DatosPersonalesBuilder().ConEdad(38).ConDocumento("9876543"))
+			.ConCuil(Cuiles.Para("9876543"))
+			.Build();
+
+		docente.CUIL.Substring(2, 8).ShouldBe("09876543");
 	}
 	#endregion
 

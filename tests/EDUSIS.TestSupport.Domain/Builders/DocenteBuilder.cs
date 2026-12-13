@@ -4,8 +4,8 @@ using Domain.Shared;
 namespace EDUSIS.TestSupport.Builders;
 
 /// <summary>
-/// Builder de <see cref="Docente"/>. Estado por defecto válido: legajo de 6 dígitos, CUIL con
-/// prefijo válido, alta hace tres años y persona en edad activa (ni menor de 18 ni en edad
+/// Builder de <see cref="Docente"/>. Estado por defecto válido: legajo de 6 dígitos, CUIL
+/// derivado del documento (<see cref="Cuiles.Para"/>), alta hace tres años y persona en edad activa (ni menor de 18 ni en edad
 /// jubilatoria). <see cref="ConPuesto"/> encola cargos docentes que <see cref="Build"/> aplica
 /// vía <c>Docente.AsignarCargoDocente</c> después de construir el agregado.
 /// </summary>
@@ -15,7 +15,9 @@ public sealed class DocenteBuilder
 	private PersonaBuilder _persona = new PersonaBuilder()
 		.ConDatosPersonales(new DatosPersonalesBuilder().ConEdad(38));
 	private string _legajo = "100200";
-	private string _cuil = "20301112229";
+	// Sin ConCuil, el CUIL se deriva del documento de la persona: Docente exige que el cuerpo
+	// coincida con él, así que uno fijo dejaría de valer al cambiar el documento.
+	private string? _cuil;
 	private DateTime _fechaAlta = Reloj.Hoy.AddYears(-3);
 	private readonly List<PuestoPendiente> _puestos = new();
 	#endregion
@@ -84,7 +86,9 @@ public sealed class DocenteBuilder
 	#region CONSTRUCCIÓN
 	public Docente Build()
 	{
-		var docente = new Docente(_legajo, _cuil, _fechaAlta, _persona.ConstruirDatosPersonales(), _persona.ConstruirDomicilio(), _persona.Email, _persona.Telefono);
+		var datosPersonales = _persona.ConstruirDatosPersonales();
+		var cuil = _cuil ?? Cuiles.Para(datosPersonales.Documento);
+		var docente = new Docente(_legajo, cuil, _fechaAlta, datosPersonales, _persona.ConstruirDomicilio(), _persona.Email, _persona.Telefono);
 
 		foreach (var puesto in _puestos)
 		{

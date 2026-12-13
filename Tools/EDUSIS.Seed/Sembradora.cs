@@ -17,6 +17,7 @@ using Domain.Personas;
 using Domain.Personas.Domicilios;
 using Domain.Shared;
 using Domain.Usuarios;
+using EDUSIS.TestSupport;
 using EDUSIS.TestSupport.Builders;
 using Infrastructure;
 using Microsoft.Extensions.Logging;
@@ -190,7 +191,7 @@ internal sealed class Sembradora
 				.ConEmail(_faker.Internet.Email())
 				.ConTelefono(TelefonoAlAzar())
 				.ConLegajo(SiguienteLegajoDocente())
-				.ConCuil(CuilPara(_siguienteDocumento - 1))
+				.ConCuil(CuilPara(_siguienteDocumento - 1, sexo))
 				.ConFechaAlta(fechaAlta)
 				// Estado "Activo" y NO el "Pendiente" del builder por omisión:
 				// DocenteRepository.BuscarSegunPosicionAsync filtra por
@@ -894,11 +895,15 @@ internal sealed class Sembradora
 		$"AL{_siguienteLegajoAlumno++:D4}";
 
 	/// <summary>
-	/// CUIL con prefijo de los habilitados por <c>Docente</c>
-	/// (<c>20|23|24|27|30|33|34</c>) más el documento y un dígito verificador de relleno.
+	/// CUIL válido del documento: prefijo 27 para mujeres y 20 para el resto (23 si ese no tiene
+	/// verificador), con el dígito verificador calculado.
 	/// </summary>
-	private static string CuilPara(int documento) =>
-		$"20{documento:D8}9";
+	/// <remarks>
+	/// Antes el verificador era un 9 de relleno; desde que <c>Docente</c> lo calcula, un CUIL así se
+	/// rechaza.
+	/// </remarks>
+	private static string CuilPara(int documento, Sexo sexo) =>
+		Cuiles.Para(documento.ToString("D8"), sexo == Sexo.Femenino ? "27" : "20");
 	#endregion
 
 	#region Tipos de apoyo

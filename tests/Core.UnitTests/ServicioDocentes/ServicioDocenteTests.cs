@@ -45,7 +45,7 @@ public class ServicioDocenteTests
 		return docente;
 	}
 
-	private static RegistrarDocenteRequest RegistroValido(string dni = "28444555", string legajo = "100200", string cuil = "20284445551") =>
+	private static RegistrarDocenteRequest RegistroValido(string dni = "28444555", string legajo = "100200", string cuil = "20284445555") =>
 		new(Legajo: legajo,
 			CUIL: cuil,
 			FechaAlta: DateTime.Today.AddYears(-1),
@@ -177,12 +177,17 @@ public class ServicioDocenteTests
 	/// propia excepción (una clase por regla) en lugar de un <c>ArgumentException</c> del BCL, que no
 	/// permitiría notar si alguna dejara de dispararse.
 	/// </summary>
+	/// <remarks>
+	/// Como el cuerpo del CUIL es el documento, un CUIL repetido sólo puede venir de un legajo previo
+	/// a esa regla: el fake lo simula con <c>CuilsInvalidos</c>. El pedido trae guiones para fijar
+	/// que la consulta usa el CUIL normalizado, como se persiste; antes comparaba el texto crudo.
+	/// </remarks>
 	[Fact]
-	public async Task RegistrarDocenteAsync_rechaza_un_CUIL_ya_registrado()
+	public async Task RegistrarDocenteAsync_rechaza_un_CUIL_ya_registrado_aunque_venga_con_guiones()
 	{
-		var existente = SembrarDocente();
+		_host.UnidadDeTrabajo.DocentesFake.CuilsInvalidos.Add("20284445555");
 
-		var request = RegistroValido() with { CUIL = existente.CUIL };
+		var request = RegistroValido(cuil: "20-28444555-5");
 
 		await Should.ThrowAsync<CuilDocenteDuplicadoException>(() => _servicio.RegistrarDocenteAsync(request));
 	}

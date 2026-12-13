@@ -163,10 +163,10 @@ public class CicloDeVidaDelDocenteTests
 		var docente = SembrarDocente();
 
 		await _servicio.CorregirIdentificacionDocenteAsync(
-			new CorregirIdentificacionDocenteRequest(docente.Id, "654321", "27301112234", "30111223"));
+			new CorregirIdentificacionDocenteRequest(docente.Id, "654321", "27301112233", "30111223"));
 
 		docente.Legajo.ShouldBe("654321");
-		docente.CUIL.ShouldBe("27301112234");
+		docente.CUIL.ShouldBe("27301112233");
 		docente.DatosPersonales.Documento.ShouldBe("30111223");
 		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(1);
 	}

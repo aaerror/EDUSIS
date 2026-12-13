@@ -113,7 +113,6 @@ public abstract class BaseE2E : IAsyncLifetime
 
 		var builder = new DocenteBuilder()
 			.ConLegajo(numero)
-			.ConCuil("20" + numero + "00" + numero[..1])
 			.ConEmail($"docente.{numero}@correo.com")
 			.ConDatosPersonales(new DatosPersonalesBuilder()
 				.ConDocumento("3" + numero + "0")

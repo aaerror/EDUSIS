@@ -407,8 +407,10 @@ internal class ServicioDocente : IServicio, IServicioDocente
 				throw new DocumentoDocenteDuplicadoException();
 			}
 
+			// Normalizado: se persiste sin guiones, y con el texto del pedido un CUIL con guiones no
+			// encontraba a su duplicado.
 			var cuilYaRegistrado = await _unitOfWork.Docentes
-				.ExisteCuilAsync(request.CUIL);
+				.ExisteCuilAsync(Docente.NormalizarCuil(request.CUIL, request.DatosPersonales.Documento));
 			if (cuilYaRegistrado)
 			{
 				_logger.LogInformation($"CUIL del docente ya registrado.");
@@ -569,14 +571,16 @@ internal class ServicioDocente : IServicio, IServicioDocente
 				throw new LegajoDocenteDuplicadoException();
 			}
 
-			if (await _unitOfWork.Docentes.ExisteCuilAsync(request.CUIL, unDocente.Id))
-			{
-				throw new CuilDocenteDuplicadoException();
-			}
-
 			if (await _unitOfWork.Docentes.ExisteDocumentoDeOtraPersonaAsync(request.Documento, unDocente.Id))
 			{
 				throw new DocumentoDocenteDuplicadoException();
+			}
+
+			// Después del documento: normalizar el CUIL ya lo compara con el documento, y un documento
+			// ajeno tiene que informarse como tal y no como un CUIL que no le corresponde.
+			if (await _unitOfWork.Docentes.ExisteCuilAsync(Docente.NormalizarCuil(request.CUIL, request.Documento), unDocente.Id))
+			{
+				throw new CuilDocenteDuplicadoException();
 			}
 
 			unDocente.CorregirIdentificacion(request.Legajo, request.CUIL, request.Documento);

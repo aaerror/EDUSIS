@@ -19,25 +19,36 @@ public sealed class IndicesUnicosDeDocenteTests : BaseIntegracion
 	{
 	}
 
-	private static Domain.Docentes.Docente Docente(string legajo, string cuil, string documento, string email) =>
+	// El CUIL lo deriva el builder del documento: Docente exige que el cuerpo coincida con él.
+	private static Domain.Docentes.Docente Docente(string legajo, string documento, string email) =>
 		new DocenteBuilder()
 			.ConLegajo(legajo)
-			.ConCuil(cuil)
 			.ConEmail(email)
 			.ConDatosPersonales(new DatosPersonalesBuilder().ConDocumento(documento).ConEdad(40))
 			.Build();
+
+	/// <summary>
+	/// Pisa el CUIL sin pasar por el dominio, como un legajo cargado antes de que el CUIL tuviera
+	/// que corresponder al documento.
+	/// </summary>
+	/// <remarks>
+	/// Con esa regla, dos docentes válidos no pueden compartir CUIL sin compartir documento, y ese
+	/// choca antes contra el índice de persona. El índice de CUIL queda para los datos previos.
+	/// </remarks>
+	private static void ForzarCuil(Domain.Docentes.Docente docente, string cuil) =>
+		typeof(Domain.Docentes.Docente).GetProperty(nameof(Domain.Docentes.Docente.CUIL))!.SetValue(docente, cuil);
 
 	[RequiereSqlServerFact]
 	public async Task Un_legajo_repetido_se_traduce_a_LegajoDocenteDuplicadoException()
 	{
 		using (var primera = CrearUnidadDeTrabajo())
 		{
-			await primera.Docentes.AgregarAsync(Docente("910001", "20910001001", "39100010", "uno.910001@correo.com"));
+			await primera.Docentes.AgregarAsync(Docente("910001", "39100010", "uno.910001@correo.com"));
 			await primera.GuardarCambiosAsync();
 		}
 
 		using var segunda = CrearUnidadDeTrabajo();
-		await segunda.Docentes.AgregarAsync(Docente("910001", "20910002002", "39100020", "dos.910001@correo.com"));
+		await segunda.Docentes.AgregarAsync(Docente("910001", "39100020", "dos.910001@correo.com"));
 
 		await Should.ThrowAsync<LegajoDocenteDuplicadoException>(() => segunda.GuardarCambiosAsync());
 	}
@@ -45,14 +56,19 @@ public sealed class IndicesUnicosDeDocenteTests : BaseIntegracion
 	[RequiereSqlServerFact]
 	public async Task Un_CUIL_repetido_se_traduce_a_CuilDocenteDuplicadoException()
 	{
+		var primero = Docente("920001", "39200010", "uno.920001@correo.com");
+
 		using (var primera = CrearUnidadDeTrabajo())
 		{
-			await primera.Docentes.AgregarAsync(Docente("920001", "20920001001", "39200010", "uno.920001@correo.com"));
+			await primera.Docentes.AgregarAsync(primero);
 			await primera.GuardarCambiosAsync();
 		}
 
+		var segundo = Docente("920002", "39200020", "dos.920001@correo.com");
+		ForzarCuil(segundo, primero.CUIL);
+
 		using var segunda = CrearUnidadDeTrabajo();
-		await segunda.Docentes.AgregarAsync(Docente("920002", "20920001001", "39200020", "dos.920001@correo.com"));
+		await segunda.Docentes.AgregarAsync(segundo);
 
 		await Should.ThrowAsync<CuilDocenteDuplicadoException>(() => segunda.GuardarCambiosAsync());
 	}

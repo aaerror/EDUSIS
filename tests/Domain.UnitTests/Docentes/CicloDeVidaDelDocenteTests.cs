@@ -176,10 +176,10 @@ public class CicloDeVidaDelDocenteTests
 	{
 		var docente = new DocenteBuilder().Build();
 
-		docente.CorregirIdentificacion("123456", "27-30111223-4", "30111223");
+		docente.CorregirIdentificacion("123456", "27-30111223-3", "30111223");
 
 		docente.Legajo.ShouldBe("123456");
-		docente.CUIL.ShouldBe("27301112234");
+		docente.CUIL.ShouldBe("27301112233");
 		docente.DatosPersonales.Documento.ShouldBe("30111223");
 	}
 
@@ -190,8 +190,27 @@ public class CicloDeVidaDelDocenteTests
 		var cuil = docente.CUIL;
 		var documento = docente.DatosPersonales.Documento;
 
-		Should.Throw<LegajoDocenteInvalidoException>(() => docente.CorregirIdentificacion("12", "27301112234", "30111223"));
+		Should.Throw<LegajoDocenteInvalidoException>(() => docente.CorregirIdentificacion("12", "27301112233", "30111223"));
 
+		docente.CUIL.ShouldBe(cuil);
+		docente.DatosPersonales.Documento.ShouldBe(documento);
+	}
+
+	/// <remarks>
+	/// Corregir sólo el documento deja el CUIL viejo, cuyo cuerpo ya no coincide: se rechaza sin
+	/// tocar nada, porque los dos van juntos.
+	/// </remarks>
+	[Fact]
+	public void CorregirIdentificacion_con_un_cuil_de_otro_documento_no_cambia_nada()
+	{
+		var docente = new DocenteBuilder().Build();
+		var legajo = docente.Legajo;
+		var cuil = docente.CUIL;
+		var documento = docente.DatosPersonales.Documento;
+
+		Should.Throw<CuilNoCorrespondeAlDocumentoException>(() => docente.CorregirIdentificacion("123456", cuil, "30111223"));
+
+		docente.Legajo.ShouldBe(legajo);
 		docente.CUIL.ShouldBe(cuil);
 		docente.DatosPersonales.Documento.ShouldBe(documento);
 	}
