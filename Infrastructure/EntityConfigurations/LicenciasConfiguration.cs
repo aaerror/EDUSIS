@@ -39,6 +39,16 @@ internal class LicenciasConfiguration : IEntityTypeConfiguration<Licencia>
 							  fromProvider => (Articulo) Enum.Parse(typeof(Articulo), fromProvider))
 			   .IsRequired();
 
+		// Las licencias anteriores al régimen de suplentes se concedieron con los plazos generales:
+		// el valor por omisión las deja así al migrar.
+		builder.Property(x => x.Regimen)
+			   .HasColumnName("regimen")
+			   .HasColumnType("varchar(15)")
+			   .HasConversion(toProvider => toProvider.ToString(),
+							  fromProvider => (Regimen) Enum.Parse(typeof(Regimen), fromProvider))
+			   .HasDefaultValue(Regimen.General)
+			   .IsRequired();
+
 		builder.Property(x => x.Estado)
 			   .HasColumnName("estado")
 			   .HasColumnType("varchar(15)")

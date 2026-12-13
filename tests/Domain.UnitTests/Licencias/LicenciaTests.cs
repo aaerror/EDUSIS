@@ -1,3 +1,4 @@
+using Domain.Catedras.SituacionesRevista;
 using Domain.Licencias.Exceptions;
 using Domain.Licencias;
 using Domain.Licencias.DomainEvents;
@@ -527,6 +528,113 @@ public class LicenciaTests
 			.Build();
 
 		Should.Throw<LicenciaIndefinidaNoAdmitidaException>(() => licencia.EstablecerLicenciaIndefinida());
+	}
+	#endregion
+
+	#region Familias y régimen de suplentes (Ley 9018)
+	[Theory]
+	[InlineData(Articulo.Examen)]
+	[InlineData(Articulo.EstudioEncomendado)]
+	[InlineData(Articulo.OtrasCausas)]
+	public void Los_articulos_de_la_familia_academica_son_de_resolucion_academica(Articulo articulo)
+	{
+		PlazoLegal.De(articulo).Grupo.ShouldBe(GrupoDeLicencia.Academica);
+		PlazoLegal.De(articulo).ResolucionAcademica.ShouldBeTrue();
+	}
+
+	[Fact]
+	public void Solo_la_familia_academica_es_de_resolucion_academica()
+	{
+		foreach (var articulo in Enum.GetValues<Articulo>())
+		{
+			var plazo = PlazoLegal.De(articulo);
+			plazo.ResolucionAcademica.ShouldBe(plazo.Grupo == GrupoDeLicencia.Academica, $"{articulo}");
+		}
+	}
+
+	[Fact]
+	public void El_regimen_de_suplentes_solo_recorta_enfermedad_matrimonio_y_fallecimiento()
+	{
+		var recortados = new[]
+		{
+			Articulo.EnfermedadCortoTratamiento, Articulo.EnfermedadLargoTratamiento, Articulo.MatrimonioPropio,
+			Articulo.FallecimientoDeFamiliarDirecto, Articulo.FallecimientoDeHermanoOSuegro
+		};
+
+		foreach (var articulo in Enum.GetValues<Articulo>())
+		{
+			var general = PlazoLegal.De(articulo);
+			var suplente = PlazoLegal.De(articulo, Regimen.Suplente);
+
+			if (recortados.Contains(articulo))
+			{
+				suplente.Dias.ShouldBeLessThan(general.Dias, $"{articulo}");
+				suplente.Grupo.ShouldBe(general.Grupo, $"{articulo}");
+			}
+			else
+			{
+				suplente.ShouldBe(general, $"{articulo}");
+			}
+		}
+	}
+
+	[Theory]
+	[InlineData(Articulo.MatrimonioPropio, 6)]
+	[InlineData(Articulo.FallecimientoDeFamiliarDirecto, 8)]
+	[InlineData(Articulo.FallecimientoDeHermanoOSuegro, 3)]
+	public void Un_suplente_solicita_los_dias_fijos_de_la_Ley_9018(Articulo articulo, int dias)
+	{
+		var licencia = new Licencia(Guid.NewGuid(), articulo.ToString(), DateTime.Today, dias, null, Regimen.Suplente);
+
+		licencia.Regimen.ShouldBe(Regimen.Suplente);
+		licencia.Dias.ShouldBe(dias);
+	}
+
+	[Fact]
+	public void Un_suplente_con_los_dias_del_regimen_general_lanza_PlazoFijoDeLicenciaIncumplidoException()
+	{
+		var ex = Should.Throw<PlazoFijoDeLicenciaIncumplidoException>(() =>
+			new Licencia(Guid.NewGuid(), nameof(Articulo.MatrimonioPropio), DateTime.Today, 15, null, Regimen.Suplente));
+
+		ex.Message.ShouldContain("Ley 9018");
+	}
+
+	[Fact]
+	public void Un_suplente_no_supera_los_30_dias_de_enfermedad_en_una_licencia()
+	{
+		Should.Throw<PlazoMaximoDeLicenciaExcedidoException>(() =>
+			new Licencia(Guid.NewGuid(), nameof(Articulo.EnfermedadLargoTratamiento), DateTime.Today, 31, null, Regimen.Suplente));
+	}
+
+	[Fact]
+	public void ModificarSolicitud_sin_regimen_conserva_el_de_la_licencia()
+	{
+		var licencia = new Licencia(Guid.NewGuid(), nameof(Articulo.MatrimonioPropio), DateTime.Today, 6, null, Regimen.Suplente);
+
+		licencia.ModificarSolicitud(nameof(Articulo.FallecimientoDeHermanoOSuegro), DateTime.Today, 3);
+
+		licencia.Regimen.ShouldBe(Regimen.Suplente);
+	}
+
+	[Fact]
+	public void ModificarSolicitud_con_otro_regimen_valida_con_sus_plazos()
+	{
+		var licencia = new Licencia(Guid.NewGuid(), nameof(Articulo.MatrimonioPropio), DateTime.Today, 6, null, Regimen.Suplente);
+
+		licencia.ModificarSolicitud(nameof(Articulo.MatrimonioPropio), DateTime.Today, 15, Regimen.General);
+
+		licencia.Regimen.ShouldBe(Regimen.General);
+		licencia.Dias.ShouldBe(15);
+	}
+
+	[Theory]
+	[InlineData(Cargo.Suplente, Regimen.Suplente)]
+	[InlineData(Cargo.Interino, Regimen.General)]
+	[InlineData(Cargo.Titular, Regimen.General)]
+	[InlineData(null, Regimen.General)]
+	public void El_regimen_sale_del_cargo_de_mayor_jerarquia_y_sin_cargo_es_el_general(Cargo? cargo, Regimen esperado)
+	{
+		Regimenes.Segun(cargo).ShouldBe(esperado);
 	}
 	#endregion
 

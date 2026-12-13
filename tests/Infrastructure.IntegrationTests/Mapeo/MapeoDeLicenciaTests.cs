@@ -86,4 +86,30 @@ public sealed class MapeoDeLicenciaTests : BaseIntegracion
 		var releida = await otro.Set<Licencia>().SingleAsync(x => x.Id == licencia.Id && x.DocenteID == docenteID);
 		releida.Observacion.ShouldBe("Reposo por indicación médica durante diez días corridos.");
 	}
+
+	/// <summary>
+	/// El régimen se persiste como texto y vuelve igual: releída, la licencia valida y cuenta con los
+	/// plazos con que se concedió (6 días de matrimonio para un suplente, no 15).
+	/// </summary>
+	[RequiereSqlServerFact]
+	public async Task Una_licencia_de_suplente_se_relee_con_su_regimen_y_sus_plazos()
+	{
+		var docenteID = await SembrarDocenteAsync();
+		var licencia = new LicenciaBuilder()
+			.ConDocente(docenteID)
+			.ConArticulo(nameof(Articulo.MatrimonioPropio))
+			.ConFechaInicio(DateTime.Today)
+			.ConFechaFin(DateTime.Today.AddDays(5))
+			.ConRegimen(Regimen.Suplente)
+			.Build();
+
+		await using var contexto = Fixture.CrearContexto();
+		contexto.Add(licencia);
+		await contexto.SaveChangesAsync();
+
+		await using var otro = Fixture.CrearContexto();
+		var releida = await otro.Set<Licencia>().SingleAsync(x => x.Id == licencia.Id && x.DocenteID == docenteID);
+		releida.Regimen.ShouldBe(Regimen.Suplente);
+		releida.PlazoLegal.Dias.ShouldBe(6);
+	}
 }

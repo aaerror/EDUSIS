@@ -18,8 +18,11 @@ public sealed class TopesDeLicenciaTests : IDisposable
 
 	public void Dispose() => _reloj.Dispose();
 
-	private Licencia Licencia(Articulo articulo, DateTime inicio, int dias, Guid? docenteID = null) =>
-		new(docenteID ?? _docenteID, articulo.ToString(), inicio, dias, null);
+	private Licencia Licencia(Articulo articulo, DateTime inicio, int dias, Guid? docenteID = null, Regimen regimen = Regimen.General) =>
+		new(docenteID ?? _docenteID, articulo.ToString(), inicio, dias, null, regimen);
+
+	private Licencia DeSuplente(Articulo articulo, DateTime inicio, int dias) =>
+		Licencia(articulo, inicio, dias, regimen: Regimen.Suplente);
 
 	#region Tope anual
 	[Fact]
@@ -143,6 +146,47 @@ public sealed class TopesDeLicenciaTests : IDisposable
 		var nueva = Licencia(Articulo.EnfermedadLargoTratamiento, new DateTime(2027, 11, 1), 700);
 
 		Should.NotThrow(() => TopesDeLicencia.Validar(nueva, new[] { previa }));
+	}
+	#endregion
+
+	#region Régimen de suplentes
+	[Fact]
+	public void Para_un_suplente_corto_y_largo_tratamiento_suman_al_mismo_tope_anual()
+	{
+		var corto = DeSuplente(Articulo.EnfermedadCortoTratamiento, new DateTime(2026, 3, 2), 20);
+		var largo = DeSuplente(Articulo.EnfermedadLargoTratamiento, new DateTime(2026, 9, 1), 11);
+
+		Should.Throw<TopeAnualDeLicenciaExcedidoException>(() => TopesDeLicencia.Validar(largo, new[] { corto }))
+			.Message.ShouldContain("30 días corridos en 2026");
+	}
+
+	[Fact]
+	public void Para_un_suplente_hasta_30_dias_de_enfermedad_en_el_anio_se_admite()
+	{
+		var corto = DeSuplente(Articulo.EnfermedadCortoTratamiento, new DateTime(2026, 3, 2), 20);
+		var largo = DeSuplente(Articulo.EnfermedadLargoTratamiento, new DateTime(2026, 9, 1), 10);
+
+		Should.NotThrow(() => TopesDeLicencia.Validar(largo, new[] { corto }));
+	}
+
+	[Fact]
+	public void En_el_regimen_general_corto_y_largo_tratamiento_no_comparten_tope()
+	{
+		var corto = Licencia(Articulo.EnfermedadCortoTratamiento, new DateTime(2026, 3, 2), 60);
+		var largo = Licencia(Articulo.EnfermedadLargoTratamiento, new DateTime(2026, 9, 1), 60);
+
+		Should.NotThrow(() => TopesDeLicencia.Validar(largo, new[] { corto }));
+	}
+
+	[Fact]
+	public void Para_un_suplente_el_tope_anual_cuenta_tambien_las_licencias_de_cuando_era_titular()
+	{
+		// El régimen de la licencia que se valida decide el tope: lo que el docente ya tomó cuenta
+		// igual, aunque se haya concedido con el régimen general.
+		var comoTitular = Licencia(Articulo.EnfermedadCortoTratamiento, new DateTime(2026, 3, 2), 25);
+		var comoSuplente = DeSuplente(Articulo.EnfermedadCortoTratamiento, new DateTime(2026, 9, 1), 6);
+
+		Should.Throw<TopeAnualDeLicenciaExcedidoException>(() => TopesDeLicencia.Validar(comoSuplente, new[] { comoTitular }));
 	}
 	#endregion
 }

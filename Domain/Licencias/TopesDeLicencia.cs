@@ -21,6 +21,12 @@ namespace Domain.Licencias;
 /// Cuentan las licencias que ocupan su período (<see cref="Licencia.OcupaSuPeriodo"/>): las
 /// pendientes también, así dos solicitudes que juntas superan el tope chocan al cargarse.
 /// </para>
+/// <para>
+/// <strong>Régimen de suplentes</strong>: lo decide el <see cref="Licencia.Regimen"/> de la licencia
+/// que se valida. Corto y largo tratamiento suman a un único tope anual
+/// (<see cref="PlazoLegal.TopeDeEnfermedadDeSuplente"/>) y el acumulado de largo tratamiento no
+/// aplica: el suplente nunca llega a él.
+/// </para>
 /// </remarks>
 public static class TopesDeLicencia
 {
@@ -54,7 +60,7 @@ public static class TopesDeLicencia
 		var otras = licenciasDelDocente
 			.Where(x => x.Id != licencia.Id
 				&& x.DocenteID == licencia.DocenteID
-				&& x.Articulo == licencia.Articulo
+				&& SumanAlMismoTope(licencia, x)
 				&& x.OcupaSuPeriodo()
 				&& !x.EsIndefinida())
 			.ToList();
@@ -62,6 +68,17 @@ public static class TopesDeLicencia
 		ValidarTopeAnual(licencia, otras);
 		ValidarLargoTratamiento(licencia, otras);
 	}
+
+	/// <summary>
+	/// Si los días de <paramref name="otra"/> cuentan para el tope de <paramref name="licencia"/>: el
+	/// mismo artículo, o para un suplente, cualquier enfermedad.
+	/// </summary>
+	private static bool SumanAlMismoTope(Licencia licencia, Licencia otra) =>
+		otra.Articulo == licencia.Articulo
+		|| (licencia.Regimen == Regimen.Suplente && EsEnfermedad(licencia.Articulo) && EsEnfermedad(otra.Articulo));
+
+	private static bool EsEnfermedad(Articulo articulo) =>
+		articulo is Articulo.EnfermedadCortoTratamiento or Articulo.EnfermedadLargoTratamiento;
 
 	private static void ValidarTopeAnual(Licencia licencia, IReadOnlyCollection<Licencia> otras)
 	{
@@ -86,7 +103,7 @@ public static class TopesDeLicencia
 
 	private static void ValidarLargoTratamiento(Licencia licencia, IReadOnlyCollection<Licencia> otras)
 	{
-		if (licencia.Articulo != Articulo.EnfermedadLargoTratamiento)
+		if (licencia.Articulo != Articulo.EnfermedadLargoTratamiento || licencia.Regimen == Regimen.Suplente)
 		{
 			return;
 		}

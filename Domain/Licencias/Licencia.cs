@@ -9,6 +9,7 @@ public sealed class Licencia : Entity
 {
 	public Guid DocenteID { get; private set; }
 	public Articulo Articulo { get; private set; }
+	public Regimen Regimen { get; private set; } = Regimen.General;
 	public Estado Estado { get; private set; }
 	public RangoFechas Periodo { get; private set; }
 	public string? Observacion { get; private set; } = string.Empty;
@@ -25,16 +26,18 @@ public sealed class Licencia : Entity
 		Guid licenciaID,
 		Guid docenteID,
 		Articulo articulo,
+		Regimen regimen,
 		Estado estado,
 		RangoFechas intervalo,
 		string? observacion)
 			: this(licenciaID)
 	{
 		ValidarInicioNoFuturo(intervalo.FechaInicio);
-		ValidarPlazo(articulo, intervalo);
+		ValidarPlazo(articulo, regimen, intervalo);
 
 		DocenteID = docenteID;
 		Articulo = articulo;
+		Regimen = regimen;
 		Estado = estado;
 		Periodo = intervalo;
 		ModificarObservaciones(observacion);
@@ -42,11 +45,12 @@ public sealed class Licencia : Entity
 		AgregarEvento(new LicenciaSolicitadaEvent(Id, DocenteID));
 	}
 
-	public Licencia(Guid docenteID, string articulo, DateTime fechaInicio, string? observacion)
+	public Licencia(Guid docenteID, string articulo, DateTime fechaInicio, string? observacion, Regimen regimen = Regimen.General)
 		: this(
 			Guid.NewGuid(),
 			docenteID,
 			ConvertirArticulo(articulo),
+			regimen,
 			Estado.Pendiente,
 			RangoFechas.Create(fechaInicio),
 			observacion)
@@ -57,11 +61,13 @@ public sealed class Licencia : Entity
 		string articulo,
 		DateTime fechaInicio,
 		DateTime fechaFin,
-		string? observacion)
+		string? observacion,
+		Regimen regimen = Regimen.General)
 			: this(
 				Guid.NewGuid(),
 				docenteID,
 				ConvertirArticulo(articulo),
+				regimen,
 				Estado.Pendiente,
 				RangoFechas.Create(fechaInicio,
 				fechaFin),
@@ -73,18 +79,24 @@ public sealed class Licencia : Entity
 	/// artículo (corridos o hábiles). Cero días es una licencia sin fecha de fin, que sólo admiten
 	/// los artículos de plazo abierto.
 	/// </summary>
+	/// <param name="regimen">
+	/// El que corresponde al cargo de mayor jerarquía del docente al iniciar la licencia
+	/// (<see cref="Regimenes.Segun"/>): lo resuelve <c>Core</c> con las designaciones del docente.
+	/// </param>
 	public Licencia(
 		Guid docenteID,
 		string articulo,
 		DateTime fechaInicio,
 		int cantidadDias,
-		string? observacion)
+		string? observacion,
+		Regimen regimen = Regimen.General)
 			: this(
 				Guid.NewGuid(),
 				docenteID,
 				ConvertirArticulo(articulo),
+				regimen,
 				Estado.Pendiente,
-				PeriodoSegun(ConvertirArticulo(articulo), fechaInicio, cantidadDias),
+				PeriodoSegun(ConvertirArticulo(articulo), regimen, fechaInicio, cantidadDias),
 				observacion)
 	{ }
 
@@ -94,9 +106,9 @@ public sealed class Licencia : Entity
 	// La fecha de fin es el ÚLTIMO día de licencia: 15 días corridos desde el 01/03 terminan el
 	// 15/03. Sumar los días sin restar uno daba un día de más, y con él dos licencias consecutivas
 	// compartían un día. En días hábiles (examen) los fines de semana no consumen días.
-	private static RangoFechas PeriodoSegun(Articulo articulo, DateTime fechaInicio, int cantidadDias) =>
+	private static RangoFechas PeriodoSegun(Articulo articulo, Regimen regimen, DateTime fechaInicio, int cantidadDias) =>
 		cantidadDias > 0
-			? RangoFechas.Create(fechaInicio.Date, PlazoLegal.De(articulo).UltimoDia(fechaInicio, cantidadDias))
+			? RangoFechas.Create(fechaInicio.Date, PlazoLegal.De(articulo, regimen).UltimoDia(fechaInicio, cantidadDias))
 			: RangoFechas.Create(fechaInicio.Date);
 
 	/// <summary>
@@ -108,10 +120,10 @@ public sealed class Licencia : Entity
 	/// suma), que es la cuenta de los demás agregados. Una licencia de un día empieza y termina el
 	/// mismo día.
 	/// </remarks>
-	private static int DiasDe(Articulo articulo, RangoFechas periodo) =>
+	private static int DiasDe(Articulo articulo, Regimen regimen, RangoFechas periodo) =>
 		periodo.EsIndeterminado()
 			? 0
-			: PlazoLegal.De(articulo).DiasEntre(periodo.FechaInicio, periodo.FechaFin!.Value);
+			: PlazoLegal.De(articulo, regimen).DiasEntre(periodo.FechaInicio, periodo.FechaFin!.Value);
 	#endregion
 
 	/// <summary>
@@ -137,14 +149,14 @@ public sealed class Licencia : Entity
 	}
 
 	public PlazoLegal PlazoLegal =>
-		PlazoLegal.De(Articulo);
+		PlazoLegal.De(Articulo, Regimen);
 
 	/// <summary>
 	/// Días de licencia según el cómputo del artículo, contando el de inicio y el de fin. Cero si
 	/// es indefinida.
 	/// </summary>
 	public int Dias =>
-		DiasDe(Articulo, Periodo);
+		DiasDe(Articulo, Regimen, Periodo);
 
 	/// <summary>
 	/// El período tiene que respetar el plazo que la norma asigna al artículo. Se invoca en cada
@@ -154,9 +166,9 @@ public sealed class Licencia : Entity
 	/// <exception cref="LicenciaIndefinidaNoAdmitidaException">Sin fecha de fin en un artículo con plazo.</exception>
 	/// <exception cref="PlazoFijoDeLicenciaIncumplidoException">Días distintos de los que fija la norma.</exception>
 	/// <exception cref="PlazoMaximoDeLicenciaExcedidoException">Más días que el tope de la norma.</exception>
-	private static void ValidarPlazo(Articulo articulo, RangoFechas periodo)
+	private static void ValidarPlazo(Articulo articulo, Regimen regimen, RangoFechas periodo)
 	{
-		var plazo = PlazoLegal.De(articulo);
+		var plazo = PlazoLegal.De(articulo, regimen);
 
 		if (plazo.Tipo == TipoDePlazo.Abierto)
 		{
@@ -168,7 +180,7 @@ public sealed class Licencia : Entity
 			throw new LicenciaIndefinidaNoAdmitidaException(plazo);
 		}
 
-		var dias = DiasDe(articulo, periodo);
+		var dias = DiasDe(articulo, regimen, periodo);
 
 		if (plazo.Tipo == TipoDePlazo.Fijo && dias != plazo.Dias)
 		{
@@ -340,7 +352,7 @@ public sealed class Licencia : Entity
 		}
 
 		var nuevoPeriodo = Periodo.ActualizarFechaFin(fechaFin);
-		ValidarPlazo(Articulo, nuevoPeriodo);
+		ValidarPlazo(Articulo, Regimen, nuevoPeriodo);
 
 		Periodo = nuevoPeriodo;
 	}
@@ -355,7 +367,7 @@ public sealed class Licencia : Entity
 		}
 
 		var nuevoPeriodo = RangoFechas.Create(Periodo.FechaInicio);
-		ValidarPlazo(Articulo, nuevoPeriodo);
+		ValidarPlazo(Articulo, Regimen, nuevoPeriodo);
 
 		Periodo = nuevoPeriodo;
 	}
@@ -372,8 +384,15 @@ public sealed class Licencia : Entity
 	/// vigente, así que una rechazada, una finalizada o una aprobada ya vencida se podían reescribir,
 	/// y con ellas un antecedente del legajo.
 	/// </para>
+	/// <para>
+	/// Sin régimen conserva el actual. Con un inicio distinto, el cargo de mayor jerarquía del docente
+	/// puede ser otro: <c>Core</c> lo vuelve a resolver y lo pasa.
+	/// </para>
 	/// </remarks>
-	public void ModificarSolicitud(string articulo, DateTime fechaInicio, int cantidadDias)
+	public void ModificarSolicitud(string articulo, DateTime fechaInicio, int cantidadDias) =>
+		ModificarSolicitud(articulo, fechaInicio, cantidadDias, Regimen);
+
+	public void ModificarSolicitud(string articulo, DateTime fechaInicio, int cantidadDias, Regimen regimen)
 	{
 		if (!Estado.Equals(Estado.Pendiente))
 		{
@@ -383,10 +402,11 @@ public sealed class Licencia : Entity
 		ValidarInicioNoFuturo(fechaInicio);
 
 		var nuevoArticulo = ConvertirArticulo(articulo);
-		var nuevoPeriodo = PeriodoSegun(nuevoArticulo, fechaInicio, cantidadDias);
-		ValidarPlazo(nuevoArticulo, nuevoPeriodo);
+		var nuevoPeriodo = PeriodoSegun(nuevoArticulo, regimen, fechaInicio, cantidadDias);
+		ValidarPlazo(nuevoArticulo, regimen, nuevoPeriodo);
 
 		Articulo = nuevoArticulo;
+		Regimen = regimen;
 		Periodo = nuevoPeriodo;
 	}
 
@@ -408,7 +428,7 @@ public sealed class Licencia : Entity
 		// siguiente al último de licencia y los fines de semana del medio no los consumen.
 		var nuevoFin = PlazoLegal.UltimoDia(Periodo.FechaFin!.Value.AddDays(1), cantidadDias);
 		var nuevoPeriodo = Periodo.ActualizarFechaFin(nuevoFin);
-		ValidarPlazo(Articulo, nuevoPeriodo);
+		ValidarPlazo(Articulo, Regimen, nuevoPeriodo);
 
 		Periodo = nuevoPeriodo;
 	}

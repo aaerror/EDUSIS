@@ -502,6 +502,13 @@ namespace Infrastructure.Migrations
                         .HasColumnType("varchar(250)")
                         .HasColumnName("observacion");
 
+                    b.Property<string>("Regimen")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(15)")
+                        .HasDefaultValue("General")
+                        .HasColumnName("regimen");
+
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

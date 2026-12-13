@@ -1,3 +1,4 @@
+using Domain.Catedras.SituacionesRevista;
 using Domain.Licencias.Exceptions;
 using Core.ServicioDocentes.Exceptions;
 using Core.ServicioLicencias.Exceptions;
@@ -265,6 +266,106 @@ public class ServicioLicenciaTests
 			new ExtenderLicenciaRequest(activa.Id, docente, Dias: 1)));
 
 		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+	#endregion
+
+	#region Régimen según el cargo de mayor jerarquía
+	private Guid SembrarDocenteDesignado(params (Cargo Cargo, DateTime Inicio, DateTime? Fin)[] designaciones)
+	{
+		var docente = SembrarDocente();
+		foreach (var (cargo, inicio, fin) in designaciones)
+		{
+			var catedra = new CatedraBuilder().Build();
+			// Un suplente reemplaza a alguien: la cátedra necesita un ocupante vigente.
+			Guid? reemplazaA = null;
+			if (cargo == Cargo.Suplente)
+			{
+				reemplazaA = catedra.Designar(Guid.NewGuid(), Cargo.Titular, inicio.AddYears(-1), null);
+			}
+
+			catedra.Designar(docente, cargo, inicio, fin, reemplazaA);
+			_host.UnidadDeTrabajo.CatedrasFake.Sembrar(catedra);
+		}
+
+		return docente;
+	}
+
+	[Fact]
+	public async Task SolicitarLicencia_de_un_docente_solo_suplente_aplica_el_regimen_de_suplentes()
+	{
+		var docente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-30), DateTime.Today.AddDays(60)));
+
+		await _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+			docente, nameof(Articulo.MatrimonioPropio), DateTime.Today, Dias: 6, null));
+
+		_host.UnidadDeTrabajo.LicenciasFake.Elementos.ShouldHaveSingleItem().Regimen.ShouldBe(Regimen.Suplente);
+	}
+
+	[Fact]
+	public async Task SolicitarLicencia_de_un_suplente_con_los_dias_del_regimen_general_lanza_PlazoFijoDeLicenciaIncumplido()
+	{
+		var docente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-30), DateTime.Today.AddDays(60)));
+
+		await Should.ThrowAsync<PlazoFijoDeLicenciaIncumplidoException>(() => _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+			docente, nameof(Articulo.MatrimonioPropio), DateTime.Today, Dias: 15, null)));
+
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+
+	[Fact]
+	public async Task SolicitarLicencia_de_un_docente_titular_en_una_catedra_y_suplente_en_otra_aplica_el_regimen_general()
+	{
+		var docente = SembrarDocenteDesignado(
+			(Cargo.Suplente, DateTime.Today.AddDays(-30), DateTime.Today.AddDays(60)),
+			(Cargo.Titular, DateTime.Today.AddYears(-2), null));
+
+		await _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+			docente, nameof(Articulo.MatrimonioPropio), DateTime.Today, Dias: 15, null));
+
+		_host.UnidadDeTrabajo.LicenciasFake.Elementos.ShouldHaveSingleItem().Regimen.ShouldBe(Regimen.General);
+	}
+
+	[Fact]
+	public async Task SolicitarLicencia_de_un_docente_sin_designaciones_aplica_el_regimen_general()
+	{
+		var docente = SembrarDocente();
+
+		await _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+			docente, nameof(Articulo.MatrimonioPropio), DateTime.Today, Dias: 15, null));
+
+		_host.UnidadDeTrabajo.LicenciasFake.Elementos.ShouldHaveSingleItem().Regimen.ShouldBe(Regimen.General);
+	}
+
+	[Fact]
+	public async Task El_regimen_lo_decide_el_cargo_vigente_al_iniciar_la_licencia_y_no_el_de_hoy()
+	{
+		// La suplencia terminó hace diez días; la licencia empezó cuando todavía la cubría.
+		var docente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-40), DateTime.Today.AddDays(-10)));
+
+		await _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+			docente, nameof(Articulo.MatrimonioPropio), DateTime.Today.AddDays(-20), Dias: 6, null));
+
+		_host.UnidadDeTrabajo.LicenciasFake.Elementos.ShouldHaveSingleItem().Regimen.ShouldBe(Regimen.Suplente);
+	}
+
+	[Fact]
+	public async Task ModificarLicencia_vuelve_a_resolver_el_regimen_con_el_nuevo_inicio()
+	{
+		var docente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-40), DateTime.Today.AddDays(-10)));
+		var pendiente = new LicenciaBuilder()
+			.ConDocente(docente)
+			.ConArticulo(nameof(Articulo.MatrimonioPropio))
+			.ConFechaInicio(DateTime.Today.AddDays(-20))
+			.ConFechaFin(DateTime.Today.AddDays(-15))
+			.ConRegimen(Regimen.Suplente)
+			.Build();
+		_host.UnidadDeTrabajo.LicenciasFake.Sembrar(pendiente);
+
+		// Con inicio hoy ya no revista como suplente: rige el régimen general y sus 15 días.
+		await _servicio.ModificarLicencia(new ModificarLicenciaRequest(
+			pendiente.Id, docente, nameof(Articulo.MatrimonioPropio), DateTime.Today, Dias: 15, null));
+
+		pendiente.Regimen.ShouldBe(Regimen.General);
 	}
 	#endregion
 

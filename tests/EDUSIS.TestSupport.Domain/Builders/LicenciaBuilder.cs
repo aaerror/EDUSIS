@@ -21,6 +21,7 @@ public sealed class LicenciaBuilder
 	private DateTime? _fechaFin = null;
 	private string? _observacion = "Reposo por indicación médica";
 	private bool _aprobar = false;
+	private Regimen _regimen = Regimen.General;
 	#endregion
 
 	#region CONFIGURACIÓN
@@ -54,6 +55,12 @@ public sealed class LicenciaBuilder
 		return this;
 	}
 
+	public LicenciaBuilder ConRegimen(Regimen regimen)
+	{
+		_regimen = regimen;
+		return this;
+	}
+
 	/// <summary>Aprueba la licencia tras construirla (pasa de <c>Pendiente</c> a <c>Activa</c>).</summary>
 	public LicenciaBuilder Aprobada()
 	{
@@ -66,8 +73,8 @@ public sealed class LicenciaBuilder
 	public Licencia Build()
 	{
 		var licencia = _fechaFin.HasValue
-			? new Licencia(_docenteID, _articulo, _fechaInicio, _fechaFin.Value, _observacion)
-			: new Licencia(_docenteID, _articulo, _fechaInicio, _observacion);
+			? new Licencia(_docenteID, _articulo, _fechaInicio, _fechaFin.Value, _observacion, _regimen)
+			: new Licencia(_docenteID, _articulo, _fechaInicio, _observacion, _regimen);
 
 		if (_aprobar)
 		{

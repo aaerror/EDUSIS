@@ -4,6 +4,7 @@ using Core.ServicioLicencias.Exceptions;
 using Core.ServicioLicencias.DTOs.Requests;
 using Core.ServicioLicencias.DTOs.Responses;
 using Core.Shared;
+using Domain.Catedras.SituacionesRevista;
 using Domain.Licencias;
 using Domain.Shared;
 using Microsoft.Extensions.Logging;
@@ -143,6 +144,17 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 	{
 		var licenciasDelDocente = await _unitOfWork.Licencias.BuscarLicenciasDeDocenteAsync(licencia.DocenteID);
 		TopesDeLicencia.Validar(licencia, licenciasDelDocente);
+	}
+
+	// El régimen sale del cargo de mayor jerarquía con que el docente revista al iniciar la licencia,
+	// en todas sus cátedras: las designaciones viven en Catedras y la licencia sólo conoce al docente
+	// por Id. La regla (jerarquía y régimen) es del dominio; acá sólo se juntan los cargos.
+	private async Task<Regimen> RegimenDelDocenteAsync(Guid docenteID, DateTime fechaInicio)
+	{
+		var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(docenteID);
+		var cargos = catedras.SelectMany(catedra => catedra.CargosDe(docenteID, fechaInicio));
+
+		return Regimenes.Segun(Cargos.DeMayorJerarquia(cargos));
 	}
 
 	private async Task GuardarAsync(Licencia licencia, string operacion)
@@ -296,7 +308,8 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 				throw new LicenciaNoEncontradaException();
 			}
 
-			licencia.ModificarSolicitud(request.Articulo, request.FechaInicio, request.Dias);
+			var regimen = await RegimenDelDocenteAsync(request.DocenteID, request.FechaInicio);
+			licencia.ModificarSolicitud(request.Articulo, request.FechaInicio, request.Dias, regimen);
 			licencia.ModificarObservaciones(request.Observacion);
 			await ValidarSinSuperposicionAsync(licencia);
 			await ValidarTopesAsync(licencia);
@@ -360,7 +373,8 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 			// El período (inicio + días según el cómputo del artículo, o sin fin si son cero) y su
 			// plazo legal los decide el agregado: el servicio no calcula la fecha de fin ni elige el
 			// constructor.
-			var licencia = new Licencia(request.DocenteID, request.Articulo, request.FechaInicio, request.Dias, request.Observacion);
+			var regimen = await RegimenDelDocenteAsync(request.DocenteID, request.FechaInicio);
+			var licencia = new Licencia(request.DocenteID, request.Articulo, request.FechaInicio, request.Dias, request.Observacion, regimen);
 			await ValidarSinSuperposicionAsync(licencia);
 			await ValidarTopesAsync(licencia);
 
