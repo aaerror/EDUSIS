@@ -82,7 +82,7 @@ public class ServicioAsistenciaTests
 		response.PreceptorID.ShouldBe(division.Preceptor!.Value);
 		response.Cerrada.ShouldBeFalse();
 		response.Registros.Count.ShouldBe(2);
-		response.Registros.ShouldAllBe(r => r.Tipo == TipoAsistencia.Presente);
+		response.Registros.ShouldAllBe(r => r.Tipo == nameof(TipoAsistencia.Presente) && !r.EsFalta);
 		response.Registros.ShouldContain(r => r.CursanteID == cursante1);
 		response.Registros.ShouldContain(r => r.CursanteID == cursante2);
 		response.Presentes.ShouldBe(2);
@@ -389,8 +389,8 @@ public class ServicioAsistenciaTests
 		var planilla3 = SembrarPlanilla(Guid.NewGuid(), DateTime.Today, Guid.NewGuid(), new[] { cursanteID });
 		planilla3.MarcarAusencia(cursanteID);
 
-		var inasistencias = await _servicio.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Inasistencia));
-		var ausencias = await _servicio.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Ausencia));
+		var inasistencias = await _servicio.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, nameof(TipoAsistencia.Inasistencia)));
+		var ausencias = await _servicio.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, nameof(TipoAsistencia.Ausencia)));
 
 		inasistencias.ShouldBe(2);
 		ausencias.ShouldBe(1);
@@ -408,9 +408,9 @@ public class ServicioAsistenciaTests
 		}
 
 		var enElRango = await _servicio.ContarFaltasAsync(
-			new ContarFaltasRequest(cursanteID, TipoAsistencia.Inasistencia, DateTime.Today.AddDays(-5), DateTime.Today.AddDays(-3)));
+			new ContarFaltasRequest(cursanteID, nameof(TipoAsistencia.Inasistencia), DateTime.Today.AddDays(-5), DateTime.Today.AddDays(-3)));
 		var desdeAbierto = await _servicio.ContarFaltasAsync(
-			new ContarFaltasRequest(cursanteID, TipoAsistencia.Inasistencia, Hasta: DateTime.Today.AddDays(-5)));
+			new ContarFaltasRequest(cursanteID, nameof(TipoAsistencia.Inasistencia), Hasta: DateTime.Today.AddDays(-5)));
 
 		enElRango.ShouldBe(2);
 		desdeAbierto.ShouldBe(2);
@@ -420,7 +420,7 @@ public class ServicioAsistenciaTests
 	public async Task ContarFaltasAsync_con_un_periodo_invertido_lanza_FechasInconsistentesException()
 	{
 		await Should.ThrowAsync<Domain.Shared.Exceptions.FechasInconsistentesException>(() => _servicio.ContarFaltasAsync(
-			new ContarFaltasRequest(Guid.NewGuid(), TipoAsistencia.Inasistencia, DateTime.Today, DateTime.Today.AddDays(-1))));
+			new ContarFaltasRequest(Guid.NewGuid(), nameof(TipoAsistencia.Inasistencia), DateTime.Today, DateTime.Today.AddDays(-1))));
 	}
 
 	[Fact]
@@ -429,9 +429,33 @@ public class ServicioAsistenciaTests
 		var cursanteID = Guid.NewGuid();
 		var planilla = SembrarPlanilla(Guid.NewGuid(), DateTime.Today, Guid.NewGuid(), new[] { cursanteID });
 
-		var cantidad = await _servicio.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Inasistencia));
+		var cantidad = await _servicio.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, nameof(TipoAsistencia.Inasistencia)));
 
 		cantidad.ShouldBe(0);
+	}
+
+	[Fact]
+	public async Task ContarFaltasAsync_con_un_tipo_inexistente_lanza_TipoAsistenciaInexistenteException()
+	{
+		var ex = await Should.ThrowAsync<Exception>(() => _servicio.ContarFaltasAsync(new ContarFaltasRequest(Guid.NewGuid(), "Recreo")));
+
+		ex.GetType().Name.ShouldBe("TipoAsistenciaInexistenteException");
+	}
+	#endregion
+
+	#region EsFalta
+	[Fact]
+	public async Task El_registro_marca_como_falta_la_ausencia_y_no_la_presencia()
+	{
+		var presente = Guid.NewGuid();
+		var ausente = Guid.NewGuid();
+		var planilla = SembrarPlanilla(Guid.NewGuid(), DateTime.Today, Guid.NewGuid(), new[] { presente, ausente });
+		planilla.MarcarAusencia(ausente);
+
+		var response = await _servicio.ConsultarPlanillaAsync(new ConsultarPlanillaRequest(planilla.DivisionID, planilla.Fecha));
+
+		response.Registros.Single(r => r.CursanteID == ausente).EsFalta.ShouldBeTrue();
+		response.Registros.Single(r => r.CursanteID == presente).EsFalta.ShouldBeFalse();
 	}
 	#endregion
 

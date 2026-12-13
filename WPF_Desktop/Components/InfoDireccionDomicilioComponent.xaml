@@ -4,9 +4,7 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Components"
 			 x:Name="direccionData"
 
-			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
-			 xmlns:domainDomicilios="clr-namespace:Domain.Personas.Domicilios;assembly=Domain"
-			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
@@ -17,12 +15,6 @@
 		lugar de quedar corridos entre sí.
 	-->
 	<UserControl.Resources>
-		<converters:ViviendaConverter x:Key="viviendaConverter"/>
-		<ObjectDataProvider x:Key="vivienda" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainDomicilios:Vivienda"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
 	</UserControl.Resources>
 
 	<Grid>
@@ -57,8 +49,8 @@
 							   Header="Vivienda"
 							   Style="{ StaticResource ResourceKey=Campo.Derecha }">
 			<ComboBox IsEnabled="{ Binding Path=EstaHabilitado, ElementName=direccionData }"
-					  ItemsSource="{ Binding Source={ StaticResource ResourceKey=vivienda } }"
-					  SelectedItem="{ Binding Path=Vivienda, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ElementName=direccionData, Converter={ StaticResource ResourceKey=viviendaConverter } }"
+					  ItemsSource="{ x:Static catalogos:Catalogo.Viviendas }"
+					  SelectedItem="{ Binding Path=Vivienda, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, ElementName=direccionData }"
 					  Style="{ StaticResource ResourceKey=Cmb.Dato }"/>
 		</HeaderedContentControl>
 

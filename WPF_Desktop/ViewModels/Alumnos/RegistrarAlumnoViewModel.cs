@@ -10,8 +10,6 @@ using Core.ServicioDivisiones.DTOs.Requests;
 using Core.ServicioDivisiones;
 using Core.Shared.DTOs.Personas.Requests;
 using Core.Shared.DTOs.Personas.Responses;
-using Domain.Cursos;
-using Domain.Personas;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
@@ -88,16 +86,15 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 	/// que <c>EdadEscolar</c> advierte en lugar de rechazar.
 	/// </para>
 	/// <para>
-	/// El cálculo NO vive acá: la edad la da <c>DatosPersonales.Edad(fechaNacimiento)</c> y el
-	/// veredicto <c>EdadEscolar</c>, las dos en <c>Domain</c>. Este ViewModel sólo las compone y
-	/// redacta: acá no se reimplementa ninguna regla en la presentación, ni se deriva ningún
-	/// umbral ni ninguna edad esperada.
+	/// El cálculo NO vive acá: la edad, la edad esperada, el desvío y el veredicto los da
+	/// <c>EncuadresEtarios.Evaluar</c> de <c>Core</c>, que aplica <c>EdadEscolar</c> del dominio.
+	/// Este ViewModel sólo redacta: acá no se reimplementa ninguna regla en la presentación, ni se
+	/// deriva ningún umbral ni ninguna edad esperada.
 	/// </para>
 	/// <para>
-	/// Se evalúa en la UI y no en <c>Core</c> porque los dos datos ya están en memoria —la fecha de
-	/// nacimiento se cargó en el paso 01 y el curso se elige en el paso 02— y la advertencia tiene
-	/// que aparecer al elegir, antes de confirmar. Pedirla a <c>Core</c> sería una consulta por
-	/// cada cambio de selección para responder algo que no toca la base.
+	/// Es una llamada estática y no una consulta del servicio porque los dos datos ya están en
+	/// memoria —la fecha de nacimiento se cargó en el paso 01 y el curso se elige en el paso 02— y
+	/// la advertencia tiene que aparecer al elegir, antes de confirmar, sin tocar la base.
 	/// </para>
 	/// </remarks>
 	[ObservableProperty]
@@ -128,12 +125,12 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 	/// </summary>
 	private void RecalcularEncuadre()
 	{
-		var grado = Curso?.ValorGrado;
-		var nivel = Curso?.ValorNivelEducativo;
+		var grado = Curso?.Grado;
+		var nivel = Curso?.NivelEducativo;
 		var nacimiento = InformacionPersonal?.FechaNacimiento;
 
 		// `default(DateTime)` es el estado inicial del DatePicker: todavía no se cargó la fecha.
-		if (grado is null || nivel is null || nacimiento is null || nacimiento == default(DateTime))
+		if (string.IsNullOrWhiteSpace(grado) || string.IsNullOrWhiteSpace(nivel) || nacimiento is null || nacimiento == default(DateTime))
 		{
 			EncuadreMedicion = string.Empty;
 			EncuadreDesvio = string.Empty;
@@ -141,17 +138,16 @@ internal partial class RegistrarAlumnoViewModel : ObservableValidator, IUbicacio
 			return;
 		}
 
-		var edad = DatosPersonales.Edad(nacimiento.Value);
-		var esperada = EdadEscolar.EdadEsperada(nivel.Value, grado.Value);
-		var desvio = EdadEscolar.AniosDeDesvio(edad, nivel.Value, grado.Value);
+		var encuadre = EncuadresEtarios.Evaluar(nacimiento.Value, nivel, grado);
+		var desvio = encuadre.AniosDeDesvio;
 
-		EncuadreMedicion = $"{edad} años · {Grados.Decir(grado.Value)} de {nivel.Value} espera {esperada}";
+		EncuadreMedicion = $"{encuadre.Edad} años · {Grados.Decir(grado)} de {nivel} espera {encuadre.EdadEsperada}";
 		EncuadreDesvio = desvio > 0 ? $"+{desvio}" : desvio.ToString();
 
-		EncuadreGuia = EdadEscolar.Evaluar(edad, nivel.Value, grado.Value) switch
+		EncuadreGuia = encuadre switch
 		{
-			EncuadreEtario.ConSobreedad => "Puede ser una trayectoria con repitencia o reingreso. Revisá el legajo antes de inscribir.",
-			EncuadreEtario.PorDebajoDeLaEdadEsperada => "Verificá la fecha de nacimiento: adelantar año no es una trayectoria habitual.",
+			{ ConSobreedad: true } => "Puede ser una trayectoria con repitencia o reingreso. Revisá el legajo antes de inscribir.",
+			{ PorDebajoDeLaEdadEsperada: true } => "Verificá la fecha de nacimiento: adelantar año no es una trayectoria habitual.",
 			_ => string.Empty
 		};
 	}

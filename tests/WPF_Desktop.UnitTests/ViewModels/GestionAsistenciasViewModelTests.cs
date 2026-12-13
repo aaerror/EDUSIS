@@ -125,7 +125,7 @@ public class GestionAsistenciasViewModelTests
 															TimeSpan? minutos = null,
 															string? observacion = null)
 	{
-		return new RegistroAsistenciaResponse(cursanteID, tipo, minutos, observacion);
+		return new RegistroAsistenciaResponse(cursanteID, tipo.ToString(), tipo is TipoAsistencia.Ausencia or TipoAsistencia.Inasistencia, minutos, observacion);
 	}
 
 	private static PlanillaAsistenciaResponse CrearPlanilla(Guid divisionID,

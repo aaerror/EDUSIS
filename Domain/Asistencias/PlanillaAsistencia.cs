@@ -73,6 +73,15 @@ public sealed class PlanillaAsistencia : Entity
 	}
 	#endregion
 
+	#region Conversión
+	/// <summary>
+	/// Pública porque las consultas de asistencia reciben el tipo como texto y lo necesitan tipado
+	/// antes de ir al repositorio.
+	/// </summary>
+	public static TipoAsistencia ConvertirTipo(string tipo) =>
+		Enumerados.Convertir<TipoAsistencia>(tipo, valor => new TipoAsistenciaInexistenteException(valor));
+	#endregion
+
 	#region Marcado de asistencias
 	public void MarcarPresente(Guid cursanteID)
 	{

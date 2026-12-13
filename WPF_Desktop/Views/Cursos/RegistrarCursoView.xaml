@@ -7,9 +7,7 @@
 			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
 
-			 xmlns:cursoDomain="clr-namespace:Domain.Cursos;assembly=Domain"
-			 xmlns:domainShared="clr-namespace:Domain.Shared;assembly=Domain"
-			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
@@ -21,23 +19,6 @@
 		angosto, como la búsqueda de alumnos, y la navegación sube al lado del encabezado,
 		donde está en las pantallas de gestión.
 	-->
-	<UserControl.Resources>
-		<converters:GradoConverter x:Key="gradoConverter"/>
-		<converters:NivelEducativoConverter x:Key="nivelEducativoConverter"/>
-
-		<ObjectDataProvider x:Key="grados" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="cursoDomain:Grado"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
-
-		<ObjectDataProvider x:Key="nivelEducativo" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainShared:NivelEducativo"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
-	</UserControl.Resources>
-
 	<Grid Margin="28 24">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto"/>
@@ -64,14 +45,21 @@
 						Margin="28 24"
 						MaxWidth="420">
 				<HeaderedContentControl Header="Grado" Style="{ StaticResource ResourceKey=Campo }">
-					<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=grados } }"
-							  SelectedItem="{ Binding Path=Grado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=gradoConverter } }"
-							  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
+					<!-- Los ítems son el nombre del grado ("Primero"); se muestran como "1° Año" con el conversor del tema. -->
+					<ComboBox ItemsSource="{ x:Static catalogos:Catalogo.Grados }"
+							  SelectedItem="{ Binding Path=Grado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+							  Style="{ StaticResource ResourceKey=Cmb.Campo }">
+						<ComboBox.ItemTemplate>
+							<DataTemplate>
+								<TextBlock Text="{ Binding Converter={ StaticResource ResourceKey=grado } }"/>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
 				</HeaderedContentControl>
 
 				<HeaderedContentControl Header="Nivel educativo" Style="{ StaticResource ResourceKey=Campo }">
-					<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=nivelEducativo } }"
-							  SelectedItem="{ Binding Path=NivelEducativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=nivelEducativoConverter } }"
+					<ComboBox ItemsSource="{ x:Static catalogos:Catalogo.NivelesEducativos }"
+							  SelectedItem="{ Binding Path=NivelEducativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 							  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
 				</HeaderedContentControl>
 

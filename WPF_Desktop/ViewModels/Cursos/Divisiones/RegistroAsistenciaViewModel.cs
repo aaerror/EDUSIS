@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioAsistencias.DTOs.Responses;
-using Domain.Asistencias;
 using System;
 
 namespace WPF_Desktop.ViewModels.Cursos.Divisiones;
@@ -61,10 +60,10 @@ internal partial class RegistroAsistenciaViewModel : ObservableObject
 		if (registro is not null)
 		{
 			CursanteID = registro.CursanteID;
-			Estado = registro.Tipo.ToString();
+			Estado = registro.Tipo;
 			Minutos = registro.Minutos is null ? string.Empty : $"{(int) registro.Minutos.Value.TotalMinutes} min";
 			Observacion = registro.Observacion ?? string.Empty;
-			EsFalta = registro.Tipo is TipoAsistencia.Ausencia or TipoAsistencia.Inasistencia;
+			EsFalta = registro.EsFalta;
 		}
 	}
 }

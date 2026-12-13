@@ -80,7 +80,7 @@ public class GestionCursosViewModelTests
 
 	private static CursoViewModel CrearCurso()
 	{
-		return new CursoViewModel(new CursoResponse(Guid.NewGuid(), Grado.Primero, NivelEducativo.Secundaria));
+		return new CursoViewModel(new CursoResponse(Guid.NewGuid(), nameof(Grado.Primero), nameof(NivelEducativo.Secundaria)));
 	}
 
 	/// <summary>

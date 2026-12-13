@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioDocentes.DTOs.Responses;
 using Core.ServicioDocentes;
-using Domain.Docentes.Puestos;
+using Core.Shared.Catalogos;
 using Microsoft.IdentityModel.Tokens;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -175,7 +175,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 
 	#region ActivarCommandAsync
 	private bool CanExecuteActivarCommand() =>
-		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(Enum.GetName(EstadoPuesto.Pendiente));
+		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Pendiente);
 
 	/// <summary>
 	/// Toma de posesión: pasa el puesto pendiente a activo.
@@ -240,7 +240,7 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 
 	#region EditarCommandAsync
 	private bool CanExecuteEditarCommand() =>
-		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(Enum.GetName(EstadoPuesto.Pendiente));
+		HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Pendiente);
 
 	/// <summary>
 	/// Abre el puesto elegido en el formulario de abajo. No guarda nada por su cuenta.
@@ -258,10 +258,10 @@ internal partial class GestionPuestosViewModel : ObservableObject, IUbicacion
 		switch (obj)
 		{
 			case "Revocar":
-				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(Enum.GetName(EstadoPuesto.Activo));
+				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Activo);
 
 			case "Eliminar":
-				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(Enum.GetName(EstadoPuesto.Pendiente));
+				return HabilitarListadoPuestos && PuestoDocente is not null && PuestoDocente.Estado.Equals(EstadosDePuesto.Pendiente);
 
 			default:
 				return false;

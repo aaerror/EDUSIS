@@ -4,7 +4,7 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Cursos.Divisiones"
 			 xmlns:dominio="clr-namespace:Domain.Shared;assembly=Domain"
 			 xmlns:components="clr-namespace:WPF_Desktop.Components"
-			 xmlns:domainCalificaciones="clr-namespace:Domain.Cursantes.Calificaciones;assembly=Domain"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 			 xmlns:shared="clr-namespace:WPF_Desktop.Shared"
 			 xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
 			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
@@ -42,16 +42,12 @@
 	-->
 	<UserControl.Resources>
 		<!--
-			Los tramos del ciclo lectivo. Son los NOMBRES de los miembros porque es lo que viaja en
+			Los tramos del ciclo lectivo (Catalogo.Periodos, en el combo "Período" del formulario de
+			calificación). Son los NOMBRES de los miembros porque es lo que viaja en
 			el request; el texto que se lee lo pone el converter "periodo" en la plantilla de la
 			lista. El recuperatorio no está acá: es una casilla aparte, porque es el segundo intento
 			DENTRO de un período y hay cuatro posibles en un mismo ciclo.
 		-->
-		<ObjectDataProvider x:Key="periodos" MethodName="GetNames" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainCalificaciones:Periodo"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
 
 		<!-- El número de un contador de asistencias: grande, y en cifras de ancho fijo para que los cuatro se comparen. -->
 		<Style x:Key="Contador" TargetType="{ x:Type TextBlock }" BasedOn="{ StaticResource ResourceKey=Txt.Display }">
@@ -714,7 +710,7 @@
 					<HeaderedContentControl Grid.Column="1"
 											Header="Período"
 											Style="{ StaticResource ResourceKey=Campo.Centro }">
-						<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=periodos } }"
+						<ComboBox ItemsSource="{ x:Static catalogos:Catalogo.Periodos }"
 								  SelectedItem="{ Binding Path=Calificacion.Periodo, Mode=TwoWay }"
 								  Style="{ StaticResource ResourceKey=Cmb.Campo }">
 							<ComboBox.ItemTemplate>

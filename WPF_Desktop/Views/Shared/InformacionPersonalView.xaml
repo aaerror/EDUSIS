@@ -4,7 +4,7 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Shared"
 
 			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
-			 xmlns:domainPersonas="clr-namespace:Domain.Personas;assembly=Domain"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -29,11 +29,6 @@
 		campo pide textualmente lo contrario: qué se espera acá, no una repetición del rótulo.
 	-->
 	<UserControl.Resources>
-		<ObjectDataProvider x:Key="sexos" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainPersonas:Sexo"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
 	</UserControl.Resources>
 
 	<GroupBox Header="INFORMACIÓN PERSONAL" Style="{ StaticResource ResourceKey=Seccion }">
@@ -94,7 +89,7 @@
 			<HeaderedContentControl Grid.Column="0" Grid.Row="2"
 									Header="Sexo"
 									Style="{ StaticResource ResourceKey=Campo.Izquierda }">
-				<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=sexos } }"
+				<ComboBox ItemsSource="{ x:Static catalogos:Catalogo.Sexos }"
 						  SelectedItem="{ Binding Path=Sexo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
 						  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
 			</HeaderedContentControl>

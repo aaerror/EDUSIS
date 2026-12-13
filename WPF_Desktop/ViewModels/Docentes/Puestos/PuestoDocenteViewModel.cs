@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioDocentes.DTOs.Responses;
-using Domain.Docentes.Puestos;
+using Core.Shared.Catalogos;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System;
 using WPF_Desktop.Validations;
@@ -14,14 +15,14 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 
 	// Los mensajes por omisión de DataAnnotations están en inglés y ahora se leen debajo del
 	// campo, no en un ToolTip. Cada regla dice en español qué falta.
+	// Sin EnumDataType: estado y posición salen de los catálogos de Core en un combo, así que no
+	// admiten un valor fuera de la lista, y la pertenencia la valida el dominio al guardar.
 	[Required(ErrorMessage = "Se debe indicar el estado del puesto.")]
-	[EnumDataType(typeof(EstadoPuesto), ErrorMessage = "El estado del puesto no es uno de los admitidos.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _estado = string.Empty;
 
 	[Required(ErrorMessage = "Se debe elegir la posición del docente.")]
-	[EnumDataType(typeof(Posicion), ErrorMessage = "La posición no es una de las admitidas.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _posicion = string.Empty;
@@ -43,7 +44,7 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 
 	public PuestoDocenteViewModel()
 	{
-		Estado = nameof(EstadoPuesto.Pendiente);
+		Estado = EstadosDePuesto.Pendiente;
 		FechaInicio = DateTime.Today;
 	}
 
@@ -113,7 +114,7 @@ internal partial class PuestoDocenteViewModel : ObservableValidator
 	/// <summary>
 	/// Estados con los que puede nacer un puesto: el dominio rechaza cualquier otro en el alta.
 	/// </summary>
-	public string[] EstadosDeAlta { get; } = { nameof(EstadoPuesto.Pendiente), nameof(EstadoPuesto.Activo) };
+	public IReadOnlyList<string> EstadosDeAlta { get; } = EstadosDePuesto.DeAlta;
 
 	/// <summary>
 	/// El estado sólo se elige en el alta: un puesto existente cambia de estado con Activar o Revocar.

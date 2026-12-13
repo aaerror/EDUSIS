@@ -3,8 +3,7 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Docentes.Licencias"
 			 xmlns:dominio="clr-namespace:Domain.Shared;assembly=Domain"
-			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
-			 xmlns:domainLicencias="clr-namespace:Domain.Licencias;assembly=Domain"
+			 xmlns:licencias="clr-namespace:Core.ServicioLicencias;assembly=Core"
 			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
@@ -34,16 +33,6 @@
 		fecha de fin", repitiendo la casilla—, así que los dos se ocultan juntos y la fila queda
 		con la fecha de inicio sola, sin un hueco en el medio.
 	-->
-	<UserControl.Resources>
-		<converters:DenominacionDeArticuloConverter x:Key="denominacion"/>
-
-		<ObjectDataProvider x:Key="articulos" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainLicencias:Articulo"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
-	</UserControl.Resources>
-
 	<Grid>
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="*"/>
@@ -67,16 +56,12 @@
 		<HeaderedContentControl Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1"
 								Header="Artículo"
 								Style="{ StaticResource ResourceKey=Campo.Izquierda }">
-			<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=articulos } }"
-					  SelectedItem="{ Binding Path=Articulo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
+			<ComboBox ItemsSource="{ x:Static licencias:ArticulosDeLicencia.Todos }"
+					  DisplayMemberPath="Denominacion"
+					  SelectedValuePath="Articulo"
+					  SelectedValue="{ Binding Path=Articulo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"
 					  Style="{ StaticResource ResourceKey=Cmb.Campo }"
-					  Tag="Elegí el artículo de la licencia">
-				<ComboBox.ItemTemplate>
-					<DataTemplate>
-						<TextBlock Text="{ Binding Converter={ StaticResource ResourceKey=denominacion } }"/>
-					</DataTemplate>
-				</ComboBox.ItemTemplate>
-			</ComboBox>
+					  Tag="Elegí el artículo de la licencia"/>
 		</HeaderedContentControl>
 
 		<!--

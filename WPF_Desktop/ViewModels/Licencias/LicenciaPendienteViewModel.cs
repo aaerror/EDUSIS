@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioLicencias.DTOs.Responses;
-using Domain.Licencias;
+using Core.ServicioLicencias;
 using System;
 
 namespace WPF_Desktop.ViewModels.Licencias;
@@ -26,13 +26,13 @@ internal sealed class LicenciaPendienteViewModel : ObservableObject
 
 	public LicenciaPendienteViewModel(LicenciaPendienteResponse response)
 	{
-		var plazo = PlazoLegal.De(response.Articulo);
+		var articulo = ArticulosDeLicencia.De(response.Articulo);
 
 		LicenciaID = response.LicenciaID;
 		DocenteID = response.DocenteID;
 		Docente = response.Docente;
-		Denominacion = plazo.Denominacion;
-		ResolucionAcademica = plazo.ResolucionAcademica;
+		Denominacion = articulo?.Denominacion ?? response.Articulo;
+		ResolucionAcademica = articulo?.ResolucionAcademica ?? false;
 		Dias = response.Dias;
 		FechaInicio = response.FechaInicio;
 		FechaFin = response.FechaFin;

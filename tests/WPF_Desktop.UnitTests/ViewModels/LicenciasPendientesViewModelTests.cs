@@ -56,7 +56,7 @@ public class LicenciasPendientesViewModelTests
 					.Returns(Task.FromResult<IReadOnlyCollection<LicenciaPendienteResponse>>(pendientes.ToList()));
 	}
 
-	private static LicenciaPendienteResponse CrearPendiente(Articulo articulo = Articulo.AccidenteDeTrabajo, string? observacion = "Certificado presentado") =>
+	private static LicenciaPendienteResponse CrearPendiente(string articulo = nameof(Articulo.AccidenteDeTrabajo), string? observacion = "Certificado presentado") =>
 		new(Guid.NewGuid(), Guid.NewGuid(), "Soto, Ana", articulo, 3, DateTime.Today, DateTime.Today.AddDays(2), observacion);
 
 	/// <summary>
@@ -143,7 +143,7 @@ public class LicenciasPendientesViewModelTests
 	public async Task Cargar_trae_las_pendientes_con_la_denominacion_del_articulo()
 	{
 		var contexto = new Contexto();
-		contexto.Devolver(CrearPendiente(Articulo.MatrimonioPropio));
+		contexto.Devolver(CrearPendiente(nameof(Articulo.MatrimonioPropio)));
 
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 
@@ -168,7 +168,7 @@ public class LicenciasPendientesViewModelTests
 	public async Task Con_ResolverLicencias_una_academica_no_se_puede_decidir()
 	{
 		var contexto = new Contexto(Permiso.ResolverLicencias);
-		contexto.Devolver(CrearPendiente(Articulo.Examen));
+		contexto.Devolver(CrearPendiente(nameof(Articulo.Examen)));
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 
 		contexto.ViewModel.Seleccionada = contexto.ViewModel.Pendientes.Single();

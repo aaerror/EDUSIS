@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Core.ServicioDocentes.DTOs.Requests;
 using Core.ServicioLicencias.DTOs.Requests;
 using Core.ServicioLicencias;
-using Domain.Licencias;
 using Domain.Shared;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -301,9 +300,9 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		switch (obj)
 		{
 			case "Aprobar":
-				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.Estado.Equals(Enum.GetName(Estado.Pendiente));
+				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
 			case "Rechazar":
-				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.Estado.Equals(Enum.GetName(Estado.Pendiente));
+				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
 			case "Finalizar":
 				return MostrarLicenciaEnCurso;
 			case "Prorrogar":
@@ -317,7 +316,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 			case "Nueva":
 				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarUpsert && HabilitarRegistro && SolicitudCompleta();
 			case "Eliminar":
-				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(Enum.GetName(Estado.Pendiente));
+				return _sesion.TienePermiso(Permiso.GestionarDocentes) && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
 			default:
 				return false;
 		}
@@ -447,7 +446,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				{
 					var request = new ModificarLicenciaRequest(DocenteID: _docenteID,
 															   LicenciaID: LicenciaSeleccionada.LicenciaID,
-															   Articulo: LicenciaSeleccionada.Articulo.ToString(),
+															   Articulo: LicenciaSeleccionada.Articulo ?? string.Empty,
 															   Dias: LicenciaSeleccionada.Dias,
 															   FechaInicio: LicenciaSeleccionada.FechaInicio,
 															   Observacion: LicenciaSeleccionada.Observacion);
@@ -470,7 +469,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				try
 				{
 					var request = new NuevaSolicitudLicenciaRequest(DocenteID: _docenteID,
-																	Articulo: LicenciaSeleccionada.Articulo.ToString(),
+																	Articulo: LicenciaSeleccionada.Articulo ?? string.Empty,
 																	FechaInicio: LicenciaSeleccionada.FechaInicio,
 																	Dias: LicenciaSeleccionada.Dias,
 																	Observacion: LicenciaSeleccionada.Observacion);
@@ -570,7 +569,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		switch (obj)
 		{
 			case "Editar":
-				return HabilitarDetalleLicencias && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(Enum.GetName(Estado.Pendiente));
+				return HabilitarDetalleLicencias && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
 			default:
 				return false;
 		}

@@ -46,6 +46,22 @@ public class ServicioCursoTests
 		cursos.Count.ShouldBe(2);
 	}
 
+	/// <remarks>
+	/// El response lleva el nombre del grado: ordenarlo como texto pondría "Cuarto" antes que
+	/// "Primero". El orden sale del enumerado, antes de proyectar.
+	/// </remarks>
+	[Fact]
+	public async Task ListarCursosAsync_ordena_por_grado_y_no_por_el_texto_del_nombre()
+	{
+		SembrarCurso(grado: "Cuarto");
+		SembrarCurso(grado: "Primero");
+		SembrarCurso(grado: "Segundo");
+
+		var cursos = await _servicio.ListarCursosAsync();
+
+		cursos.Select(x => x.Grado).ShouldBe(new[] { "Primero", "Segundo", "Cuarto" });
+	}
+
 	[Fact]
 	public async Task ListarCursosAsync_sin_cursos_devuelve_una_coleccion_vacia()
 	{

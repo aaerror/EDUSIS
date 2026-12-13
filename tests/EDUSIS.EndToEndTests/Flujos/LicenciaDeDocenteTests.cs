@@ -45,7 +45,7 @@ public sealed class LicenciaDeDocenteTests : BaseE2E
 
 		var licencia = licencias.ShouldHaveSingleItem();
 		licencia.DocenteID.ShouldBe(docente.Id);
-		licencia.Articulo.ShouldBe(Articulo.AccidenteDeTrabajo);
+		licencia.Articulo.ShouldBe(nameof(Articulo.AccidenteDeTrabajo));
 		licencia.Estado.ShouldBe("Pendiente");
 		licencia.FechaInicio.Date.ShouldBe(DateTime.Today);
 		licencia.Observacion.ShouldBe("gripe");

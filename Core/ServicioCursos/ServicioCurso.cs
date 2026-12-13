@@ -31,14 +31,16 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		{
 			var cursos = await _unitOfWork.Cursos.BuscarTodosAsync();
 
+			// Se ordena por el enumerado ANTES de proyectar: el response lleva el nombre y ordenar
+			// texto pondría "Cuarto" antes que "Primero".
 			return cursos
+				.OrderBy(x => x.Grado)
+				.ThenBy(x => x.NivelEducativo)
 				.Select(x =>
 					new CursoResponse(
 						CursoID: x.Id,
-						Grado: x.Grado,
-						NivelEducativo: x.NivelEducativo))
-				.OrderBy(x => x.Grado)
-				.ThenBy(x => x.NivelEducativo)
+						Grado: x.Grado.ToString(),
+						NivelEducativo: x.NivelEducativo.ToString()))
 				.ToList()
 				.AsReadOnly();
 		}

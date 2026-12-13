@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Core.ServicioLicencias;
 using Core.ServicioLicencias.DTOs.Responses;
-using Domain.Licencias;
 using System.ComponentModel.DataAnnotations;
 using System;
 
@@ -17,8 +17,8 @@ internal partial class LicenciaViewModel : ObservableValidator
 
 	// Igual que en el puesto: sin ErrorMessage el motivo sale en inglés, y ahora se lee debajo
 	// del campo.
-	// El enumerado y no su nombre: el combo lo enlaza sin conversor y el plazo legal se consulta
-	// sin volver a parsear texto. Nulo mientras no se eligió.
+	// El nombre del artículo, que es lo que viaja en los requests; su plazo legal lo da
+	// ArticulosDeLicencia. El combo lo elige por SelectedValuePath. Nulo mientras no se eligió.
 	[Required(ErrorMessage = "Se debe elegir el artículo de la licencia.")]
 	[NotifyDataErrorInfo]
 	[NotifyPropertyChangedFor(nameof(Denominacion))]
@@ -27,10 +27,11 @@ internal partial class LicenciaViewModel : ObservableValidator
 	[NotifyPropertyChangedFor(nameof(TieneDiasFijos))]
 	[NotifyPropertyChangedFor(nameof(ResolucionAcademica))]
 	[ObservableProperty]
-	private Articulo? _articulo;
+	private string? _articulo;
 
+	// Sin EnumDataType: el estado no lo carga el usuario (lo decide el circuito de aprobación) y
+	// el que llega del response lo validó el dominio.
 	[Required(ErrorMessage = "Se debe indicar el estado de la licencia.")]
-	[EnumDataType(typeof(Estado), ErrorMessage = "El estado no es uno de los admitidos.")]
 	[NotifyDataErrorInfo]
 	[NotifyPropertyChangedFor(nameof(EtiquetaEstado))]
 	[NotifyPropertyChangedFor(nameof(EstaAprobada))]
@@ -104,8 +105,8 @@ internal partial class LicenciaViewModel : ObservableValidator
 
 
 	#region Plazo legal
-	private PlazoLegal? Plazo =>
-		Articulo is null ? null : PlazoLegal.De(Articulo.Value);
+	private ArticuloDeLicenciaResponse? Plazo =>
+		ArticulosDeLicencia.De(Articulo);
 
 	/// <summary>Nombre legal del artículo, para el listado y los diálogos.</summary>
 	public string Denominacion =>
@@ -115,8 +116,8 @@ internal partial class LicenciaViewModel : ObservableValidator
 	public string ReferenciaLegal => Plazo switch
 	{
 		null => string.Empty,
-		{ Tipo: TipoDePlazo.Fijo } p => $"{p.Norma} · {p.Dias} días corridos",
-		{ Tipo: TipoDePlazo.Maximo } p => $"{p.Norma} · hasta {p.Dias} días corridos",
+		{ PlazoFijo: true } p => $"{p.Norma} · {p.Dias} {p.Unidad}",
+		{ PlazoMaximo: true } p => $"{p.Norma} · hasta {p.Dias} {p.Unidad}",
 		var p => $"{p.Norma} · sin plazo fijo"
 	};
 
@@ -124,7 +125,7 @@ internal partial class LicenciaViewModel : ObservableValidator
 		Plazo?.AdmiteIndefinida ?? false;
 
 	public bool TieneDiasFijos =>
-		Plazo?.Tipo == TipoDePlazo.Fijo;
+		Plazo?.PlazoFijo ?? false;
 
 	/// <summary>Si la decide sólo Secretaría Académica (exámenes, estudio encomendado, otras causas).</summary>
 	public bool ResolucionAcademica =>
@@ -132,7 +133,7 @@ internal partial class LicenciaViewModel : ObservableValidator
 
 	// Al elegir el artículo se ajusta lo que la norma ya decide: los días de un plazo fijo y la
 	// fecha de fin de uno que no admite quedar indefinido. El dominio igual lo valida al guardar.
-	partial void OnArticuloChanged(Articulo? value)
+	partial void OnArticuloChanged(string? value)
 	{
 		if (Plazo is not { } plazo)
 		{
@@ -144,10 +145,13 @@ internal partial class LicenciaViewModel : ObservableValidator
 			EsIndefinida = false;
 		}
 
-		if (plazo.Tipo == TipoDePlazo.Fijo)
+		if (plazo.PlazoFijo)
 		{
 			Dias = plazo.Dias;
 		}
+
+		// El artículo puede cambiar el cómputo (corridos o hábiles) con los mismos días.
+		RecalcularFechaFin();
 	}
 	#endregion
 
@@ -163,19 +167,25 @@ internal partial class LicenciaViewModel : ObservableValidator
 
 	/// <summary>Aprobada y sin finalizar, vencida o no: admite reintegro, prórroga y cambio de duración.</summary>
 	public bool EstaAprobada =>
-		Estado.Equals(Enum.GetName(Domain.Licencias.Estado.Activa));
+		Estado.Equals(EstadosDeLicencia.Activa);
 	#endregion
 
 	partial void OnEsIndefinidaChanged(bool value) =>
 		Dias = value ? 0 : 1;
 
-	// La fecha de fin es el último día de licencia: inicio + días − 1, la misma cuenta que el
-	// dominio. Una licencia de un día empieza y termina el mismo día.
 	partial void OnDiasChanged(int value) =>
-		FechaFin = Dias > 0 ? FechaInicio.AddDays(value - 1) : null;
+		RecalcularFechaFin();
 
 	// NotifyPropertyChangedFor(FechaFin) sólo avisa; no recalcula. Sin esto, mover la fecha de
 	// inicio dejaba a la vista la fecha de fin calculada con la anterior.
 	partial void OnFechaInicioChanged(DateTime value) =>
-		FechaFin = Dias > 0 ? value.AddDays(Dias - 1) : null;
+		RecalcularFechaFin();
+
+	// La fecha de fin es el último día de licencia y la calcula el plazo del artículo, la misma
+	// cuenta que el dominio: inicio + días − 1 en días corridos, saltando fines de semana en
+	// hábiles. Sin artículo elegido se muestra en días corridos.
+	private void RecalcularFechaFin() =>
+		FechaFin = Dias > 0
+			? ArticulosDeLicencia.UltimoDia(Articulo, FechaInicio, Dias)
+			: null;
 }

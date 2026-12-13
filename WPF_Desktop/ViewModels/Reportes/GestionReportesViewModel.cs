@@ -9,7 +9,6 @@ using Core.ServicioDivisiones.DTOs.Requests;
 using Core.ServicioReportes;
 using Core.ServicioReportes.DTOs.Requests;
 using Core.Shared.Documentos;
-using Domain.Cursos;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;

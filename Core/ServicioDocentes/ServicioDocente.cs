@@ -133,7 +133,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 				.Select(x => new LicenciaResponse(
 					LicenciaID: x.Id,
 					DocenteID: x.DocenteID,
-					Articulo: x.Articulo,
+					Articulo: x.Articulo.ToString(),
 					Estado: x.Estado.ToString(),
 					Dias: x.Dias,
 					FechaInicio: x.Periodo.FechaInicio.Date,

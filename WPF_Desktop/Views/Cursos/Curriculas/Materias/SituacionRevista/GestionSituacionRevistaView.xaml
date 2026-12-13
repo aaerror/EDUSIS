@@ -38,7 +38,6 @@
 		MostrarError.
 	-->
 	<UserControl.Resources>
-		<converters:CargoConverter x:Key="cargoConverter"/>
 	</UserControl.Resources>
 
 
@@ -224,7 +223,7 @@
 						  d:ItemsSource="{ d:SampleData ItemCount=4 }">
 					<DataGrid.Columns>
 						<!-- El orden de estas columnas lo fija la guarda estática W6. -->
-						<DataGridTextColumn Binding="{ Binding Path=Cargo, FallbackValue='Sin datos', TargetNullValue='Sin datos', Converter={ StaticResource ResourceKey=cargoConverter } }"
+						<DataGridTextColumn Binding="{ Binding Path=Cargo, FallbackValue='Sin datos', TargetNullValue='Sin datos' }"
 											ElementStyle="{ StaticResource ResourceKey=Celda.Texto }"
 											Header="CARGO"
 											MinWidth="90"

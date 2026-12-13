@@ -1,4 +1,4 @@
-using Domain.Docentes.Puestos;
+using Core.Shared.Catalogos;
 using System.ComponentModel.DataAnnotations;
 using System;
 
@@ -30,12 +30,12 @@ internal class FechaInicioSegunEstado : ValidationAttribute
 		var instancia = validationContext.ObjectInstance;
 		var estado = instancia?.GetType().GetProperty(PropiedadEstado)?.GetValue(instancia) as string;
 
-		if (estado == nameof(EstadoPuesto.Activo) && fecha.Date > DateTime.Today)
+		if (estado == EstadosDePuesto.Activo && fecha.Date > DateTime.Today)
 		{
 			return new ValidationResult("Un puesto activo ya está en ejercicio: su inicio no puede ser posterior a hoy.");
 		}
 
-		if (estado != nameof(EstadoPuesto.Activo) && fecha.Date < DateTime.Today)
+		if (estado != EstadosDePuesto.Activo && fecha.Date < DateTime.Today)
 		{
 			return new ValidationResult("Un puesto pendiente no puede comenzar antes de hoy. Si el docente ya ejerce el cargo, el estado debe ser Activo.");
 		}

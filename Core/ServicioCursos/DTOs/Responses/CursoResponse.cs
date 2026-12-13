@@ -1,6 +1,4 @@
-using Domain.Cursos;
-using Domain.Shared;
-
 namespace Core.ServicioCursos.DTOs.Responses;
 
-public record CursoResponse(Guid CursoID, Grado Grado, NivelEducativo NivelEducativo);
+/// <summary>Un curso con el nombre de su grado y de su nivel; su texto legible lo da <c>Catalogo.DescribirGrado</c>.</summary>
+public record CursoResponse(Guid CursoID, string Grado, string NivelEducativo);

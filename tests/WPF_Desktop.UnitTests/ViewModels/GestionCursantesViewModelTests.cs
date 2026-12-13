@@ -109,7 +109,7 @@ public class GestionCursantesViewModelTests
 		/// <summary>El conteo que devuelve el servicio para un tipo de asistencia.</summary>
 		public void DevolverConteo(TipoAsistencia tipo, int cantidad)
 		{
-			ServicioAsistencia.ContarFaltasAsync(Arg.Is<ContarFaltasRequest>(r => r.Tipo == tipo))
+			ServicioAsistencia.ContarFaltasAsync(Arg.Is<ContarFaltasRequest>(r => r.Tipo == tipo.ToString()))
 							  .Returns(Task.FromResult(cantidad));
 		}
 
@@ -402,7 +402,12 @@ public class GestionCursantesViewModelTests
 
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public async Task Un_ciclo_con_formato_invalido_lo_informa_el_dominio_y_la_UI_solo_lo_muestra_como_advertencia()
+	/// <remarks>
+	/// Antes se atrapaba <c>CicloLectivoInvalidoException</c> por tipo para mostrarla como
+	/// advertencia; eso exigía que la UI referenciara <c>Domain</c>. Ahora el mensaje del dominio
+	/// llega intacto por el camino general de errores.
+	/// </remarks>
+	public async Task Un_ciclo_con_formato_invalido_lo_informa_el_dominio_y_la_UI_muestra_su_mensaje()
 	{
 		var contexto = new Contexto();
 		contexto.ServicioCursante.ListarCursantesAsync(Arg.Any<BuscarListadoRequest>())
@@ -411,8 +416,7 @@ public class GestionCursantesViewModelTests
 
 		await contexto.ViewModel.BuscarCommandAsync.ExecuteAsync(null);
 
-		contexto.Dialogos.Advertencias.Single().Mensaje.ShouldBe(new CicloLectivoInvalidoException("abc").Message);
-		contexto.Dialogos.Errores.ShouldBeEmpty();
+		contexto.Dialogos.Errores.Single().Mensaje.ShouldBe(new CicloLectivoInvalidoException("abc").Message);
 	}
 
 	[Fact]
@@ -1060,7 +1064,7 @@ public class GestionCursantesViewModelTests
 		contexto.ViewModel.Ausencias.ShouldBe(6);
 		contexto.ViewModel.Inasistencias.ShouldBe(3);
 		contexto.ViewModel.Tardanzas.ShouldBe(4);
-		_ = contexto.ServicioAsistencia.Received(1).ContarFaltasAsync(new ContarFaltasRequest(cursante.CursanteID, TipoAsistencia.Presente));
+		_ = contexto.ServicioAsistencia.Received(1).ContarFaltasAsync(new ContarFaltasRequest(cursante.CursanteID, nameof(TipoAsistencia.Presente)));
 	}
 
 	/// <summary>
@@ -1082,7 +1086,7 @@ public class GestionCursantesViewModelTests
 
 		foreach (var tipo in new[] { TipoAsistencia.Presente, TipoAsistencia.Ausencia, TipoAsistencia.Inasistencia, TipoAsistencia.Tardanza })
 		{
-			_ = contexto.ServicioAsistencia.Received(1).ContarFaltasAsync(new ContarFaltasRequest(cursante.CursanteID, tipo, desde, hasta));
+			_ = contexto.ServicioAsistencia.Received(1).ContarFaltasAsync(new ContarFaltasRequest(cursante.CursanteID, tipo.ToString(), desde, hasta));
 		}
 	}
 

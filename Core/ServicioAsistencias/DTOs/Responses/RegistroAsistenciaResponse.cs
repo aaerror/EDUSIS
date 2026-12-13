@@ -1,5 +1,5 @@
-using Domain.Asistencias;
-
 namespace Core.ServicioAsistencias.DTOs.Responses;
 
-public record RegistroAsistenciaResponse(Guid CursanteID, TipoAsistencia Tipo, TimeSpan? Minutos, string? Observacion);
+/// <param name="Tipo">Nombre del tipo de asistencia (<see cref="TiposDeAsistencia"/>).</param>
+/// <param name="EsFalta">Si el registro cuenta como falta del alumno: ausencia o inasistencia.</param>
+public record RegistroAsistenciaResponse(Guid CursanteID, string Tipo, bool EsFalta, TimeSpan? Minutos, string? Observacion);

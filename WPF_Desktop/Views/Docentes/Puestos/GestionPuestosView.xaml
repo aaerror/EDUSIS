@@ -27,7 +27,6 @@
 		El conversor de la columna "¿Es eventual?" decía "Si" sin tilde.
 	-->
 	<UserControl.Resources>
-		<converters:PosicionConverter x:Key="posicionConverter"/>
 		<local:BooleanToStringConverter x:Key="siNoConverter" TrueValue="Sí" FalseValue="No"/>
 	</UserControl.Resources>
 
@@ -129,7 +128,7 @@
 						  Style="{ StaticResource ResourceKey=Grilla }"
 						  Tag="Este docente todavía no tiene puestos. Empezá con &#x201C;Agregar puesto&#x201D;.">
 					<DataGrid.Columns>
-						<DataGridTextColumn Binding="{ Binding Path=Posicion, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=posicionConverter } }"
+						<DataGridTextColumn Binding="{ Binding Path=Posicion, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 											Header="POSICIÓN"
 											Width="2*"/>
 						<DataGridTextColumn Binding="{ Binding Path=EsEventual, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=siNoConverter } }"

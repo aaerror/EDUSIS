@@ -3,9 +3,7 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Docentes.Puestos"
 
-			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
-			 xmlns:domain="clr-namespace:Domain.Docentes.Puestos;assembly=Domain"
-			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
@@ -19,13 +17,6 @@
 	-->
 	<UserControl.Resources>
 		<BooleanToVisibilityConverter x:Key="booleanToVisibility"/>
-		<converters:PosicionConverter x:Key="posicionConverter"/>
-
-		<ObjectDataProvider x:Key="posiciones" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domain:Posicion"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
 	</UserControl.Resources>
 
 	<GroupBox Header="PUESTO DOCENTE" Style="{ StaticResource ResourceKey=Seccion }">
@@ -43,8 +34,8 @@
 			<HeaderedContentControl Grid.Column="0" Grid.Row="0"
 								   Header="Posición"
 								   Style="{ StaticResource ResourceKey=Campo.Izquierda }">
-				<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=posiciones } }"
-						  SelectedValue="{ Binding Path=Posicion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={ StaticResource ResourceKey=posicionConverter } }"
+				<ComboBox ItemsSource="{ x:Static catalogos:Catalogo.Posiciones }"
+						  SelectedValue="{ Binding Path=Posicion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 						  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
 			</HeaderedContentControl>
 

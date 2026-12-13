@@ -4,9 +4,7 @@
 			 xmlns:local="clr-namespace:WPF_Desktop.Components"
 			 x:Name="personaData"
 
-			 xmlns:converters="clr-namespace:WPF_Desktop.Shared.Converters"
-			 xmlns:domainPersonas="clr-namespace:Domain.Personas;assembly=Domain"
-			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 mc:Ignorable="d"
@@ -25,12 +23,6 @@
 		cajas quedan juntas en un renglón, no salteadas entre datos fijos.
 	-->
 	<UserControl.Resources>
-		<converters:SexoConverter x:Key="sexoConverter"/>
-		<ObjectDataProvider x:Key="sexos" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainPersonas:Sexo"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
 	</UserControl.Resources>
 
 	<Grid>
@@ -65,8 +57,8 @@
 							   Header="Sexo"
 							   Style="{ StaticResource ResourceKey=Campo.Derecha }">
 			<ComboBox IsEnabled="{ Binding Path=EstaHabilitado, ElementName=personaData }"
-					  ItemsSource="{ Binding Source={ StaticResource ResourceKey=sexos } }"
-					  SelectedItem="{ Binding Path=Sexo, ElementName=personaData, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True, Converter={ StaticResource ResourceKey=sexoConverter } }"
+					  ItemsSource="{ x:Static catalogos:Catalogo.Sexos }"
+					  SelectedItem="{ Binding Path=Sexo, ElementName=personaData, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True }"
 					  Style="{ StaticResource ResourceKey=Cmb.Dato }"/>
 		</HeaderedContentControl>
 		<!--#endregion-->

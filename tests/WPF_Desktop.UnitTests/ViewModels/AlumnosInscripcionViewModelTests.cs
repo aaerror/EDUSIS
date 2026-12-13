@@ -56,8 +56,8 @@ public class AlumnosInscripcionViewModelTests
 		public NavegacionFalsa<GestionAlumnosViewModel> NavegarAAlumnos { get; } = new();
 
 		public Guid AlumnoID { get; } = Guid.NewGuid();
-		public CursoResponse Primero { get; } = new(Guid.NewGuid(), Grado.Primero, NivelEducativo.Secundaria);
-		public CursoResponse Segundo { get; } = new(Guid.NewGuid(), Grado.Segundo, NivelEducativo.Secundaria);
+		public CursoResponse Primero { get; } = new(Guid.NewGuid(), nameof(Grado.Primero), nameof(NivelEducativo.Secundaria));
+		public CursoResponse Segundo { get; } = new(Guid.NewGuid(), nameof(Grado.Segundo), nameof(NivelEducativo.Secundaria));
 		public DivisionResponse DivisionA { get; } = new(Guid.NewGuid(), "A", null, null, 0);
 		public DivisionResponse DivisionB { get; } = new(Guid.NewGuid(), "B", null, null, 0);
 

@@ -280,7 +280,9 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 				_ = RangoFechas.Create(request.Desde.Value, request.Hasta.Value);
 			}
 
-			return await _unitOfWork.PlanillasAsistencia.ContarPorTipoAsync(request.CursanteID, request.Tipo, request.Desde, request.Hasta);
+			var tipo = PlanillaAsistencia.ConvertirTipo(request.Tipo);
+
+			return await _unitOfWork.PlanillasAsistencia.ContarPorTipoAsync(request.CursanteID, tipo, request.Desde, request.Hasta);
 		}
 		catch (Exception ex)
 		{
@@ -447,7 +449,8 @@ internal class ServicioAsistencia : IServicio, IServicioAsistencia
 			Registros: planilla.Registros
 				.Select(r => new RegistroAsistenciaResponse(
 					CursanteID: r.CursanteID,
-					Tipo: r.Tipo,
+					Tipo: r.Tipo.ToString(),
+					EsFalta: TiposDeAsistencia.EsFalta(r.Tipo),
 					Minutos: r.Minutos,
 					Observacion: r.Observacion))
 				.ToList(),

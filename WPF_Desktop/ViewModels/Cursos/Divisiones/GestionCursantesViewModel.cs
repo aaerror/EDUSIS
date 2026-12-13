@@ -20,9 +20,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using System;
-using Domain.Cursantes.Calificaciones;
-using Domain.Cursantes.Exceptions;
-using Domain.Asistencias;
+using Core.Shared.Catalogos;
 using WPF_Desktop.Navigation;
 using WPF_Desktop.Shared;
 using WPF_Desktop.Store;
@@ -35,7 +33,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 	private readonly ISesionActual _sesion;
 
 	// El tramo con el que se abre el formulario: el ciclo arranca por el primer cuatrimestre.
-	private const string PERIODO_POR_DEFECTO = nameof(Periodo.PrimerCuatrimestre);
+	private const string PERIODO_POR_DEFECTO = PeriodosDeCalificacion.PrimerCuatrimestre;
 
 	#region Vistas del alumno
 	/// <remarks>
@@ -435,11 +433,8 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 			Cursantes = new ObservableCollection<CursanteViewModel>(listado.Select(x => new CursanteViewModel(x)));
 			Cursante = null;
 		}
-		catch (CicloLectivoInvalidoException ex)
-		{
-			// El formato del ciclo lectivo lo valida el dominio; la UI sólo informa.
-			_dialogService.MostrarAdvertencia(ex.Message, "Ciclo lectivo inválido");
-		}
+		// El formato del ciclo lectivo lo valida el dominio y su mensaje llega tal cual por acá: la UI
+		// no atrapa excepciones de Domain por tipo, porque no lo referencia.
 		catch (Exception ex)
 		{
 			_dialogService.MostrarError(ex.Message, "Error al buscar el listado");
@@ -630,10 +625,10 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 			var desde = AsistenciasDesde;
 			var hasta = AsistenciasHasta;
 
-			Presentes = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Presente, desde, hasta));
-			Ausencias = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Ausencia, desde, hasta));
-			Inasistencias = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Inasistencia, desde, hasta));
-			Tardanzas = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TipoAsistencia.Tardanza, desde, hasta));
+			Presentes = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TiposDeAsistencia.Presente, desde, hasta));
+			Ausencias = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TiposDeAsistencia.Ausencia, desde, hasta));
+			Inasistencias = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TiposDeAsistencia.Inasistencia, desde, hasta));
+			Tardanzas = await _servicioAsistencia.ContarFaltasAsync(new ContarFaltasRequest(cursanteID, TiposDeAsistencia.Tardanza, desde, hasta));
 		}
 		catch (Exception ex)
 		{

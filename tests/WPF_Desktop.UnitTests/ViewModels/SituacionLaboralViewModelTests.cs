@@ -23,7 +23,7 @@ public class SituacionLaboralViewModelTests
 	private static ResumenDocenteResponse Resumen(CuentaDelDocenteResponse? cuenta = null, params DesignacionDelDocenteResponse[] designaciones) =>
 		new(DocenteID: Guid.NewGuid(), Legajo: "123456", Activo: true,
 			Puestos: new[] { new PuestoResponse(Guid.NewGuid(), "Activo", "Profesor", false, new DateTime(2025, 3, 1), null, true) },
-			Licencias: new[] { new LicenciaResponse(Guid.NewGuid(), Guid.NewGuid(), Articulo.AccidenteDeTrabajo, "Pendiente", 0, DateTime.Today, null, null) },
+			Licencias: new[] { new LicenciaResponse(Guid.NewGuid(), Guid.NewGuid(), nameof(Articulo.AccidenteDeTrabajo), "Pendiente", 0, DateTime.Today, null, null) },
 			Designaciones: designaciones,
 			Cuenta: cuenta);
 

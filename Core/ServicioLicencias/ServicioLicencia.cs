@@ -36,7 +36,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 				new LicenciaResponse(
 					LicenciaID: x.Id,
 					DocenteID: x.DocenteID,
-					Articulo: x.Articulo,
+					Articulo: x.Articulo.ToString(),
 					Estado: x.Estado.ToString(),
 					Dias: x.Dias,
 					FechaInicio: x.Periodo.FechaInicio.Date,
@@ -72,7 +72,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 					LicenciaID: x.Id,
 					DocenteID: x.DocenteID,
 					Docente: nombres.TryGetValue(x.DocenteID, out var nombre) ? nombre : string.Empty,
-					Articulo: x.Articulo,
+					Articulo: x.Articulo.ToString(),
 					Dias: x.Dias,
 					FechaInicio: x.Periodo.FechaInicio.Date,
 					FechaFin: x.Periodo.FechaFin,

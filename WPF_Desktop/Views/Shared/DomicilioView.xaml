@@ -3,8 +3,7 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Shared"
 
-			 xmlns:domainDomicilios="clr-namespace:Domain.Personas.Domicilios;assembly=Domain"
-			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
+			 xmlns:catalogos="clr-namespace:Core.Shared.Catalogos;assembly=Core"
 
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -16,11 +15,6 @@
 		único dato de largo imprevisible.
 	-->
 	<UserControl.Resources>
-		<ObjectDataProvider x:Key="viviendas" MethodName="GetValues" ObjectType="{ x:Type sys:Enum }">
-			<ObjectDataProvider.MethodParameters>
-				<x:Type TypeName="domainDomicilios:Vivienda"/>
-			</ObjectDataProvider.MethodParameters>
-		</ObjectDataProvider>
 	</UserControl.Resources>
 
 	<GroupBox Header="DOMICILIO" Style="{ StaticResource ResourceKey=Seccion }">
@@ -54,7 +48,7 @@
 			<HeaderedContentControl Grid.Column="0" Grid.Row="1"
 								   Header="Vivienda"
 								   Style="{ StaticResource ResourceKey=Campo.Izquierda }">
-				<ComboBox ItemsSource="{ Binding Source={ StaticResource ResourceKey=viviendas } }"
+				<ComboBox ItemsSource="{ x:Static catalogos:Catalogo.Viviendas }"
 						  SelectedItem="{ Binding Path=Vivienda, UpdateSourceTrigger=PropertyChanged }"
 						  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
 			</HeaderedContentControl>

@@ -15,12 +15,7 @@ using WPF_Desktop.Navigation;
 using WPF_Desktop.Shared;
 using WPF_Desktop.Store;
 using WPF_Desktop.ViewModels.Cursos.Curriculas.Materias;
-
-// Los dos enums del dominio se traen con alias porque el ViewModel tiene propiedades string
-// homónimas —Turno y Dia, lo que el usuario eligió en cada ComboBox—: sin alias, "Dia.Lunes"
-// resuelve a la propiedad y no compila.
-using DiaDelDominio = Domain.Catedras.Horarios.Dia;
-using TurnoDelDominio = Domain.Catedras.Horarios.Turno;
+using Core.Shared.Catalogos;
 
 namespace WPF_Desktop.ViewModels.Cursos.Curriculas.Materias.Catedras;
 
@@ -168,14 +163,14 @@ internal partial class GestionHorariosViewModel : ObservableValidator, IUbicacio
 
 		Materia = _materiaStore.Materia;
 
-		foreach (var turno in Enum.GetNames<TurnoDelDominio>())
+		foreach (var turno in Catalogo.Turnos)
 		{
 			Turnos.Add(turno);
 		}
 
-		foreach (var dia in new[] { DiaDelDominio.Lunes, DiaDelDominio.Martes, DiaDelDominio.Miercoles, DiaDelDominio.Jueves, DiaDelDominio.Viernes })
+		foreach (var dia in Catalogo.DiasDeClase)
 		{
-			Dias.Add(dia.ToString());
+			Dias.Add(dia);
 		}
 
 		CargarCommand = new AsyncRelayCommand(ExecuteCargarCommand, CanExecuteCargarCommand);

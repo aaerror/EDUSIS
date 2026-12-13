@@ -35,8 +35,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!--
+			Sin referencia directa a Domain: la UI usa sólo su núcleo compartido (Permiso, Rol,
+			Enumeration, Fechas), que llega por Core. Lo fija DependenciaDeDomainTests.
+		-->
 		<ProjectReference Include="..\Core\Core.csproj" />
-		<ProjectReference Include="..\Domain\Domain.csproj" />
 		<ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
 	</ItemGroup>
 

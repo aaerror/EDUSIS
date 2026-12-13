@@ -65,7 +65,7 @@ public class GestionLicenciasViewModelTests
 		}
 	}
 
-	private static LicenciaResponse Licencia(string estado, DateTime? fin, Articulo articulo = Articulo.AccidenteDeTrabajo, bool vencida = false) =>
+	private static LicenciaResponse Licencia(string estado, DateTime? fin, string articulo = nameof(Articulo.AccidenteDeTrabajo), bool vencida = false) =>
 		new(Guid.NewGuid(), Guid.NewGuid(), articulo, estado, fin.HasValue ? 5 : 0, DateTime.Today.AddDays(-4), fin, "obs", vencida);
 
 	/// <summary>
@@ -154,9 +154,9 @@ public class GestionLicenciasViewModelTests
 	public async Task Declarar_indefinida_se_ofrece_solo_en_un_articulo_de_plazo_abierto()
 	{
 		var abierto = new Contexto();
-		await abierto.ElegirAsync(Licencia(nameof(Estado.Activa), DateTime.Today.AddDays(3), Articulo.AccidenteDeTrabajo));
+		await abierto.ElegirAsync(Licencia(nameof(Estado.Activa), DateTime.Today.AddDays(3), nameof(Articulo.AccidenteDeTrabajo)));
 		var conPlazo = new Contexto();
-		await conPlazo.ElegirAsync(Licencia(nameof(Estado.Activa), DateTime.Today.AddDays(3), Articulo.EnfermedadCortoTratamiento));
+		await conPlazo.ElegirAsync(Licencia(nameof(Estado.Activa), DateTime.Today.AddDays(3), nameof(Articulo.EnfermedadCortoTratamiento)));
 
 		abierto.ViewModel.PuedeDeclararIndefinida.ShouldBeTrue();
 		conPlazo.ViewModel.PuedeDeclararIndefinida.ShouldBeFalse();
@@ -168,7 +168,7 @@ public class GestionLicenciasViewModelTests
 	{
 		var contexto = new Contexto(Permiso.GestionarDocentes, Permiso.ResolverLicencias);
 
-		await contexto.ElegirAsync(Licencia(nameof(Estado.Activa), DateTime.Today.AddDays(3), Articulo.OtrasCausas));
+		await contexto.ElegirAsync(Licencia(nameof(Estado.Activa), DateTime.Today.AddDays(3), nameof(Articulo.OtrasCausas)));
 
 		contexto.ViewModel.MostrarLicenciaEnCurso.ShouldBeFalse();
 	}
@@ -236,7 +236,7 @@ public class GestionLicenciasViewModelTests
 
 		contexto.ViewModel.GuardarCommandAsync.CanExecute("Nueva").ShouldBeFalse();
 
-		contexto.ViewModel.LicenciaSeleccionada.Articulo = Articulo.AccidenteDeTrabajo;
+		contexto.ViewModel.LicenciaSeleccionada.Articulo = nameof(Articulo.AccidenteDeTrabajo);
 
 		contexto.ViewModel.GuardarCommandAsync.CanExecute("Nueva").ShouldBeTrue();
 	}
@@ -254,7 +254,7 @@ public class GestionLicenciasViewModelTests
 		var avisos = 0;
 		contexto.ViewModel.GuardarCommandAsync.CanExecuteChanged += (_, _) => avisos++;
 
-		contexto.ViewModel.LicenciaSeleccionada.Articulo = Articulo.AccidenteDeTrabajo;
+		contexto.ViewModel.LicenciaSeleccionada.Articulo = nameof(Articulo.AccidenteDeTrabajo);
 		contexto.ViewModel.LicenciaSeleccionada.Observacion = new string('x', 251);
 
 		avisos.ShouldBeGreaterThan(0);
@@ -272,7 +272,7 @@ public class GestionLicenciasViewModelTests
 		var avisos = 0;
 		contexto.ViewModel.GuardarCommandAsync.CanExecuteChanged += (_, _) => avisos++;
 
-		anterior.Articulo = Articulo.AccidenteDeTrabajo;
+		anterior.Articulo = nameof(Articulo.AccidenteDeTrabajo);
 
 		avisos.ShouldBe(0);
 	}
