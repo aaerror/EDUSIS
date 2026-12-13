@@ -5,7 +5,7 @@ using Xunit;
 namespace WPF_Desktop.UnitTests.ViewModels;
 
 /// <summary>
-/// <see cref="ContactoViewModel"/>: el formato del teléfono es regla de <c>Persona</c>, no de la pantalla.
+/// <see cref="ContactoViewModel"/>: el formato del teléfono y del email es regla de <c>Persona</c>, no de la pantalla.
 /// </summary>
 public class ContactoViewModelTests
 {
@@ -41,5 +41,26 @@ public class ContactoViewModelTests
 		contacto.Validar();
 
 		contacto.GetErrors(nameof(ContactoViewModel.Telefono)).ShouldNotBeEmpty();
+	}
+
+	/// <remarks>
+	/// Regresión: la expresión regular del ViewModel limitaba el TLD a 2–4 caracteres y no admitía
+	/// "+" en la parte local, así que estas direcciones no llegaban nunca a <c>Persona</c>.
+	/// </remarks>
+	[Theory]
+	[Trait("Categoria", "Unidad")]
+	[InlineData("nombre+x@escuela.edu.ar")]
+	[InlineData("docente@escuela.academy")]
+	public void Un_email_que_el_dominio_admite_no_tiene_error_en_la_pantalla(string email)
+	{
+		var contacto = new ContactoViewModel(null!)
+		{
+			Telefono = "3815550000",
+			Email = email
+		};
+
+		contacto.Validar();
+
+		contacto.HasErrors.ShouldBeFalse();
 	}
 }

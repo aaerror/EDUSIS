@@ -27,7 +27,9 @@ internal partial class LoginUsuarioViewModel : ObservableValidator
 	[ObservableProperty]
 	[NotifyDataErrorInfo]
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe ingresar un correo electrónico.")]
-	[RegularExpression(@"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$", ErrorMessage = "Correo electrónico inválido.", MatchTimeoutInMilliseconds = 2500)]
+	// Sin expresión regular: el usuario es el email del docente, que valida Persona. La que había
+	// acá era más estricta (TLD de 2–4 caracteres, sin "+") y dejaba sin poder ingresar a un docente
+	// con un email que el dominio aceptó. Un texto que no es usuario lo rechaza la autenticación.
 	private string _usuario = string.Empty;
 
 	[ObservableProperty]

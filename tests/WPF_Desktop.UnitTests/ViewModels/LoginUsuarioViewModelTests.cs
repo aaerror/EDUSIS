@@ -34,7 +34,6 @@ public class LoginUsuarioViewModelTests
 	[Theory]
 	[Trait("Categoria", "Unidad")]
 	[InlineData("   ", "Se debe ingresar un correo electrónico.")]
-	[InlineData("no-es-un-correo", "Correo electrónico inválido.")]
 	public void Un_usuario_invalido_deja_el_aviso_visible_CON_texto(string usuario, string esperado)
 	{
 		var viewModel = ArmarViewModel();
@@ -43,6 +42,26 @@ public class LoginUsuarioViewModelTests
 
 		viewModel.HasErrors.ShouldBeTrue();
 		viewModel.MensajeError.ShouldContain(esperado);
+	}
+
+	/// <summary>
+	/// El usuario es el email del docente: la pantalla no puede rechazar uno que el dominio aceptó.
+	/// </summary>
+	/// <remarks>
+	/// La expresión regular que tenía limitaba el TLD a 2–4 caracteres y no admitía "+", así que un
+	/// docente con una de estas direcciones tenía usuario pero no podía ingresar.
+	/// </remarks>
+	[Theory]
+	[Trait("Categoria", "Unidad")]
+	[InlineData("nombre+x@escuela.edu.ar")]
+	[InlineData("docente@escuela.academy")]
+	public void Un_email_que_acepta_el_dominio_no_marca_error(string usuario)
+	{
+		var viewModel = ArmarViewModel();
+
+		viewModel.Usuario = usuario;
+
+		viewModel.HasErrors.ShouldBeFalse();
 	}
 
 	/// <summary>
@@ -75,8 +94,9 @@ public class LoginUsuarioViewModelTests
 	public void El_aviso_nunca_queda_visible_sin_texto()
 	{
 		var viewModel = ArmarViewModel();
+		viewModel.Usuario = "docente@edu.ar";
 
-		viewModel.Usuario = "no-es-un-correo";
+		viewModel.Usuario = "   ";
 
 		// Son las dos propiedades que consume el aviso de LoginUsuarioView.
 		if (viewModel.HasErrors)
@@ -90,7 +110,7 @@ public class LoginUsuarioViewModelTests
 	public void Corregir_el_usuario_apaga_el_aviso_y_limpia_el_texto()
 	{
 		var viewModel = ArmarViewModel();
-		viewModel.Usuario = "no-es-un-correo";
+		viewModel.Usuario = "   ";
 
 		viewModel.Usuario = "docente@edu.ar";
 
@@ -110,7 +130,7 @@ public class LoginUsuarioViewModelTests
 		var notificadas = new List<string?>();
 		viewModel.PropertyChanged += (_, argumentos) => notificadas.Add(argumentos.PropertyName);
 
-		viewModel.Usuario = "no-es-un-correo";
+		viewModel.Usuario = "   ";
 
 		notificadas.ShouldContain(nameof(viewModel.MensajeError));
 	}

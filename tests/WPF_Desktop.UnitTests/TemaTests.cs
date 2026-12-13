@@ -140,11 +140,12 @@ public class TemaTests
 			recursos["Txt.Error.Campo"].ShouldNotBeNull("el estilo del motivo tiene que estar en los recursos");
 			recursos["Campo"].ShouldNotBeNull();
 
-			// Un correo sin arroba: ContactoViewModel ya lo rechaza con [EmailAddress].
+			// Un correo vacío: ContactoViewModel lo rechaza con [Required]. El formato lo valida el
+			// dominio al guardar, así que no sirve para provocar el error en la vista.
 			// global:: porque el namespace de las pruebas también tiene un ViewModels.
 			var contacto = new global::WPF_Desktop.ViewModels.Shared.ContactoViewModel(null)
 			{
-				Email = "sin-arroba"
+				Email = string.Empty
 			};
 
 			var caja = new TextBox

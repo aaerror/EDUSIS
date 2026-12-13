@@ -216,6 +216,8 @@ public class PersonaTests
 	[InlineData("preceptoria@escuela.edu.ar")]
 	[InlineData("docente@correo.com.ar")]
 	[InlineData("docente@dominio.xyz")]
+	[InlineData("nombre+x@escuela.edu.ar")]
+	[InlineData("docente@escuela.academy")]
 	public void El_constructor_acepta_emails_con_cualquier_TLD_alfabetico(string email)
 	{
 		var persona = new PersonaDePrueba(new DatosPersonalesBuilder().Build(), new DomicilioBuilder().Build(), email, "3814123456");

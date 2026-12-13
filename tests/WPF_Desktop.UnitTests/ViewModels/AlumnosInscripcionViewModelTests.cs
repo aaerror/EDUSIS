@@ -607,7 +607,8 @@ public class AlumnosInscripcionViewModelTests
 		var avisos = 0;
 		viewModel.ContinuarCommand.CanExecuteChanged += (_, _) => avisos++;
 
-		viewModel.Contacto.Email = "no-es-un-email";
+		// Vacío: el formato lo valida el dominio al guardar, el ViewModel sólo exige el campo.
+		viewModel.Contacto.Email = string.Empty;
 
 		avisos.ShouldBeGreaterThan(0);
 	}
