@@ -78,9 +78,26 @@ public sealed class SqlServerFixture : IAsyncLifetime
 		catch (Exception ex)
 		{
 			Omitir = true;
-			MotivoOmision = $"No se pudo preparar el SQL Server de prueba ({ex.GetType().Name}): {ex.Message}";
+			MotivoOmision = $"No se pudo preparar el SQL Server de prueba: {DescribirCadena(ex)}";
 			await DisposeAsync();
 		}
+	}
+
+	/// <summary>
+	/// Tipo y mensaje de la excepción y de cada <see cref="Exception.InnerException"/>.
+	/// Testcontainers y SqlClient envuelven la causa real (timeout de la estrategia de espera,
+	/// pipe de Docker, login fallido) en una excepción genérica: con sólo el mensaje externo, el
+	/// motivo que relanza cada clase de prueba no permite diagnosticar la falla.
+	/// </summary>
+	private static string DescribirCadena(Exception ex)
+	{
+		var eslabones = new List<string>();
+		for (var actual = ex; actual is not null; actual = actual.InnerException)
+		{
+			eslabones.Add($"({actual.GetType().Name}) {actual.Message}");
+		}
+
+		return string.Join(" → ", eslabones);
 	}
 
 	public async Task DisposeAsync()
