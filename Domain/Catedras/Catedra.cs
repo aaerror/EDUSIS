@@ -87,6 +87,15 @@ public sealed class Catedra : Entity
 	public bool TieneSuplenteVigente(Guid unaSituacionRevista) =>
 		SuplenteVigenteDe(unaSituacionRevista) is not null;
 
+	/// <summary>
+	/// Cargos con que <paramref name="unDocente"/> revista en la cátedra en <paramref name="fecha"/>:
+	/// las designaciones cuyo período la incluye. Una finalizada cuenta hasta su último día.
+	/// </summary>
+	public IEnumerable<Cargo> CargosDe(Guid unDocente, DateTime fecha) =>
+		_situaciones
+			.Where(situacion => situacion.DocenteID.Equals(unDocente) && situacion.Periodo.Incluye(fecha))
+			.Select(situacion => situacion.Cargo);
+
 	/// <summary>El docente de la designación indicada, o <c>null</c> si no pertenece a la cátedra.</summary>
 	public Guid? DocenteDe(Guid unaSituacionRevista) =>
 		_situaciones.FirstOrDefault(situacion => situacion.Id.Equals(unaSituacionRevista))?.DocenteID;

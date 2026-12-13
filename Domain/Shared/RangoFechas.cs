@@ -46,6 +46,13 @@ public class RangoFechas : ValueObject
 		!FechaFin.HasValue;
 
 	/// <summary>
+	/// Si <paramref name="fecha"/> cae dentro del rango, ambos extremos incluidos. Un rango
+	/// indeterminado incluye toda fecha desde su inicio.
+	/// </summary>
+	public bool Incluye(DateTime fecha) =>
+		FechaInicio <= fecha.Date && (EsIndeterminado() || fecha.Date <= FechaFin!.Value.Date);
+
+	/// <summary>
 	/// Extensión total del rango. Un rango indeterminado no tiene duración y devuelve 0.
 	/// </summary>
 	public double Duracion(Tiempo tiempo) =>
