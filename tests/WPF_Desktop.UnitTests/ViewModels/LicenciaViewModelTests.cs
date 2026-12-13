@@ -1,3 +1,4 @@
+using Core.ServicioLicencias;
 using Domain.Licencias;
 using Shouldly;
 using WPF_Desktop.ViewModels.Docentes.Licencias;
@@ -46,5 +47,30 @@ public class LicenciaViewModelTests
 		viewModel.Articulo = nameof(Articulo.Examen);
 
 		viewModel.FechaFin.ShouldBe(new DateTime(2026, 3, 10));
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void A_un_suplente_le_propone_los_dias_de_su_regimen()
+	{
+		var viewModel = new LicenciaViewModel { Regimen = RegimenesDeLicencia.Suplente };
+
+		viewModel.Articulo = nameof(Articulo.MatrimonioPropio);
+
+		viewModel.Dias.ShouldBe(6);
+		viewModel.ReferenciaLegal.ShouldContain("Ley 9018");
+	}
+
+	/// <summary>El régimen llega de Core después de que el usuario ya eligió el artículo.</summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Si_el_regimen_llega_despues_del_articulo_vuelve_a_proponer_los_dias()
+	{
+		var viewModel = new LicenciaViewModel { Articulo = nameof(Articulo.MatrimonioPropio) };
+		viewModel.Dias.ShouldBe(15);
+
+		viewModel.Regimen = RegimenesDeLicencia.Suplente;
+
+		viewModel.Dias.ShouldBe(6);
 	}
 }

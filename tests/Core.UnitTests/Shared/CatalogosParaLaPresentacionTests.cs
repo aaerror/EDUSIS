@@ -64,6 +64,19 @@ public class CatalogosParaLaPresentacionTests
 	}
 
 	[Fact]
+	public void Con_el_regimen_de_suplentes_publica_los_plazos_de_la_Ley_9018()
+	{
+		var matrimonio = nameof(Articulo.MatrimonioPropio);
+
+		ArticulosDeLicencia.De(matrimonio, RegimenesDeLicencia.Suplente)!.Dias
+			.ShouldBe(PlazoLegal.De(Articulo.MatrimonioPropio, Regimen.Suplente).Dias);
+		ArticulosDeLicencia.De(matrimonio, RegimenesDeLicencia.General)!.Dias
+			.ShouldBe(PlazoLegal.De(Articulo.MatrimonioPropio).Dias);
+		ArticulosDeLicencia.De(matrimonio)!.Dias
+			.ShouldBe(PlazoLegal.De(Articulo.MatrimonioPropio).Dias);
+	}
+
+	[Fact]
 	public void UltimoDia_cuenta_como_el_articulo_y_en_corridos_sin_articulo()
 	{
 		var viernes = new DateTime(2026, 3, 6);

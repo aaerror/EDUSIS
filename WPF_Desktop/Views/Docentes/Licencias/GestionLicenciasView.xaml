@@ -45,8 +45,12 @@
 			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="Auto"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
+
+		<!-- Nombre y legajo del docente, y el salto a sus otras dos pantallas. -->
+		<ContentControl Grid.Row="1" Content="{ Binding Path=Ficha }" Focusable="False"/>
 
 		<!--#region ENCABEZADO-->
 		<components:PaginaComponent Grid.Row="0"
@@ -59,7 +63,7 @@
 						CommandParameter="Nueva"
 						Style="{ StaticResource ResourceKey=Btn.Primario }"
 						ToolTip="Registrar una licencia nueva"
-						Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+						shared:Habilitacion.OcultarSiDeshabilitado="True">
 					<StackPanel Orientation="Horizontal">
 						<fa:IconBlock FontSize="11"
 									  Icon="Plus"
@@ -73,11 +77,11 @@
 		<!--#endregion-->
 
 		<!--#region AVISO-->
-		<Border Grid.Row="1"
+		<Border Grid.Row="2"
 				IsEnabled="{ Binding Path=HabilitarMessage, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Margin="0 0 0 16"
 				Style="{ StaticResource ResourceKey=Superficie.Aviso }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
 					   Text="{ Binding Path=Message, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 					   TextWrapping="Wrap"/>
@@ -85,16 +89,16 @@
 		<!--#endregion-->
 
 		<!--#region CÁTEDRAS SIN CUBRIR: lo que dejó la última aprobación-->
-		<vDocentesCatedras:CatedrasSinCubrirView Grid.Row="2"
+		<vDocentesCatedras:CatedrasSinCubrirView Grid.Row="3"
 												 DataContext="{ Binding Path=CatedrasSinCubrir }"
 												 Margin="0 0 0 16"/>
 		<!--#endregion-->
 
 		<!--#region LISTADO-->
-		<Border Grid.Row="3"
+		<Border Grid.Row="4"
 				IsEnabled="{ Binding Path=HabilitarDetalleLicencias, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid Margin="20 18">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
@@ -249,7 +253,7 @@
 								Content="Eliminar"
 								Style="{ StaticResource ResourceKey=Btn.Peligro }"
 								ToolTip="Eliminar la licencia seleccionada"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 					</HeaderedContentControl.Header>
 
 					<StackPanel Orientation="Horizontal">
@@ -264,20 +268,20 @@
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Secundario }"
 								ToolTip="Editar la licencia seleccionada"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=GuardarCommandAsync, IsAsync=True }"
 								CommandParameter="Rechazar"
 								Content="Rechazar"
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Secundario }"
 								ToolTip="Rechazar la licencia pendiente"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=GuardarCommandAsync, IsAsync=True }"
 								CommandParameter="Aprobar"
 								Content="Aprobar"
 								Style="{ StaticResource ResourceKey=Btn.Primario }"
 								ToolTip="Conceder la licencia pendiente"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 					</StackPanel>
 				</HeaderedContentControl>
 			</Grid>
@@ -285,11 +289,11 @@
 		<!--#endregion-->
 
 		<!--#region ALTA Y EDICIÓN-->
-		<Border Grid.Row="3"
+		<Border Grid.Row="4"
 				IsEnabled="{ Binding Path=HabilitarUpsert, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 				Style="{ StaticResource ResourceKey=Superficie.Tarjeta }"
 				VerticalAlignment="Top"
-				Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+				shared:Habilitacion.OcultarSiDeshabilitado="True">
 			<Grid>
 				<Grid.RowDefinitions>
 					<RowDefinition Height="*"/>
@@ -316,26 +320,26 @@
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Terciario }"
 								ToolTip="Descartar la licencia nueva"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=GuardarCommandAsync, IsAsync=True }"
 								CommandParameter="Nueva"
 								Content="Registrar licencia"
 								Style="{ StaticResource ResourceKey=Btn.Primario }"
 								ToolTip="Registrar la licencia"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=CancelarCommandAsync, IsAsync=True }"
 								CommandParameter="Editar"
 								Content="Cancelar"
 								Margin="0 0 8 0"
 								Style="{ StaticResource ResourceKey=Btn.Terciario }"
 								ToolTip="Descartar los cambios"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 						<Button Command="{ Binding Path=GuardarCommandAsync, IsAsync=True }"
 								CommandParameter="Editar"
 								Content="Guardar cambios"
 								Style="{ StaticResource ResourceKey=Btn.Primario }"
 								ToolTip="Guardar los cambios de la licencia"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+								shared:Habilitacion.OcultarSiDeshabilitado="True"/>
 					</StackPanel>
 				</HeaderedContentControl>
 			</Grid>
@@ -343,7 +347,7 @@
 		<!--#endregion-->
 
 		<components:CargandoComponent Grid.Row="0"
-									  Grid.RowSpan="4"
+									  Grid.RowSpan="5"
 									  EstaCargando="{ Binding Path=CargarLicenciasCommandAsync.IsRunning }"
 									  Leyenda="CARGANDO LAS LICENCIAS"/>
 	</Grid>

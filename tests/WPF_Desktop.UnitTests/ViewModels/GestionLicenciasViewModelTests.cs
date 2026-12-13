@@ -46,7 +46,7 @@ public class GestionLicenciasViewModelTests
 																   new CursoStore(), new MateriaStore(), new CatedraStore());
 			ViewModel = new GestionLicenciasViewModel(Servicio, Dialogos, new NavegacionFalsa<GestionDocentesViewModel>(), legajo,
 													  permisos.Length == 0 ? new SesionFalsa() : new SesionFalsa(permisos),
-													  catedrasSinCubrir);
+													  catedrasSinCubrir, FichaDePrueba.Nueva(legajo));
 		}
 
 		public void DevolverCatedrasSinCubrir(params CatedraSinDocenteEnFuncionesResponse[] catedras) =>
@@ -227,6 +227,26 @@ public class GestionLicenciasViewModelTests
 	/// Regresión: en un alta el [Required] del artículo no se había evaluado, HasErrors era false y
 	/// la solicitud llegaba a Core sin artículo.
 	/// </remarks>
+	/// <summary>
+	/// A un suplente el formulario le propone los días de su régimen: sin esto proponía los 15 días
+	/// de matrimonio del régimen general y el dominio los rechazaba al guardar.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Una_licencia_nueva_toma_el_regimen_del_docente_para_proponer_los_dias()
+	{
+		var contexto = new Contexto();
+		contexto.Servicio.ConsultarRegimenAsync(Arg.Any<ConsultarRegimenRequest>())
+						 .Returns(Task.FromResult(RegimenesDeLicencia.Suplente));
+
+		contexto.ViewModel.RegistrarCommand.Execute("Nueva");
+		await contexto.ViewModel.ConsultaDeRegimen;
+		contexto.ViewModel.LicenciaSeleccionada.Articulo = nameof(Articulo.MatrimonioPropio);
+
+		contexto.ViewModel.LicenciaSeleccionada.Regimen.ShouldBe(RegimenesDeLicencia.Suplente);
+		contexto.ViewModel.LicenciaSeleccionada.Dias.ShouldBe(6);
+	}
+
 	[Fact]
 	[Trait("Categoria", "Unidad")]
 	public void Registrar_una_licencia_nueva_exige_elegir_el_articulo()

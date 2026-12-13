@@ -11,7 +11,10 @@ public partial class GestionLicenciasView : UserControl
 
 	private void DataGridLicencias_Loaded(object sender, System.Windows.RoutedEventArgs e)
 	{
-		var licenciasDG = sender as DataGrid;
+		if (sender is not DataGrid licenciasDG)
+		{
+			return;
+		}
 
 		if (licenciasDG.HasItems)
 		{

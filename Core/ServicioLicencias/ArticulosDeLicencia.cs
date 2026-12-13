@@ -13,12 +13,18 @@ namespace Core.ServicioLicencias;
 /// </remarks>
 public static class ArticulosDeLicencia
 {
-	public static IReadOnlyList<ArticuloDeLicenciaResponse> Todos { get; } =
-		Enum.GetValues<Articulo>().Select(Describir).ToList();
+	/// <summary>Los artículos con los plazos del régimen general.</summary>
+	public static IReadOnlyList<ArticuloDeLicenciaResponse> Todos { get; } = Describir(Regimen.General);
 
-	/// <summary>El artículo por su nombre; nulo si no existe.</summary>
-	public static ArticuloDeLicenciaResponse? De(string? articulo) =>
-		Todos.FirstOrDefault(x => x.Articulo == articulo);
+	private static readonly IReadOnlyList<ArticuloDeLicenciaResponse> DE_SUPLENTES = Describir(Regimen.Suplente);
+
+	/// <summary>
+	/// El artículo por su nombre, con el plazo de <paramref name="regimen"/> (<see cref="RegimenesDeLicencia"/>;
+	/// el general si es nulo o desconocido). Nulo si el artículo no existe.
+	/// </summary>
+	public static ArticuloDeLicenciaResponse? De(string? articulo, string? regimen = null) =>
+		(regimen == RegimenesDeLicencia.Suplente ? DE_SUPLENTES : Todos)
+			.FirstOrDefault(x => x.Articulo == articulo);
 
 	/// <summary>
 	/// Último día de una licencia de <paramref name="dias"/> días, con la misma cuenta que el dominio:
@@ -30,9 +36,12 @@ public static class ArticulosDeLicencia
 			: Computo.Corridos)
 		.UltimoDia(inicio, dias);
 
-	private static ArticuloDeLicenciaResponse Describir(Articulo articulo)
+	private static IReadOnlyList<ArticuloDeLicenciaResponse> Describir(Regimen regimen) =>
+		Enum.GetValues<Articulo>().Select(articulo => Describir(articulo, regimen)).ToList();
+
+	private static ArticuloDeLicenciaResponse Describir(Articulo articulo, Regimen regimen)
 	{
-		var plazo = PlazoLegal.De(articulo);
+		var plazo = PlazoLegal.De(articulo, regimen);
 
 		return new ArticuloDeLicenciaResponse(
 			Articulo: articulo.ToString(),

@@ -43,12 +43,13 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 					FechaInicio: x.Periodo.FechaInicio.Date,
 					FechaFin: x.Periodo.FechaFin,
 					Observacion: x.Observacion,
-					Vencida: x.EstaVencida()))
+					Vencida: x.EstaVencida(),
+					Regimen: x.Regimen.ToString()))
 			.ToList();
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -82,7 +83,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -149,6 +150,19 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 	// El régimen sale del cargo de mayor jerarquía con que el docente revista al iniciar la licencia,
 	// en todas sus cátedras: las designaciones viven en Catedras y la licencia sólo conoce al docente
 	// por Id. La regla (jerarquía y régimen) es del dominio; acá sólo se juntan los cargos.
+	public async Task<string> ConsultarRegimenAsync(ConsultarRegimenRequest request)
+	{
+		try
+		{
+			return (await RegimenDelDocenteAsync(request.DocenteID, request.FechaInicio)).ToString();
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
+			throw;
+		}
+	}
+
 	private async Task<Regimen> RegimenDelDocenteAsync(Guid docenteID, DateTime fechaInicio)
 	{
 		var catedras = await _unitOfWork.Catedras.CatedrasSegunDocenteAsync(docenteID);
@@ -179,7 +193,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -199,7 +213,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -225,7 +239,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -246,7 +260,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -269,7 +283,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -289,7 +303,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -318,7 +332,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -346,7 +360,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -385,7 +399,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}

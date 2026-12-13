@@ -14,6 +14,12 @@ public interface IServicioLicencia
 	/// </summary>
 	Task<IReadOnlyCollection<LicenciaPendienteResponse>> ListarLicenciasPendientesAsync();
 
+	/// <summary>
+	/// Régimen (<see cref="RegimenesDeLicencia"/>) con que se va a tratar una licencia del docente que
+	/// empieza ese día, para que el formulario proponga los plazos que el dominio va a exigir.
+	/// </summary>
+	Task<string> ConsultarRegimenAsync(ConsultarRegimenRequest request);
+
 	Task SolicitarLicencia(NuevaSolicitudLicenciaRequest request);
 	Task AprobarLicencia(ActualizarEstadoLicenciaRequest request);
 	Task RechazarLicencia(ActualizarEstadoLicenciaRequest request);

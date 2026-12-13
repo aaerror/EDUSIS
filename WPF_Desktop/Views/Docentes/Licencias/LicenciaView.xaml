@@ -1,6 +1,7 @@
 <UserControl x:Class="WPF_Desktop.Views.Docentes.Licencias.LicenciaView"
 			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:habilitacion="clr-namespace:WPF_Desktop.Shared"
 			 xmlns:local="clr-namespace:WPF_Desktop.Views.Docentes.Licencias"
 			 xmlns:dominio="clr-namespace:Domain.Shared;assembly=Domain"
 			 xmlns:licencias="clr-namespace:Core.ServicioLicencias;assembly=Core"
@@ -113,7 +114,7 @@
 								Header="Días"
 								IsEnabled="{ Binding Path=IsChecked, ElementName=esIndefinida, Mode=OneWay, Converter={ StaticResource ResourceKey=negar } }"
 								Style="{ StaticResource ResourceKey=Campo.Centro }"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+								habilitacion:Habilitacion.OcultarSiDeshabilitado="True">
 			<!-- Con plazo fijo los días los pone la norma: se leen, no se escriben. -->
 			<TextBox IsReadOnly="{ Binding Path=TieneDiasFijos, Mode=OneWay }"
 					 MaxLength="3"
@@ -132,7 +133,7 @@
 								Header="Fecha de finalización"
 								IsEnabled="{ Binding Path=IsChecked, ElementName=esIndefinida, Mode=OneWay, Converter={ StaticResource ResourceKey=negar } }"
 								Style="{ StaticResource ResourceKey=Dato.Derecha }"
-								Visibility="{ Binding Path=IsEnabled, RelativeSource={ RelativeSource Mode=Self }, Converter={ StaticResource ResourceKey=visibilidad } }">
+								habilitacion:Habilitacion.OcultarSiDeshabilitado="True">
 			<TextBlock Style="{ StaticResource ResourceKey=Txt.Cuerpo }"
 					   Text="{ Binding Path=FechaFin, Mode=OneWay, StringFormat={ x:Static dominio:Fechas.PATRON_CORTO }, FallbackValue='—', TargetNullValue='—' }"
 					   Typography.NumeralAlignment="Tabular"

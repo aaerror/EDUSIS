@@ -75,7 +75,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 	[NotifyCanExecuteChangedFor(nameof(EditarCommand))]
 	[NotifyCanExecuteChangedFor(nameof(GuardarCommandAsync))]
 	[NotifyCanExecuteChangedFor(nameof(RegistrarCommand))]
-	private LicenciaViewModel _licenciaSeleccionada;
+	private LicenciaViewModel? _licenciaSeleccionada;
 
 	[ObservableProperty]
 	private ObservableCollection<LicenciaViewModel> _licencias = new();
@@ -110,8 +110,12 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 									 INavigationService<GestionDocentesViewModel> gestionDocentesNavigationService,
 									 LegajoStore perfilBuscadoStore,
 									 ISesionActual sesion,
-									 CatedrasSinCubrirViewModel catedrasSinCubrir)
+									 CatedrasSinCubrirViewModel catedrasSinCubrir,
+									 FichaDocenteViewModel ficha)
 	{
+		Ficha = ficha;
+		Ficha.Seccion = FichaDocenteViewModel.LICENCIAS;
+
 		_servicioLicencia = servicioLicencia;
 		_dialogService = dialogService;
 		_sesion = sesion;
@@ -127,7 +131,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 			Migaja.Actual("LICENCIAS")
 		};
 
-		CargarLicenciasCommandAsync = new AsyncRelayCommand(ExecuteCargarLicenciasCommand);
+		CargarLicenciasCommandAsync = new AsyncRelayCommand(ExecuteCargarPantallaAsync);
 		CancelarCommandAsync = new AsyncRelayCommand<string>(ExecuteCancelarCommand, CanExecuteCancelarCommand);
 		GuardarCommandAsync = new AsyncRelayCommand<string>(ExecuteGuardarCommandAsync, CanExecuteGuardarCommand);
 		// Cargar, editar y borrar la solicitud es GestionarDocentes; aprobarla o rechazarla, el
@@ -140,6 +144,16 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		HabilitarUpsert = false;
 		HabilitarRegistro = false;
 		HabilitarEdicion = false;
+	}
+
+	/// <summary>Cabecera común con Perfil y Puestos: a quién pertenece la pantalla y el salto entre las tres.</summary>
+	public FichaDocenteViewModel Ficha { get; }
+
+	// La ficha sólo al abrir la pantalla, y antes que las licencias: comparte el DbContext.
+	private async Task ExecuteCargarPantallaAsync()
+	{
+		await Ficha.CargarCommandAsync.ExecuteAsync(null);
+		await ExecuteCargarLicenciasCommand();
 	}
 
 	public async Task ExecuteCargarLicenciasCommand()
@@ -216,19 +230,19 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 	/// operar sobre ella. Gobierna el panel de reintegro y prórroga.
 	/// </summary>
 	public bool MostrarLicenciaEnCurso =>
-		PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.EstaAprobada;
+		PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada is { EstaAprobada: true };
 
 	// Cada acción del panel se ofrece sólo si el dominio la admite para la licencia elegida: la
 	// prórroga suma días a un fin que existe, la fecha de fin se le pone a una indefinida y sólo
 	// un artículo de plazo abierto puede quedar indefinido.
 	public bool PuedeProrrogar =>
-		MostrarLicenciaEnCurso && !LicenciaSeleccionada.EsIndefinida;
+		MostrarLicenciaEnCurso && LicenciaSeleccionada is { EsIndefinida: false };
 
 	public bool PuedeFijarFechaDeFin =>
-		MostrarLicenciaEnCurso && LicenciaSeleccionada.EsIndefinida;
+		MostrarLicenciaEnCurso && LicenciaSeleccionada is { EsIndefinida: true };
 
 	public bool PuedeDeclararIndefinida =>
-		MostrarLicenciaEnCurso && !LicenciaSeleccionada.EsIndefinida && LicenciaSeleccionada.AdmiteIndefinida;
+		MostrarLicenciaEnCurso && LicenciaSeleccionada is { EsIndefinida: false, AdmiteIndefinida: true };
 
 	private void NotificarLicenciaEnCurso()
 	{
@@ -238,7 +252,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		OnPropertyChanged(nameof(PuedeDeclararIndefinida));
 	}
 
-	partial void OnLicenciaSeleccionadaChanged(LicenciaViewModel value)
+	partial void OnLicenciaSeleccionadaChanged(LicenciaViewModel? value)
 	{
 		DiasDeProrroga = 1;
 		FechaDeFin = null;
@@ -251,7 +265,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 	// eventos porque ErrorsChanged no alcanza: en un alta el [Required] del artículo nunca se
 	// evaluó, y elegirlo no borra ningún error, así que no lo dispara.
 	// La sobrecarga de dos parámetros suelta la instancia anterior para no dejarla suscripta.
-	partial void OnLicenciaSeleccionadaChanged(LicenciaViewModel? oldValue, LicenciaViewModel newValue)
+	partial void OnLicenciaSeleccionadaChanged(LicenciaViewModel? oldValue, LicenciaViewModel? newValue)
 	{
 		if (oldValue is not null)
 		{
@@ -266,8 +280,58 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		}
 	}
 
-	private void AlCambiarLaLicenciaSeleccionada(object? remitente, EventArgs argumentos) =>
+	private void AlCambiarLaLicenciaSeleccionada(object? remitente, EventArgs argumentos)
+	{
 		GuardarCommandAsync.NotifyCanExecuteChanged();
+
+		// El régimen depende de los cargos del docente el día que empieza la licencia.
+		if (HabilitarUpsert
+			&& remitente is LicenciaViewModel licencia
+			&& argumentos is System.ComponentModel.PropertyChangedEventArgs { PropertyName: nameof(LicenciaViewModel.FechaInicio) })
+		{
+			PedirRegimen(licencia);
+		}
+	}
+
+	/// <summary>
+	/// Pide a Core el régimen del docente para la fecha de inicio del formulario, para que proponga
+	/// los plazos que el dominio va a exigir al guardar (un suplente: 6 días de matrimonio, no 15).
+	/// </summary>
+	/// <remarks>
+	/// Si mientras tanto cambió la licencia o su fecha, la respuesta ya no corresponde y se descarta.
+	/// Un error no bloquea el formulario: queda el régimen anterior y el dominio valida igual al guardar.
+	/// </remarks>
+	internal Task ConsultaDeRegimen { get; private set; } = Task.CompletedTask;
+
+	// Las consultas comparten el DbContext de la pantalla, que no admite dos operaciones a la vez:
+	// cada una espera a la anterior, y Guardar espera a la última.
+	private void PedirRegimen(LicenciaViewModel licencia) =>
+		ConsultaDeRegimen = ActualizarRegimenTrasAsync(ConsultaDeRegimen, licencia);
+
+	private async Task ActualizarRegimenTrasAsync(Task anterior, LicenciaViewModel licencia)
+	{
+		await anterior;
+		await ActualizarRegimenAsync(licencia);
+	}
+
+	private async Task ActualizarRegimenAsync(LicenciaViewModel licencia)
+	{
+		var fecha = licencia.FechaInicio;
+
+		try
+		{
+			var regimen = await _servicioLicencia.ConsultarRegimenAsync(new ConsultarRegimenRequest(_docenteID, fecha));
+
+			if (ReferenceEquals(LicenciaSeleccionada, licencia) && licencia.FechaInicio == fecha)
+			{
+				licencia.Regimen = regimen;
+			}
+		}
+		catch (Exception)
+		{
+			// Sin régimen nuevo, el formulario propone el que tenía; Core lo resuelve al guardar.
+		}
+	}
 
 	partial void OnHabilitarDetalleLicenciasChanged(bool value) =>
 		NotificarLicenciaEnCurso();
@@ -300,9 +364,9 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 		switch (obj)
 		{
 			case "Aprobar":
-				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
+				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
 			case "Rechazar":
-				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
+				return PuedeResolver() && HabilitarDetalleLicencias && !HabilitarEdicion && LicenciaSeleccionada is not null && LicenciaSeleccionada.Estado.Equals(EstadosDeLicencia.Pendiente);
 			case "Finalizar":
 				return MostrarLicenciaEnCurso;
 			case "Prorrogar":
@@ -346,12 +410,21 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 	/// </remarks>
 	private async Task ExecuteGuardarCommandAsync(object? obj)
 	{
+		await ConsultaDeRegimen;
+
+		// Se toma una vez: cada caso la lee después de esperar a Core, y la recarga del listado
+		// reemplaza la selección. Los CanExecute ya exigen que haya una.
+		if (LicenciaSeleccionada is not { } licencia)
+		{
+			return;
+		}
+
 		switch (obj)
 		{
 			case "Aprobar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Aprobar la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
-						mensaje: $"Quedan concedidos {LicenciaSeleccionada.Dias} días desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()}. "
+						titulo: $"Aprobar la licencia por {licencia.Denominacion.ToLowerInvariant()}",
+						mensaje: $"Quedan concedidos {licencia.Dias} días desde el {licencia.FechaInicio.EnFormatoCorto()}. "
 							   + "La licencia deja de estar pendiente y ya no se puede editar ni rechazar.",
 						verbo: "Aprobar licencia")))
 				{
@@ -360,12 +433,12 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 				try
 				{
-					var request = new ActualizarEstadoLicenciaRequest(LicenciaID: LicenciaSeleccionada.LicenciaID,
+					var request = new ActualizarEstadoLicenciaRequest(LicenciaID: licencia.LicenciaID,
 																	  DocenteID: _docenteID,
-																	  Observacion: LicenciaSeleccionada.Observacion);
+																	  Observacion: licencia.Observacion);
 					await _servicioLicencia.AprobarLicencia(request);
 
-					var aprobada = $"{LicenciaSeleccionada.Denominacion}, {LicenciaSeleccionada.Dias} días desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()}.";
+					var aprobada = $"{licencia.Denominacion}, {licencia.Dias} días desde el {licencia.FechaInicio.EnFormatoCorto()}.";
 					var impacto = await DescribirCatedrasSinCubrirAsync();
 
 					_dialogService.MostrarInformacion(aprobada + impacto, "Licencia aprobada");
@@ -378,11 +451,11 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				break;
 
 			case "Finalizar":
-				var mensajeDeReintegro = LicenciaSeleccionada.Vencida
-					? $"La licencia terminó el {LicenciaSeleccionada.FechaFin?.EnFormatoCorto()} y queda finalizada con esa fecha. "
+				var mensajeDeReintegro = licencia.Vencida
+					? $"La licencia terminó el {licencia.FechaFin?.EnFormatoCorto()} y queda finalizada con esa fecha. "
 					: "Hoy queda como su último día de licencia. ";
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Registrar el reintegro de la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
+						titulo: $"Registrar el reintegro de la licencia por {licencia.Denominacion.ToLowerInvariant()}",
 						mensaje: mensajeDeReintegro
 							   + "El docente vuelve a estar al frente de las cátedras que lo esperaban: las que quedaron sin nadie en funciones y las que cubría su suplente.",
 						verbo: "Registrar reintegro")))
@@ -391,33 +464,33 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				}
 
 				await OperarSobreAprobadaAsync(
-					() => _servicioLicencia.FinalizarLicencia(new FinalizarLicenciaRequest(LicenciaSeleccionada.LicenciaID, _docenteID)),
+					() => _servicioLicencia.FinalizarLicencia(new FinalizarLicenciaRequest(licencia.LicenciaID, _docenteID)),
 					"Reintegro registrado", "No se pudo registrar el reintegro");
 				break;
 
 			case "Prorrogar":
 				var dias = DiasDeProrroga;
 				await OperarSobreAprobadaAsync(
-					() => _servicioLicencia.ExtenderLicencia(new ExtenderLicenciaRequest(LicenciaSeleccionada.LicenciaID, _docenteID, dias)),
+					() => _servicioLicencia.ExtenderLicencia(new ExtenderLicenciaRequest(licencia.LicenciaID, _docenteID, dias)),
 					"Licencia prorrogada", "No se pudo prorrogar la licencia");
 				break;
 
 			case "FijarFin":
 				var fechaDeFin = FechaDeFin!.Value;
 				await OperarSobreAprobadaAsync(
-					() => _servicioLicencia.FijarFechaFinLicencia(new FijarFechaFinLicenciaRequest(LicenciaSeleccionada.LicenciaID, _docenteID, fechaDeFin)),
+					() => _servicioLicencia.FijarFechaFinLicencia(new FijarFechaFinLicenciaRequest(licencia.LicenciaID, _docenteID, fechaDeFin)),
 					"Fecha de fin registrada", "No se pudo fijar la fecha de fin");
 				break;
 
 			case "Indefinida":
 				await OperarSobreAprobadaAsync(
-					() => _servicioLicencia.DeclararLicenciaIndefinida(new DeclararLicenciaIndefinidaRequest(LicenciaSeleccionada.LicenciaID, _docenteID)),
+					() => _servicioLicencia.DeclararLicenciaIndefinida(new DeclararLicenciaIndefinidaRequest(licencia.LicenciaID, _docenteID)),
 					"Licencia indefinida", "No se pudo declarar indefinida la licencia");
 				break;
 
 			case "Rechazar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Revisar(
-						titulo: $"Rechazar la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
+						titulo: $"Rechazar la licencia por {licencia.Denominacion.ToLowerInvariant()}",
 						mensaje: "La solicitud queda rechazada y deja de estar pendiente: no se puede editar ni aprobar después. "
 							   + "La observación que escribas queda como motivo.",
 						verbo: "Rechazar licencia")))
@@ -427,12 +500,12 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 				try
 				{
-					var request = new ActualizarEstadoLicenciaRequest(LicenciaID: LicenciaSeleccionada.LicenciaID,
+					var request = new ActualizarEstadoLicenciaRequest(LicenciaID: licencia.LicenciaID,
 																	  DocenteID: _docenteID,
-																	  Observacion: LicenciaSeleccionada.Observacion);
+																	  Observacion: licencia.Observacion);
 					await _servicioLicencia.RechazarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}.", "Licencia rechazada");
+					_dialogService.MostrarInformacion($"{licencia.Denominacion}.", "Licencia rechazada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -445,14 +518,14 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				try
 				{
 					var request = new ModificarLicenciaRequest(DocenteID: _docenteID,
-															   LicenciaID: LicenciaSeleccionada.LicenciaID,
-															   Articulo: LicenciaSeleccionada.Articulo ?? string.Empty,
-															   Dias: LicenciaSeleccionada.Dias,
-															   FechaInicio: LicenciaSeleccionada.FechaInicio,
-															   Observacion: LicenciaSeleccionada.Observacion);
+															   LicenciaID: licencia.LicenciaID,
+															   Articulo: licencia.Articulo ?? string.Empty,
+															   Dias: licencia.Dias,
+															   FechaInicio: licencia.FechaInicio,
+															   Observacion: licencia.Observacion);
 					await _servicioLicencia.ModificarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}, {LicenciaSeleccionada.Dias} días.", "Licencia actualizada");
+					_dialogService.MostrarInformacion($"{licencia.Denominacion}, {licencia.Dias} días.", "Licencia actualizada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -469,13 +542,13 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				try
 				{
 					var request = new NuevaSolicitudLicenciaRequest(DocenteID: _docenteID,
-																	Articulo: LicenciaSeleccionada.Articulo ?? string.Empty,
-																	FechaInicio: LicenciaSeleccionada.FechaInicio,
-																	Dias: LicenciaSeleccionada.Dias,
-																	Observacion: LicenciaSeleccionada.Observacion);
+																	Articulo: licencia.Articulo ?? string.Empty,
+																	FechaInicio: licencia.FechaInicio,
+																	Dias: licencia.Dias,
+																	Observacion: licencia.Observacion);
 					await _servicioLicencia.SolicitarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}, {LicenciaSeleccionada.Dias} días desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()}. Queda pendiente de aprobación.", "Licencia registrada");
+					_dialogService.MostrarInformacion($"{licencia.Denominacion}, {licencia.Dias} días desde el {licencia.FechaInicio.EnFormatoCorto()}. Queda pendiente de aprobación.", "Licencia registrada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -490,8 +563,8 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 			case "Eliminar":
 				if (!_dialogService.ConfirmarAccion(SolicitudDeDialogo.Destructiva(
-						titulo: $"Eliminar la licencia por {LicenciaSeleccionada.Denominacion.ToLowerInvariant()}",
-						consecuencia: $"Se borran los {LicenciaSeleccionada.Dias} días solicitados desde el {LicenciaSeleccionada.FechaInicio.EnFormatoCorto()} "
+						titulo: $"Eliminar la licencia por {licencia.Denominacion.ToLowerInvariant()}",
+						consecuencia: $"Se borran los {licencia.Dias} días solicitados desde el {licencia.FechaInicio.EnFormatoCorto()} "
 									+ "y la licencia desaparece del legajo. Esta acción no se puede deshacer.",
 						verbo: "Eliminar licencia")))
 				{
@@ -500,11 +573,11 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 				try
 				{
-					var request = new EliminarLicenciaRequest(LicenciaID: LicenciaSeleccionada.LicenciaID,
+					var request = new EliminarLicenciaRequest(LicenciaID: licencia.LicenciaID,
 															  DocenteID: _docenteID);
 					await _servicioLicencia.EliminarLicencia(request);
 
-					_dialogService.MostrarInformacion($"{LicenciaSeleccionada.Denominacion}.", "Licencia eliminada");
+					_dialogService.MostrarInformacion($"{licencia.Denominacion}.", "Licencia eliminada");
 					await ExecuteCargarLicenciasCommand();
 				}
 				catch (Exception ex)
@@ -547,7 +620,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 	/// </remarks>
 	private async Task OperarSobreAprobadaAsync(Func<Task> operacion, string tituloExito, string tituloError)
 	{
-		var denominacion = LicenciaSeleccionada.Denominacion;
+		var denominacion = LicenciaSeleccionada?.Denominacion ?? "La licencia";
 
 		try
 		{
@@ -584,6 +657,11 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				HabilitarUpsert = true;
 				HabilitarEdicion = true;
 
+				if (LicenciaSeleccionada is not null)
+				{
+					PedirRegimen(LicenciaSeleccionada);
+				}
+
 				break;
 		}
 	}
@@ -613,6 +691,7 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 				HabilitarRegistro = true;
 
 				LicenciaSeleccionada = new LicenciaViewModel();
+				PedirRegimen(LicenciaSeleccionada);
 
 				break;
 		}

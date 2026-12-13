@@ -302,6 +302,18 @@ public class ServicioLicenciaTests
 	}
 
 	[Fact]
+	public async Task ConsultarRegimenAsync_informa_el_mismo_regimen_que_aplica_la_solicitud()
+	{
+		var suplente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-30), DateTime.Today.AddDays(60)));
+		var sinDesignaciones = SembrarDocente();
+
+		(await _servicio.ConsultarRegimenAsync(new ConsultarRegimenRequest(suplente, DateTime.Today)))
+			.ShouldBe(RegimenesDeLicencia.Suplente);
+		(await _servicio.ConsultarRegimenAsync(new ConsultarRegimenRequest(sinDesignaciones, DateTime.Today)))
+			.ShouldBe(RegimenesDeLicencia.General);
+	}
+
+	[Fact]
 	public async Task SolicitarLicencia_de_un_suplente_con_los_dias_del_regimen_general_lanza_PlazoFijoDeLicenciaIncumplido()
 	{
 		var docente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-30), DateTime.Today.AddDays(60)));

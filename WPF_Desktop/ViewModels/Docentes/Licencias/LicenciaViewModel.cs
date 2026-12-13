@@ -9,7 +9,7 @@ namespace WPF_Desktop.ViewModels.Docentes.Licencias;
 internal partial class LicenciaViewModel : ObservableValidator
 {
 	#region Response
-	private readonly LicenciaResponse _licenciaResponse;
+	private readonly LicenciaResponse? _licenciaResponse;
 	#endregion
 
 	[ObservableProperty]
@@ -63,6 +63,14 @@ internal partial class LicenciaViewModel : ObservableValidator
 	[ObservableProperty]
 	public DateTime? _fechaFin;
 
+	// El régimen (general o suplente) cambia los plazos de enfermedad, matrimonio y fallecimiento. Lo
+	// resuelve Core con los cargos del docente a la fecha de inicio; mientras no llega, el general.
+	[NotifyPropertyChangedFor(nameof(ReferenciaLegal))]
+	[NotifyPropertyChangedFor(nameof(AdmiteIndefinida))]
+	[NotifyPropertyChangedFor(nameof(TieneDiasFijos))]
+	[ObservableProperty]
+	private string _regimen = RegimenesDeLicencia.General;
+
 	[MaxLength(250, ErrorMessage = "El detalle de observación es muy extensa.")]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
@@ -83,30 +91,34 @@ internal partial class LicenciaViewModel : ObservableValidator
 	public LicenciaViewModel(LicenciaResponse licenciaResponse)
 		: this()
 	{
-		if (licenciaResponse is not null)
+		if (licenciaResponse is null)
 		{
-			_licenciaResponse = licenciaResponse;
-
-			LicenciaID = _licenciaResponse.LicenciaID;
-			Articulo = _licenciaResponse.Articulo;
-			Estado = _licenciaResponse.Estado;
-			FechaInicio = _licenciaResponse.FechaInicio;
-			FechaFin = _licenciaResponse.FechaFin;
-			EsIndefinida = !_licenciaResponse.FechaFin.HasValue;
-			Dias = _licenciaResponse.Dias;
-			// Después de Dias: OnDiasChanged recalcula el fin desde el inicio, y en una licencia ya
-			// guardada manda el que viene de la base (una finalizada antes de tiempo no es
-			// inicio + días − 1 si se guardó con la cuenta anterior).
-			FechaFin = _licenciaResponse.FechaFin;
-			Observacion = _licenciaResponse.Observacion;
-			Vencida = _licenciaResponse.Vencida;
+			throw new ArgumentNullException(nameof(licenciaResponse), "No se puede mostrar la licencia sin los datos que devuelve Core.");
 		}
+
+		_licenciaResponse = licenciaResponse;
+
+		LicenciaID = _licenciaResponse.LicenciaID;
+		// Antes del artículo, para que el plazo que propone sea el del régimen con que se guardó.
+		Regimen = _licenciaResponse.Regimen;
+		Articulo = _licenciaResponse.Articulo;
+		Estado = _licenciaResponse.Estado;
+		FechaInicio = _licenciaResponse.FechaInicio;
+		FechaFin = _licenciaResponse.FechaFin;
+		EsIndefinida = !_licenciaResponse.FechaFin.HasValue;
+		Dias = _licenciaResponse.Dias;
+		// Después de Dias: OnDiasChanged recalcula el fin desde el inicio, y en una licencia ya
+		// guardada manda el que viene de la base (una finalizada antes de tiempo no es
+		// inicio + días − 1 si se guardó con la cuenta anterior).
+		FechaFin = _licenciaResponse.FechaFin;
+		Observacion = _licenciaResponse.Observacion;
+		Vencida = _licenciaResponse.Vencida;
 	}
 
 
 	#region Plazo legal
 	private ArticuloDeLicenciaResponse? Plazo =>
-		ArticulosDeLicencia.De(Articulo);
+		ArticulosDeLicencia.De(Articulo, Regimen);
 
 	/// <summary>Nombre legal del artículo, para el listado y los diálogos.</summary>
 	public string Denominacion =>
@@ -133,7 +145,15 @@ internal partial class LicenciaViewModel : ObservableValidator
 
 	// Al elegir el artículo se ajusta lo que la norma ya decide: los días de un plazo fijo y la
 	// fecha de fin de uno que no admite quedar indefinido. El dominio igual lo valida al guardar.
-	partial void OnArticuloChanged(string? value)
+	partial void OnArticuloChanged(string? value) =>
+		AplicarPlazo();
+
+	// Un suplente tiene 6 días de matrimonio y no 15: si el régimen llega después de elegir el
+	// artículo, los días fijos se vuelven a proponer.
+	partial void OnRegimenChanged(string value) =>
+		AplicarPlazo();
+
+	private void AplicarPlazo()
 	{
 		if (Plazo is not { } plazo)
 		{
