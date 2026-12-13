@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class RescisionPuestoNoActivoException : Exception
@@ -7,7 +9,7 @@ public class RescisionPuestoNoActivoException : Exception
 
 	public RescisionPuestoNoActivoException() : base(ERROR) { }
 	public RescisionPuestoNoActivoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public RescisionPuestoNoActivoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

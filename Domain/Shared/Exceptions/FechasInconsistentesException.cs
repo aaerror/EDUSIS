@@ -7,7 +7,7 @@ public class FechasInconsistentesException : Exception
 
 	public FechasInconsistentesException() : base(ERROR) { }
 	public FechasInconsistentesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public FechasInconsistentesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

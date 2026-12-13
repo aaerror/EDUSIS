@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class SexoSinCambiosException : Exception
@@ -7,7 +9,7 @@ public class SexoSinCambiosException : Exception
 
 	public SexoSinCambiosException() : base(ERROR) { }
 	public SexoSinCambiosException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SexoSinCambiosException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

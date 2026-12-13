@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Calificaciones.Exceptions;
 
 public class NotaIncorrectaException : Exception
@@ -8,7 +10,7 @@ public class NotaIncorrectaException : Exception
 	public NotaIncorrectaException()
 		: base(ERROR) { }
 	public NotaIncorrectaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public NotaIncorrectaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

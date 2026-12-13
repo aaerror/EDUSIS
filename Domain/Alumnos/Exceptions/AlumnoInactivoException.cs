@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Alumnos.Exceptions;
 
 public class AlumnoInactivoException : Exception
@@ -7,7 +9,7 @@ public class AlumnoInactivoException : Exception
 
 	public AlumnoInactivoException() : base(ERROR) { }
 	public AlumnoInactivoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public AlumnoInactivoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

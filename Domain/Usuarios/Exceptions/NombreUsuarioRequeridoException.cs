@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Usuarios.Exceptions;
 
 public class NombreUsuarioRequeridoException : Exception
@@ -9,8 +11,8 @@ public class NombreUsuarioRequeridoException : Exception
 		: base(ERROR) { }
 
 	public NombreUsuarioRequeridoException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public NombreUsuarioRequeridoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

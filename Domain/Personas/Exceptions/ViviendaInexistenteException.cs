@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class ViviendaInexistenteException : Exception
@@ -7,7 +9,7 @@ public class ViviendaInexistenteException : Exception
 
 	public ViviendaInexistenteException() : base(ERROR) { }
 	public ViviendaInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public ViviendaInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

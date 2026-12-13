@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class FormatoEmailInvalidoException : Exception
@@ -6,7 +8,7 @@ public class FormatoEmailInvalidoException : Exception
 
 	public FormatoEmailInvalidoException() : base(ERROR) { }
 	public FormatoEmailInvalidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public FormatoEmailInvalidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

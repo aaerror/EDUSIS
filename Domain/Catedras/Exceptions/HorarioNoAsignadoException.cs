@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class HorarioNoAsignadoException : Exception
@@ -8,7 +10,7 @@ public class HorarioNoAsignadoException : Exception
 	public HorarioNoAsignadoException()
 		: base(ERROR) { }
 	public HorarioNoAsignadoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public HorarioNoAsignadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Exceptions;
 
 public class CalificacionNoEncontradaException : Exception
@@ -8,7 +10,7 @@ public class CalificacionNoEncontradaException : Exception
 	public CalificacionNoEncontradaException()
 		: base(ERROR) { }
 	public CalificacionNoEncontradaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CalificacionNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

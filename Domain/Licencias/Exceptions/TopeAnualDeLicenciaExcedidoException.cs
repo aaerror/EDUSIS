@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class TopeAnualDeLicenciaExcedidoException : Exception
@@ -9,7 +11,7 @@ public class TopeAnualDeLicenciaExcedidoException : Exception
 	public TopeAnualDeLicenciaExcedidoException(PlazoLegal plazo, int anio)
 		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) admite hasta {plazo.TopeAnual} {plazo.Computo.Unidad()} en {anio}.") { }
 	public TopeAnualDeLicenciaExcedidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public TopeAnualDeLicenciaExcedidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

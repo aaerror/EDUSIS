@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class DocenteConfirmadoEnCargoDocenteException : Exception
@@ -7,7 +9,7 @@ public class DocenteConfirmadoEnCargoDocenteException : Exception
 
 	public DocenteConfirmadoEnCargoDocenteException() : base(ERROR) { }
 	public DocenteConfirmadoEnCargoDocenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DocenteConfirmadoEnCargoDocenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

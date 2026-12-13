@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Exceptions;
 
 public class CicloLectivoInvalidoException : Exception
@@ -6,8 +8,8 @@ public class CicloLectivoInvalidoException : Exception
 
 
 	public CicloLectivoInvalidoException() : base(ERROR) { }
-	public CicloLectivoInvalidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public CicloLectivoInvalidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public CicloLectivoInvalidoException(string cicloLectivo)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Ciclo lectivo", cicloLectivo)) { }
+	public CicloLectivoInvalidoException(string cicloLectivo, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Ciclo lectivo", cicloLectivo), exception) { }
 }

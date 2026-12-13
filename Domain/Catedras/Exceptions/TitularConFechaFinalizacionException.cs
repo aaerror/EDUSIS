@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 /// <summary>
@@ -18,7 +20,7 @@ public class TitularConFechaFinalizacionException : Exception
 	public TitularConFechaFinalizacionException()
 		: base(ERROR) { }
 	public TitularConFechaFinalizacionException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public TitularConFechaFinalizacionException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

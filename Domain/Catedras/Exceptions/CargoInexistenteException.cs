@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class CargoInexistenteException : Exception
@@ -8,7 +10,7 @@ public class CargoInexistenteException : Exception
 	public CargoInexistenteException()
 		: base(ERROR) { }
 	public CargoInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CargoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

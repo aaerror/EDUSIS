@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class LegajoDocenteInvalidoException : Exception
@@ -6,8 +8,8 @@ public class LegajoDocenteInvalidoException : Exception
 
 
 	public LegajoDocenteInvalidoException() : base(ERROR) { }
-	public LegajoDocenteInvalidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public LegajoDocenteInvalidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public LegajoDocenteInvalidoException(string legajo)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Legajo", legajo)) { }
+	public LegajoDocenteInvalidoException(string legajo, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Legajo", legajo), exception) { }
 }

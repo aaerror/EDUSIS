@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Materias.Exceptions;
 
 public class SinDatosCurriculaException : Exception
@@ -8,7 +10,7 @@ public class SinDatosCurriculaException : Exception
 	public SinDatosCurriculaException()
 		: base(ERROR) { }
 	public SinDatosCurriculaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SinDatosCurriculaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

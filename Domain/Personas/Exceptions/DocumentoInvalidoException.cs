@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class DocumentoInvalidoException : Exception
@@ -6,8 +8,8 @@ public class DocumentoInvalidoException : Exception
 
 
 	public DocumentoInvalidoException() : base(ERROR) { }
-	public DocumentoInvalidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public DocumentoInvalidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public DocumentoInvalidoException(string documento)
+		: base(DetalleDeExcepcion.Componer(ERROR, "DNI", documento)) { }
+	public DocumentoInvalidoException(string documento, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "DNI", documento), exception) { }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Core.ServicioCurriculas.Exceptions;
 
 public class CurriculaNoEncontradaException : Exception
@@ -8,7 +10,7 @@ public class CurriculaNoEncontradaException : Exception
 	public CurriculaNoEncontradaException()
 		: base(ERROR) { }
 	public CurriculaNoEncontradaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CurriculaNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

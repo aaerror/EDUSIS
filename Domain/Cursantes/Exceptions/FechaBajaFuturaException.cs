@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Exceptions;
 
 public class FechaBajaFuturaException : Exception
@@ -8,7 +10,7 @@ public class FechaBajaFuturaException : Exception
 	public FechaBajaFuturaException()
 		: base(ERROR) { }
 	public FechaBajaFuturaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public FechaBajaFuturaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

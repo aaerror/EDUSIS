@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class PuestoDocenteInactivoException : Exception
@@ -6,8 +8,8 @@ public class PuestoDocenteInactivoException : Exception
 
 
 	public PuestoDocenteInactivoException() : base(ERROR) { }
-	public PuestoDocenteInactivoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public PuestoDocenteInactivoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public PuestoDocenteInactivoException(string motivo)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Motivo", motivo)) { }
+	public PuestoDocenteInactivoException(string motivo, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Motivo", motivo), exception) { }
 }

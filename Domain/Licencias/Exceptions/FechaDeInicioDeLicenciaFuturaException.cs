@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class FechaDeInicioDeLicenciaFuturaException : Exception
@@ -9,8 +11,8 @@ public class FechaDeInicioDeLicenciaFuturaException : Exception
 		: base(ERROR) { }
 
 	public FechaDeInicioDeLicenciaFuturaException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public FechaDeInicioDeLicenciaFuturaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

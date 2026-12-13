@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class LicenciaActivaException : Exception
@@ -9,8 +11,8 @@ public class LicenciaActivaException : Exception
 		: base(ERROR) { }
 
 	public LicenciaActivaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public LicenciaActivaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

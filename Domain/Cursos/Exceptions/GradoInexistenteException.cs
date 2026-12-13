@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursos.Exceptions;
 
 public class GradoInexistenteException : Exception
@@ -7,7 +9,7 @@ public class GradoInexistenteException : Exception
 
 	public GradoInexistenteException() : base(ERROR) { }
 	public GradoInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public GradoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

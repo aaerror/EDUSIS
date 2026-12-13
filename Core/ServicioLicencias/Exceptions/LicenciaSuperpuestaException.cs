@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Core.ServicioLicencias.Exceptions;
 
 /// <summary>
@@ -15,7 +17,7 @@ public class LicenciaSuperpuestaException : Exception
 	public LicenciaSuperpuestaException()
 		: base(ERROR) { }
 	public LicenciaSuperpuestaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public LicenciaSuperpuestaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

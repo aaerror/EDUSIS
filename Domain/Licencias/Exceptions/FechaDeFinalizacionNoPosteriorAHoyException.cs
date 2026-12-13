@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class FechaDeFinalizacionNoPosteriorAHoyException : Exception
@@ -9,8 +11,8 @@ public class FechaDeFinalizacionNoPosteriorAHoyException : Exception
 		: base(ERROR) { }
 
 	public FechaDeFinalizacionNoPosteriorAHoyException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public FechaDeFinalizacionNoPosteriorAHoyException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

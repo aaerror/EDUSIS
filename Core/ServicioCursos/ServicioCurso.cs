@@ -46,7 +46,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -77,7 +77,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -166,7 +166,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -222,7 +222,7 @@ internal class ServicioCurso : IServicio, IServicioCurso
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class PuestoDocenteNoPendienteException : Exception
@@ -7,7 +9,7 @@ public class PuestoDocenteNoPendienteException : Exception
 
 	public PuestoDocenteNoPendienteException() : base(ERROR) { }
 	public PuestoDocenteNoPendienteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PuestoDocenteNoPendienteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

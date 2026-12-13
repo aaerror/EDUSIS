@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class InicioPuestoPasadoException : Exception
@@ -7,7 +9,7 @@ public class InicioPuestoPasadoException : Exception
 
 	public InicioPuestoPasadoException() : base(ERROR) { }
 	public InicioPuestoPasadoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public InicioPuestoPasadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

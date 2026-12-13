@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class AltaActivaConInicioFuturoException : Exception
@@ -7,7 +9,7 @@ public class AltaActivaConInicioFuturoException : Exception
 
 	public AltaActivaConInicioFuturoException() : base(ERROR) { }
 	public AltaActivaConInicioFuturoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public AltaActivaConInicioFuturoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

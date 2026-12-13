@@ -14,6 +14,7 @@ using Core.ServicioReportes;
 using Core.ServicioUsuarios;
 using Core.Shared.Seguridad;
 using Core.UnitTests.Infraestructura;
+using Domain.Shared;
 using Domain.Usuarios;
 using EDUSIS.TestSupport;
 using EDUSIS.TestSupport.Fakes;
@@ -529,15 +530,17 @@ public class AutorizacionDeCasosDeUsoTests
 	}
 
 	[Fact]
-	public async Task El_mensaje_del_permiso_denegado_nombra_la_operacion_y_el_permiso_que_falta()
+	public async Task El_permiso_denegado_muestra_el_permiso_que_falta_y_deja_la_operacion_para_el_log()
 	{
 		using var host = HostSinPermisos();
 
 		var excepcion = await Should.ThrowAsync<PermisoDenegadoException>(
 			() => host.Resolver<IServicioDocente>().RegistrarDocenteAsync(null!));
 
-		// La operación la completa [CallerMemberName] en SesionActualExtensions.Exigir.
-		excepcion.Message.ShouldContain(nameof(IServicioDocente.RegistrarDocenteAsync));
+		// La operación la completa [CallerMemberName] en SesionActualExtensions.Exigir: es un nombre de
+		// método, así que va al log y no al mensaje que muestra la UI.
+		excepcion.Message.ShouldNotContain(nameof(IServicioDocente.RegistrarDocenteAsync));
+		excepcion.DetalleTecnico().ShouldContain(nameof(IServicioDocente.RegistrarDocenteAsync));
 		excepcion.Message.ShouldContain(Permiso.GestionarDocentes.Descripcion);
 	}
 	#endregion

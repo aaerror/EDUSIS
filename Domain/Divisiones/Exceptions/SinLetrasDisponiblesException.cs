@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Divisiones.Exceptions;
 
 public class SinLetrasDisponiblesException : Exception
@@ -8,7 +10,7 @@ public class SinLetrasDisponiblesException : Exception
 	public SinLetrasDisponiblesException()
 		: base(ERROR) { }
 	public SinLetrasDisponiblesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SinLetrasDisponiblesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Horarios.Exceptions;
 
 public class HorarioDuplicadoException : Exception
@@ -8,7 +10,7 @@ public class HorarioDuplicadoException : Exception
 	public HorarioDuplicadoException()
 		: base(ERROR) { }
 	public HorarioDuplicadoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public HorarioDuplicadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

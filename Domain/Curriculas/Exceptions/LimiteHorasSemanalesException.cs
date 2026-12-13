@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Curriculas.Exceptions;
 
 public class LimiteHorasSemanalesException : Exception
@@ -8,7 +10,7 @@ public class LimiteHorasSemanalesException : Exception
 	public LimiteHorasSemanalesException()
 		: base(ERROR) { }
 	public LimiteHorasSemanalesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public LimiteHorasSemanalesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

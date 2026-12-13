@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class UbicacionIncompletaException : Exception
@@ -9,8 +11,8 @@ public class UbicacionIncompletaException : Exception
 		: base(ERROR) { }
 
 	public UbicacionIncompletaException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public UbicacionIncompletaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

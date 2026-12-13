@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class FechaNacimientoFuturaException : Exception
@@ -6,8 +8,8 @@ public class FechaNacimientoFuturaException : Exception
 
 
 	public FechaNacimientoFuturaException() : base(ERROR) { }
-	public FechaNacimientoFuturaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public FechaNacimientoFuturaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public FechaNacimientoFuturaException(string fecha)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Fecha", fecha)) { }
+	public FechaNacimientoFuturaException(string fecha, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Fecha", fecha), exception) { }
 }

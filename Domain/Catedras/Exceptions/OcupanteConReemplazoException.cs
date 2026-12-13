@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class OcupanteConReemplazoException : Exception
@@ -8,7 +10,7 @@ public class OcupanteConReemplazoException : Exception
 	public OcupanteConReemplazoException()
 		: base(ERROR) { }
 	public OcupanteConReemplazoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public OcupanteConReemplazoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Divisiones.Exceptions;
 
 public class DescripcionDivisionInvalidaException : Exception
@@ -8,9 +10,9 @@ public class DescripcionDivisionInvalidaException : Exception
 	public DescripcionDivisionInvalidaException()
 		: base(ERROR) { }
 
-	public DescripcionDivisionInvalidaException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+	public DescripcionDivisionInvalidaException(string descripcion)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Ingresado", descripcion)) { }
 
-	public DescripcionDivisionInvalidaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+	public DescripcionDivisionInvalidaException(string descripcion, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Ingresado", descripcion), exception) { }
 }

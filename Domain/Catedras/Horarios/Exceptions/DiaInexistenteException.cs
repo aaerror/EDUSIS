@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Horarios.Exceptions;
 
 public class DiaInexistenteException : Exception
@@ -7,7 +9,7 @@ public class DiaInexistenteException : Exception
 
 	public DiaInexistenteException() : base(ERROR) { }
 	public DiaInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DiaInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

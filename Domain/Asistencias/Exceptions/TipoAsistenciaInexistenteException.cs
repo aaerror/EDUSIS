@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class TipoAsistenciaInexistenteException : Exception
@@ -7,7 +9,7 @@ public class TipoAsistenciaInexistenteException : Exception
 
 	public TipoAsistenciaInexistenteException() : base(ERROR) { }
 	public TipoAsistenciaInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public TipoAsistenciaInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

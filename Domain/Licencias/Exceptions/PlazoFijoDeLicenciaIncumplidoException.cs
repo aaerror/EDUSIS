@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class PlazoFijoDeLicenciaIncumplidoException : Exception
@@ -9,7 +11,7 @@ public class PlazoFijoDeLicenciaIncumplidoException : Exception
 	public PlazoFijoDeLicenciaIncumplidoException(PlazoLegal plazo)
 		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) corresponde a {plazo.Dias} {plazo.Computo.Unidad()}.") { }
 	public PlazoFijoDeLicenciaIncumplidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PlazoFijoDeLicenciaIncumplidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

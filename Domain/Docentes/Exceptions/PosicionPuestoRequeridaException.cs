@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class PosicionPuestoRequeridaException : Exception
@@ -7,7 +9,7 @@ public class PosicionPuestoRequeridaException : Exception
 
 	public PosicionPuestoRequeridaException() : base(ERROR) { }
 	public PosicionPuestoRequeridaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PosicionPuestoRequeridaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

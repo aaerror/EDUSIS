@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Curriculas.Exceptions;
 
 public class CurriculaNoVigenteException : Exception
@@ -8,7 +10,7 @@ public class CurriculaNoVigenteException : Exception
 	public CurriculaNoVigenteException()
 		: base(ERROR) { }
 	public CurriculaNoVigenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CurriculaNoVigenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

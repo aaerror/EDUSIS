@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class HorasCatedraCompletasException : Exception
@@ -8,7 +10,7 @@ public class HorasCatedraCompletasException : Exception
 	public HorasCatedraCompletasException()
 		: base(ERROR) { }
 	public HorasCatedraCompletasException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public HorasCatedraCompletasException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

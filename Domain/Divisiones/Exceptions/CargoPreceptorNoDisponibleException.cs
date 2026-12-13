@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Divisiones.Exceptions;
 
 public class CargoPreceptorNoDisponibleException : Exception
@@ -8,7 +10,7 @@ public class CargoPreceptorNoDisponibleException : Exception
 	public CargoPreceptorNoDisponibleException()
 		: base(ERROR) { }
 	public CargoPreceptorNoDisponibleException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CargoPreceptorNoDisponibleException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Horarios.Exceptions;
 
 public class DiaNoHabilException : Exception
@@ -7,7 +9,7 @@ public class DiaNoHabilException : Exception
 
 	public DiaNoHabilException() : base(ERROR) { }
 	public DiaNoHabilException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DiaNoHabilException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Exceptions;
 
 public class PeriodoInexistenteException : Exception
@@ -7,7 +9,7 @@ public class PeriodoInexistenteException : Exception
 
 	public PeriodoInexistenteException() : base(ERROR) { }
 	public PeriodoInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PeriodoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

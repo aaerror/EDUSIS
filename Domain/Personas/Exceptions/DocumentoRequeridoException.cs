@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class DocumentoRequeridoException : Exception
@@ -7,7 +9,7 @@ public class DocumentoRequeridoException : Exception
 
 	public DocumentoRequeridoException() : base(ERROR) { }
 	public DocumentoRequeridoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DocumentoRequeridoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

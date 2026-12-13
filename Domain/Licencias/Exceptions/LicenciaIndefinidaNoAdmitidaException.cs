@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class LicenciaIndefinidaNoAdmitidaException : Exception
@@ -9,7 +11,7 @@ public class LicenciaIndefinidaNoAdmitidaException : Exception
 	public LicenciaIndefinidaNoAdmitidaException(PlazoLegal plazo)
 		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) no puede quedar sin fecha de fin.") { }
 	public LicenciaIndefinidaNoAdmitidaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public LicenciaIndefinidaNoAdmitidaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

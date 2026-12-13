@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class PlanillaSinCursantesException : Exception
@@ -8,7 +10,7 @@ public class PlanillaSinCursantesException : Exception
 	public PlanillaSinCursantesException()
 		: base(ERROR) { }
 	public PlanillaSinCursantesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PlanillaSinCursantesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

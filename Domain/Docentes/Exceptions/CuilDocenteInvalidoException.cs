@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class CuilDocenteInvalidoException : Exception
@@ -6,8 +8,8 @@ public class CuilDocenteInvalidoException : Exception
 
 
 	public CuilDocenteInvalidoException() : base(ERROR) { }
-	public CuilDocenteInvalidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public CuilDocenteInvalidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public CuilDocenteInvalidoException(string cuil)
+		: base(DetalleDeExcepcion.Componer(ERROR, "CUIL", cuil)) { }
+	public CuilDocenteInvalidoException(string cuil, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "CUIL", cuil), exception) { }
 }

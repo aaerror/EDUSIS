@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Alumnos.Exceptions;
 
 public class LegajosAgotadosException : Exception
@@ -8,7 +10,7 @@ public class LegajosAgotadosException : Exception
 	public LegajosAgotadosException()
 		: base(ERROR) { }
 	public LegajosAgotadosException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public LegajosAgotadosException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

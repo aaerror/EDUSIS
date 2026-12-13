@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Curriculas.Exceptions;
 
 public class LimiteEspaciosCurricularesException : Exception
@@ -8,7 +10,7 @@ public class LimiteEspaciosCurricularesException : Exception
 	public LimiteEspaciosCurricularesException()
 		: base(ERROR) { }
 	public LimiteEspaciosCurricularesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public LimiteEspaciosCurricularesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

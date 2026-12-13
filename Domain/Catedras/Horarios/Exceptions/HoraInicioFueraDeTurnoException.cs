@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Horarios.Exceptions;
 
 public class HoraInicioFueraDeTurnoException : Exception
@@ -7,7 +9,7 @@ public class HoraInicioFueraDeTurnoException : Exception
 
 	public HoraInicioFueraDeTurnoException() : base(ERROR) { }
 	public HoraInicioFueraDeTurnoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public HoraInicioFueraDeTurnoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

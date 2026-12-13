@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Materias.Exceptions;
 
 public class CargaHorariaInvalidaException : Exception
@@ -8,7 +10,7 @@ public class CargaHorariaInvalidaException : Exception
 	public CargaHorariaInvalidaException()
 		: base(ERROR) { }
 	public CargaHorariaInvalidaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CargaHorariaInvalidaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

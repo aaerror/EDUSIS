@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Exceptions;
 
 public class SinDatosDivisionException : Exception
@@ -8,7 +10,7 @@ public class SinDatosDivisionException : Exception
 	public SinDatosDivisionException()
 		: base(ERROR) { }
 	public SinDatosDivisionException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SinDatosDivisionException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

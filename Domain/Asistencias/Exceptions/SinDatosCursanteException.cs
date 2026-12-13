@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class SinDatosCursanteException : Exception
@@ -8,7 +10,7 @@ public class SinDatosCursanteException : Exception
 	public SinDatosCursanteException()
 		: base(ERROR) { }
 	public SinDatosCursanteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SinDatosCursanteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

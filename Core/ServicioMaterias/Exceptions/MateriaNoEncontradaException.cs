@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Core.ServicioMaterias.Exceptions;
 
 public class MateriaNoEncontradaException : Exception
@@ -8,7 +10,7 @@ public class MateriaNoEncontradaException : Exception
 	public MateriaNoEncontradaException()
 		: base(ERROR) { }
 	public MateriaNoEncontradaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public MateriaNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

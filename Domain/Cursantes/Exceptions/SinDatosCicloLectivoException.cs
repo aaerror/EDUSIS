@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Exceptions;
 
 public class SinDatosCicloLectivoException : Exception
@@ -8,7 +10,7 @@ public class SinDatosCicloLectivoException : Exception
 	public SinDatosCicloLectivoException()
 		: base(ERROR) { }
 	public SinDatosCicloLectivoException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SinDatosCicloLectivoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

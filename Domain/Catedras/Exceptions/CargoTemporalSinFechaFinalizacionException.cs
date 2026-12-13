@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class CargoTemporalSinFechaFinalizacionException : Exception
@@ -8,7 +10,7 @@ public class CargoTemporalSinFechaFinalizacionException : Exception
 	public CargoTemporalSinFechaFinalizacionException()
 		: base(ERROR) { }
 	public CargoTemporalSinFechaFinalizacionException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CargoTemporalSinFechaFinalizacionException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

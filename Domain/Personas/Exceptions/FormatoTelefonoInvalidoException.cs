@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class FormatoTelefonoInvalidoException : Exception
@@ -8,7 +10,7 @@ public class FormatoTelefonoInvalidoException : Exception
 	public FormatoTelefonoInvalidoException()
 		: base(ERROR) { }
 	public FormatoTelefonoInvalidoException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public FormatoTelefonoInvalidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Core.ServicioLicencias.Exceptions;
 
 public class LicenciaNoEncontradaException : Exception
@@ -8,7 +10,7 @@ public class LicenciaNoEncontradaException : Exception
 	public LicenciaNoEncontradaException()
 		: base(ERROR) { }
 	public LicenciaNoEncontradaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public LicenciaNoEncontradaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

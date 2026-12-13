@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class CargoNoIniciadoException : Exception
@@ -7,7 +9,7 @@ public class CargoNoIniciadoException : Exception
 	public CargoNoIniciadoException()
 		: base(ERROR) { }
 	public CargoNoIniciadoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CargoNoIniciadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

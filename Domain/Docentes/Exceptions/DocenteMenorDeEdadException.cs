@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class DocenteMenorDeEdadException : Exception
@@ -7,7 +9,7 @@ public class DocenteMenorDeEdadException : Exception
 
 	public DocenteMenorDeEdadException() : base(ERROR) { }
 	public DocenteMenorDeEdadException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DocenteMenorDeEdadException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Usuarios.Exceptions;
 
 public class UsuarioSinDocenteException : Exception
@@ -9,8 +11,8 @@ public class UsuarioSinDocenteException : Exception
 		: base(ERROR) { }
 
 	public UsuarioSinDocenteException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public UsuarioSinDocenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class DocenteEnFuncionesException : Exception
@@ -8,7 +10,7 @@ public class DocenteEnFuncionesException : Exception
 	public DocenteEnFuncionesException()
 		: base(ERROR) { }
 	public DocenteEnFuncionesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DocenteEnFuncionesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

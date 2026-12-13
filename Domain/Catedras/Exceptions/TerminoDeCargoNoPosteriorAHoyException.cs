@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class TerminoDeCargoNoPosteriorAHoyException : Exception
@@ -9,8 +11,8 @@ public class TerminoDeCargoNoPosteriorAHoyException : Exception
 		: base(ERROR) { }
 
 	public TerminoDeCargoNoPosteriorAHoyException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public TerminoDeCargoNoPosteriorAHoyException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

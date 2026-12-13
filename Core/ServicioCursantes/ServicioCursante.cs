@@ -34,7 +34,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		var cursante = await _unitOfWork.Cursantes.BuscarPorIDAsync(unCursante);
 		if (cursante is null)
 		{
-			throw new CursanteNoEncontradoException(nameof(unCursante));
+			throw new CursanteNoEncontradoException();
 		}
 
 		return cursante;
@@ -79,7 +79,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -102,7 +102,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -125,7 +125,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -190,7 +190,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -240,7 +240,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -282,7 +282,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -320,7 +320,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -351,7 +351,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -380,7 +380,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -407,7 +407,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}
@@ -434,7 +434,7 @@ internal class ServicioCursante : IServicio, IServicioCursante
 		}
 		catch (Exception ex)
 		{
-			_logger.LogDebug($"\nExcepción generada: {ex.Message}\n");
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
 			throw;
 		}
 	}

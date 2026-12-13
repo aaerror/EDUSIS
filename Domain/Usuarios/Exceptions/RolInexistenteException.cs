@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Usuarios.Exceptions;
 
 public class RolInexistenteException : Exception
@@ -9,8 +11,8 @@ public class RolInexistenteException : Exception
 		: base(ERROR) { }
 
 	public RolInexistenteException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public RolInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

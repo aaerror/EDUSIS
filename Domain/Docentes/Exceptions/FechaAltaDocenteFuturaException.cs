@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class FechaAltaDocenteFuturaException : Exception
@@ -6,8 +8,8 @@ public class FechaAltaDocenteFuturaException : Exception
 
 
 	public FechaAltaDocenteFuturaException() : base(ERROR) { }
-	public FechaAltaDocenteFuturaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public FechaAltaDocenteFuturaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public FechaAltaDocenteFuturaException(string fecha)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Fecha", fecha)) { }
+	public FechaAltaDocenteFuturaException(string fecha, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Fecha", fecha), exception) { }
 }

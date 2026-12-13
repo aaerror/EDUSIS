@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Horarios.Exceptions;
 
 public class TurnoInexistenteException : Exception
@@ -7,7 +9,7 @@ public class TurnoInexistenteException : Exception
 
 	public TurnoInexistenteException() : base(ERROR) { }
 	public TurnoInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public TurnoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

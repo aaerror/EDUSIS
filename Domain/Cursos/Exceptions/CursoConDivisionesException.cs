@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursos.Exceptions;
 
 public class CursoConDivisionesException : Exception
@@ -8,7 +10,7 @@ public class CursoConDivisionesException : Exception
 	public CursoConDivisionesException()
 		: base(ERROR) { }
 	public CursoConDivisionesException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CursoConDivisionesException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

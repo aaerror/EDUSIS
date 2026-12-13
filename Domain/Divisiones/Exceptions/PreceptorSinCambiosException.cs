@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Divisiones.Exceptions;
 
 public class PreceptorSinCambiosException : Exception
@@ -8,7 +10,7 @@ public class PreceptorSinCambiosException : Exception
 	public PreceptorSinCambiosException()
 		: base(ERROR) { }
 	public PreceptorSinCambiosException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PreceptorSinCambiosException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

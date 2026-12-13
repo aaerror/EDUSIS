@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Divisiones.Exceptions;
 
 public class SinDatosPreceptorException : Exception
@@ -8,7 +10,7 @@ public class SinDatosPreceptorException : Exception
 	public SinDatosPreceptorException()
 		: base(ERROR) { }
 	public SinDatosPreceptorException(string parametro)
-		: base(string.Format($"{ERROR}. Par�metro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public SinDatosPreceptorException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Par�metro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

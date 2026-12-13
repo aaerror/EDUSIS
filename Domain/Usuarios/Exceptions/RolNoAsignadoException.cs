@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Usuarios.Exceptions;
 
 public class RolNoAsignadoException : Exception
@@ -9,8 +11,8 @@ public class RolNoAsignadoException : Exception
 		: base(ERROR) { }
 
 	public RolNoAsignadoException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public RolNoAsignadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

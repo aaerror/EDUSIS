@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class PlanillaAbiertaException : Exception
@@ -8,7 +10,7 @@ public class PlanillaAbiertaException : Exception
 	public PlanillaAbiertaException()
 		: base(ERROR) { }
 	public PlanillaAbiertaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PlanillaAbiertaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -27,7 +27,7 @@ internal static class SesionActualExtensions
 	{
 		if (!sesion.TienePermiso(unPermiso))
 		{
-			throw new PermisoDenegadoException($"{operacion} requiere «{unPermiso.Descripcion}»");
+			throw new PermisoDenegadoException(operacion, $"«{unPermiso.Descripcion}»");
 		}
 	}
 
@@ -54,6 +54,6 @@ internal static class SesionActualExtensions
 
 		var descripciones = string.Join(" o ", losPermisos.Select(x => $"«{x.Descripcion}»"));
 
-		throw new PermisoDenegadoException($"{operacion} requiere {descripciones}");
+		throw new PermisoDenegadoException(operacion, descripciones);
 	}
 }

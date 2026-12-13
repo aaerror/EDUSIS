@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class PlazoMaximoDeLicenciaExcedidoException : Exception
@@ -9,7 +11,7 @@ public class PlazoMaximoDeLicenciaExcedidoException : Exception
 	public PlazoMaximoDeLicenciaExcedidoException(PlazoLegal plazo)
 		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) admite hasta {plazo.Dias} {plazo.Computo.Unidad()}.") { }
 	public PlazoMaximoDeLicenciaExcedidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PlazoMaximoDeLicenciaExcedidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

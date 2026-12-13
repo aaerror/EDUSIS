@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Personas.Exceptions;
 
 public class NacionalidadRequeridaException : Exception
@@ -7,7 +9,7 @@ public class NacionalidadRequeridaException : Exception
 
 	public NacionalidadRequeridaException() : base(ERROR) { }
 	public NacionalidadRequeridaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public NacionalidadRequeridaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

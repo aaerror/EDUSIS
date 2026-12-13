@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class PlanillaCerradaNoEliminableException : Exception
@@ -8,7 +10,7 @@ public class PlanillaCerradaNoEliminableException : Exception
 	public PlanillaCerradaNoEliminableException()
 		: base(ERROR) { }
 	public PlanillaCerradaNoEliminableException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PlanillaCerradaNoEliminableException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

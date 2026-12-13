@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class InicioPuestoAnteriorAlAltaDocenteException : Exception
@@ -7,7 +9,7 @@ public class InicioPuestoAnteriorAlAltaDocenteException : Exception
 
 	public InicioPuestoAnteriorAlAltaDocenteException() : base(ERROR) { }
 	public InicioPuestoAnteriorAlAltaDocenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public InicioPuestoAnteriorAlAltaDocenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

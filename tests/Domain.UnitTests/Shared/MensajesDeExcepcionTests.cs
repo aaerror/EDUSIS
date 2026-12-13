@@ -87,4 +87,43 @@ public class MensajesDeExcepcionTests
 
 		vacias.ShouldBeEmpty("estas excepciones construyen un mensaje vacío: " + string.Join(", ", vacias));
 	}
+
+	/// <summary>
+	/// Un argumento llamado <c>parametro</c> es detalle técnico (casi siempre un <c>nameof</c>): la UI
+	/// muestra <c>ex.Message</c> tal cual, así que con él el mensaje tiene que ser el mismo que sin él.
+	/// Un dato de negocio (legajo, CUIL, motivo) se declara con su propio nombre y sí se muestra.
+	/// </summary>
+	[Fact]
+	[Trait("Categoria", Categorias.Unidad)]
+	public void El_parametro_tecnico_no_cambia_el_mensaje_que_lee_el_usuario()
+	{
+		var conParametro = ExcepcionesConstruiblesSinArgumentos()
+			.Where(t => t.GetConstructor(new[] { typeof(string) })?.GetParameters()[0].Name == "parametro")
+			.ToList();
+
+		conParametro.Count.ShouldBeGreaterThan(50);
+
+		var distintas = conParametro
+			.Where(t => ((Exception) Activator.CreateInstance(t, "request.DocenteID")!).Message
+						!= ((Exception) Activator.CreateInstance(t)!).Message)
+			.Select(t => t.Name)
+			.OrderBy(nombre => nombre)
+			.ToList();
+
+		distintas.ShouldBeEmpty("estas excepciones muestran su parámetro técnico al usuario: " + string.Join(", ", distintas));
+	}
+
+	[Theory]
+	[Trait("Categoria", Categorias.Unidad)]
+	[InlineData("Regla violada.", "fechaInicio", "Regla violada. Parámetro: fechaInicio")]
+	[InlineData("Regla violada", "fechaInicio", "Regla violada. Parámetro: fechaInicio")]
+	[InlineData("Regla violada.", "", "Regla violada.")]
+	[InlineData("Regla violada.", null, "Regla violada.")]
+	public void El_detalle_tecnico_no_duplica_el_punto_ni_deja_el_parametro_vacio(string mensaje, string? parametro, string esperado)
+	{
+		var excepcion = new Exception(mensaje);
+		excepcion.AdjuntarParametro(parametro);
+
+		excepcion.DetalleTecnico().ShouldBe(esperado);
+	}
 }

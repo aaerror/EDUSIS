@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursos.Exceptions;
 
 public class NivelEducativoInexistenteException : Exception
@@ -7,7 +9,7 @@ public class NivelEducativoInexistenteException : Exception
 
 	public NivelEducativoInexistenteException() : base(ERROR) { }
 	public NivelEducativoInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public NivelEducativoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

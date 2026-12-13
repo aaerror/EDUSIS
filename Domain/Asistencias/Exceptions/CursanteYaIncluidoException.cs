@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class CursanteYaIncluidoException : Exception
@@ -8,7 +10,7 @@ public class CursanteYaIncluidoException : Exception
 	public CursanteYaIncluidoException()
 		: base(ERROR) { }
 	public CursanteYaIncluidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public CursanteYaIncluidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

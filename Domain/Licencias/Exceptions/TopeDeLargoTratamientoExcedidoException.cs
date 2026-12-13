@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class TopeDeLargoTratamientoExcedidoException : Exception
@@ -9,7 +11,7 @@ public class TopeDeLargoTratamientoExcedidoException : Exception
 	public TopeDeLargoTratamientoExcedidoException(int diasYaTomados)
 		: base($"{ERROR} Ya tiene {diasYaTomados} días acumulados.") { }
 	public TopeDeLargoTratamientoExcedidoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public TopeDeLargoTratamientoExcedidoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

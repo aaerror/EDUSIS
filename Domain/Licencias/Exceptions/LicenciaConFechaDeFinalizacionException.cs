@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Licencias.Exceptions;
 
 public class LicenciaConFechaDeFinalizacionException : Exception
@@ -9,8 +11,8 @@ public class LicenciaConFechaDeFinalizacionException : Exception
 		: base(ERROR) { }
 
 	public LicenciaConFechaDeFinalizacionException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public LicenciaConFechaDeFinalizacionException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

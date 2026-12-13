@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Calificaciones.Exceptions;
 
 public class RecuperatorioDeNotaFinalException : Exception
@@ -8,7 +10,7 @@ public class RecuperatorioDeNotaFinalException : Exception
 	public RecuperatorioDeNotaFinalException()
 		: base(ERROR) { }
 	public RecuperatorioDeNotaFinalException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public RecuperatorioDeNotaFinalException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

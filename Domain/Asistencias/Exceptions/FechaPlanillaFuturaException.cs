@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Asistencias.Exceptions;
 
 public class FechaPlanillaFuturaException : Exception
@@ -8,7 +10,7 @@ public class FechaPlanillaFuturaException : Exception
 	public FechaPlanillaFuturaException()
 		: base(ERROR) { }
 	public FechaPlanillaFuturaException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public FechaPlanillaFuturaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

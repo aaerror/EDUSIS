@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Calificaciones.Exceptions;
 
 public class FechaDeExamenPosteriorAHoyException : Exception
@@ -8,7 +10,7 @@ public class FechaDeExamenPosteriorAHoyException : Exception
 	public FechaDeExamenPosteriorAHoyException()
 		: base(ERROR) { }
 	public FechaDeExamenPosteriorAHoyException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public FechaDeExamenPosteriorAHoyException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Cursantes.Calificaciones.Exceptions;
 
 public class NotaRequeridaException : Exception
@@ -8,7 +10,7 @@ public class NotaRequeridaException : Exception
 	public NotaRequeridaException()
 		: base(ERROR) { }
 	public NotaRequeridaException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public NotaRequeridaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

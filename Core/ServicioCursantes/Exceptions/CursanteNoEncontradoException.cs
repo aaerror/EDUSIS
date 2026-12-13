@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Core.ServicioCursantes.Exceptions;
 
 public class CursanteNoEncontradoException : Exception
@@ -7,8 +9,8 @@ public class CursanteNoEncontradoException : Exception
 
 	public CursanteNoEncontradoException()
 		: base(ERROR) { }
-	public CursanteNoEncontradoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public CursanteNoEncontradoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public CursanteNoEncontradoException(string cicloLectivo)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Ciclo lectivo", cicloLectivo)) { }
+	public CursanteNoEncontradoException(string cicloLectivo, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Ciclo lectivo", cicloLectivo), exception) { }
 }

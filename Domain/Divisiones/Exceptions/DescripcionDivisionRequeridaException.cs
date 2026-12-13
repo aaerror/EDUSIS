@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Divisiones.Exceptions;
 
 public class DescripcionDivisionRequeridaException : Exception
@@ -9,8 +11,8 @@ public class DescripcionDivisionRequeridaException : Exception
 		: base(ERROR) { }
 
 	public DescripcionDivisionRequeridaException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public DescripcionDivisionRequeridaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

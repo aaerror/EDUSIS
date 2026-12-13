@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class CuilNoCorrespondeAlDocumentoException : Exception
@@ -6,8 +8,8 @@ public class CuilNoCorrespondeAlDocumentoException : Exception
 
 
 	public CuilNoCorrespondeAlDocumentoException() : base(ERROR) { }
-	public CuilNoCorrespondeAlDocumentoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
-	public CuilNoCorrespondeAlDocumentoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+	public CuilNoCorrespondeAlDocumentoException(string cuil)
+		: base(DetalleDeExcepcion.Componer(ERROR, "CUIL", cuil)) { }
+	public CuilNoCorrespondeAlDocumentoException(string cuil, Exception exception)
+		: base(DetalleDeExcepcion.Componer(ERROR, "CUIL", cuil), exception) { }
 }

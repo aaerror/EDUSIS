@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Core.Shared.Seguridad;
 
 internal class PermisoDenegadoException : Exception
@@ -8,7 +10,14 @@ internal class PermisoDenegadoException : Exception
 	public PermisoDenegadoException()
 		: base(ERROR) { }
 	public PermisoDenegadoException(string parametro)
-		: base($"{ERROR} Parámetro: {parametro}") { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public PermisoDenegadoException(string parametro, Exception exception)
-		: base($"{ERROR} Parámetro: {parametro}", exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
+
+	/// <summary>
+	/// El permiso que falta es lo que el usuario puede pedirle al administrador; el nombre del método
+	/// es para el log.
+	/// </summary>
+	public PermisoDenegadoException(string operacion, string permisosRequeridos)
+		: base(DetalleDeExcepcion.Componer(ERROR, "Requiere", permisosRequeridos)) { this.AdjuntarParametro(operacion); }
 }

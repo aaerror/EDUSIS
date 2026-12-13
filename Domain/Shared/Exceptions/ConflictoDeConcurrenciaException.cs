@@ -14,8 +14,8 @@ public class ConflictoDeConcurrenciaException : Exception
 		: base(ERROR) { }
 
 	public ConflictoDeConcurrenciaException(string parametro)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 
 	public ConflictoDeConcurrenciaException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR} Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

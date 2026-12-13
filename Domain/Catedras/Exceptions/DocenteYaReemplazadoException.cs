@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Catedras.Exceptions;
 
 public class DocenteYaReemplazadoException : Exception
@@ -8,7 +10,7 @@ public class DocenteYaReemplazadoException : Exception
 	public DocenteYaReemplazadoException()
 		: base(ERROR) { }
 	public DocenteYaReemplazadoException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public DocenteYaReemplazadoException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }

@@ -1,3 +1,5 @@
+using Domain.Shared;
+
 namespace Domain.Docentes.Exceptions;
 
 public class EstadoPuestoInexistenteException : Exception
@@ -7,7 +9,7 @@ public class EstadoPuestoInexistenteException : Exception
 
 	public EstadoPuestoInexistenteException() : base(ERROR) { }
 	public EstadoPuestoInexistenteException(string parametro)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
+		: base(ERROR) { this.AdjuntarParametro(parametro); }
 	public EstadoPuestoInexistenteException(string parametro, Exception exception)
-		: base(string.Format($"{ERROR}. Parámetro: {parametro}"), exception) { }
+		: base(ERROR, exception) { this.AdjuntarParametro(parametro); }
 }
