@@ -199,10 +199,10 @@ internal sealed class Sembradora
 				// ListarPreceptoresActivosAsync y la pantalla de divisiones quedaría sin
 				// preceptores para elegir.
 				//
-				// La fecha de inicio es HOY y no la de alta porque AsignarCargoDocente exige
-				// que no sea anterior al alta del docente, y Puesto.EstaActivo() mira que el
-				// período esté vigente.
-				.ConPuesto(posicion.ToString(), nameof(EstadoPuesto.Activo), DateTime.Today)
+				// El puesto empieza el día del alta: AsignarCargoDocente exige que no sea
+				// anterior, y un alta activa admite inicio pasado (sólo el pendiente lo
+				// rechaza). Sin fecha de fin queda vigente, que es lo que mira EstaActivo().
+				.ConPuesto(posicion.ToString(), nameof(EstadoPuesto.Activo), fechaAlta)
 				.Build();
 
 			docentes.Add(docente);
