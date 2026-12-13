@@ -529,4 +529,68 @@ public class LicenciaTests
 		Should.Throw<LicenciaIndefinidaNoAdmitidaException>(() => licencia.EstablecerLicenciaIndefinida());
 	}
 	#endregion
+
+	#region Días hábiles (Ley 4356, art. 15)
+	// 2026-03-06 es viernes; el reloj se fija después para que ningún inicio sea futuro.
+	private static readonly DateTime Viernes = new(2026, 3, 6);
+
+	[Fact]
+	public void Examen_se_cuenta_en_dias_habiles_y_el_resto_en_corridos()
+	{
+		foreach (var articulo in Enum.GetValues<Articulo>())
+		{
+			PlazoLegal.De(articulo).Computo.ShouldBe(articulo == Articulo.Examen ? Computo.Habiles : Computo.Corridos);
+		}
+	}
+
+	[Fact]
+	public void Una_licencia_por_examen_saltea_el_fin_de_semana_al_calcular_la_fecha_de_fin()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 3, 31));
+
+		var licencia = new Licencia(Guid.NewGuid(), nameof(Articulo.Examen), Viernes, 3, null);
+
+		licencia.Periodo.FechaFin.ShouldBe(new DateTime(2026, 3, 10));
+		licencia.Dias.ShouldBe(3);
+	}
+
+	[Fact]
+	public void Una_licencia_por_examen_de_quince_dias_habiles_abarca_tres_semanas()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 3, 31));
+
+		var licencia = new Licencia(Guid.NewGuid(), nameof(Articulo.Examen), new DateTime(2026, 3, 2), 15, null);
+
+		licencia.Periodo.FechaFin.ShouldBe(new DateTime(2026, 3, 20));
+		licencia.Dias.ShouldBe(15);
+	}
+
+	[Fact]
+	public void Una_licencia_por_examen_de_mas_de_quince_dias_habiles_lanza_PlazoMaximoDeLicenciaExcedidoException()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 3, 31));
+
+		var ex = Should.Throw<PlazoMaximoDeLicenciaExcedidoException>(() =>
+			new Licencia(Guid.NewGuid(), nameof(Articulo.Examen), new DateTime(2026, 3, 2), 16, null));
+
+		ex.Message.ShouldContain("15 días hábiles");
+	}
+
+	[Fact]
+	public void ExtenderLicencia_por_examen_suma_dias_habiles_desde_el_siguiente_al_ultimo()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 3, 31));
+		var licencia = new LicenciaBuilder()
+			.ConArticulo(nameof(Articulo.Examen))
+			.ConFechaInicio(new DateTime(2026, 3, 5))
+			.ConFechaFin(Viernes)
+			.Aprobada()
+			.Build();
+
+		licencia.ExtenderLicencia(1);
+
+		licencia.Periodo.FechaFin.ShouldBe(new DateTime(2026, 3, 9));
+		licencia.Dias.ShouldBe(3);
+	}
+	#endregion
 }

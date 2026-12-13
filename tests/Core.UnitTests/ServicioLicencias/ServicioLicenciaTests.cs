@@ -225,6 +225,49 @@ public class ServicioLicenciaTests
 	}
 	#endregion
 
+	#region Topes (TopesDeLicencia)
+	// Fechas fijas: el tope es por año calendario y una fecha relativa a hoy podría cruzar el año.
+	[Fact]
+	public async Task SolicitarLicencia_que_supera_el_tope_anual_lanza_TopeAnualDeLicenciaExcedido_y_no_guarda()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 6, 30));
+		var docente = SembrarDocente();
+		SembrarLicenciaDe(docente, new DateTime(2026, 3, 2), new DateTime(2026, 3, 7), aprobada: true, articulo: nameof(Articulo.AtencionDeFamiliar));
+
+		await Should.ThrowAsync<TopeAnualDeLicenciaExcedidoException>(() => _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+			docente, nameof(Articulo.AtencionDeFamiliar), new DateTime(2026, 6, 1), Dias: 5, null)));
+
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+
+	[Fact]
+	public async Task ModificarLicencia_no_suma_su_propio_periodo_anterior_al_tope_anual()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 6, 30));
+		var docente = Guid.NewGuid();
+		var pendiente = SembrarLicenciaDe(docente, new DateTime(2026, 3, 2), new DateTime(2026, 3, 11), articulo: nameof(Articulo.AtencionDeFamiliar));
+
+		await _servicio.ModificarLicencia(new ModificarLicenciaRequest(
+			pendiente.Id, docente, nameof(Articulo.AtencionDeFamiliar), new DateTime(2026, 3, 3), Dias: 10, null));
+
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(1);
+	}
+
+	[Fact]
+	public async Task ExtenderLicencia_mas_alla_del_tope_anual_lanza_TopeAnualDeLicenciaExcedido()
+	{
+		using var _ = RelojFijo.En(new DateTime(2026, 6, 30));
+		var docente = Guid.NewGuid();
+		SembrarLicenciaDe(docente, new DateTime(2026, 3, 2), new DateTime(2026, 3, 6), aprobada: true, articulo: nameof(Articulo.AtencionDeFamiliar));
+		var activa = SembrarLicenciaDe(docente, new DateTime(2026, 6, 1), new DateTime(2026, 6, 5), aprobada: true, articulo: nameof(Articulo.AtencionDeFamiliar));
+
+		await Should.ThrowAsync<TopeAnualDeLicenciaExcedidoException>(() => _servicio.ExtenderLicencia(
+			new ExtenderLicenciaRequest(activa.Id, docente, Dias: 1)));
+
+		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);
+	}
+	#endregion
+
 	#region Licencia aprobada
 	[Fact]
 	public async Task FinalizarLicencia_la_finaliza_guarda_y_publica_LicenciaFinalizadaEvent()

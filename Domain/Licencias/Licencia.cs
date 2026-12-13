@@ -69,8 +69,9 @@ public sealed class Licencia : Entity
 	{ }
 
 	/// <summary>
-	/// Solicitud expresada como la carga el usuario: fecha de inicio y días corridos. Cero días es
-	/// una licencia sin fecha de fin, que sólo admiten los artículos de plazo abierto.
+	/// Solicitud expresada como la carga el usuario: fecha de inicio y días según el cómputo del
+	/// artículo (corridos o hábiles). Cero días es una licencia sin fecha de fin, que sólo admiten
+	/// los artículos de plazo abierto.
 	/// </summary>
 	public Licencia(
 		Guid docenteID,
@@ -83,33 +84,34 @@ public sealed class Licencia : Entity
 				docenteID,
 				ConvertirArticulo(articulo),
 				Estado.Pendiente,
-				PeriodoSegun(fechaInicio, cantidadDias),
+				PeriodoSegun(ConvertirArticulo(articulo), fechaInicio, cantidadDias),
 				observacion)
 	{ }
 
 	private static Articulo ConvertirArticulo(string articulo) =>
 		Enumerados.Convertir<Articulo>(articulo, valor => new ArticuloInexistenteException(valor));
 
-	// Días corridos (Ley 4356, art. 25) y la fecha de fin es el ÚLTIMO día de licencia: 15 días
-	// desde el 01/03 terminan el 15/03. Sumar los días sin restar uno daba un día de más, y con
-	// él dos licencias consecutivas compartían un día.
-	private static RangoFechas PeriodoSegun(DateTime fechaInicio, int cantidadDias) =>
+	// La fecha de fin es el ÚLTIMO día de licencia: 15 días corridos desde el 01/03 terminan el
+	// 15/03. Sumar los días sin restar uno daba un día de más, y con él dos licencias consecutivas
+	// compartían un día. En días hábiles (examen) los fines de semana no consumen días.
+	private static RangoFechas PeriodoSegun(Articulo articulo, DateTime fechaInicio, int cantidadDias) =>
 		cantidadDias > 0
-			? RangoFechas.Create(fechaInicio.Date, fechaInicio.Date.AddDays(cantidadDias - 1))
+			? RangoFechas.Create(fechaInicio.Date, PlazoLegal.De(articulo).UltimoDia(fechaInicio, cantidadDias))
 			: RangoFechas.Create(fechaInicio.Date);
 
 	/// <summary>
-	/// Días de licencia del período, contando el de inicio y el de fin. Cero si es indefinido.
+	/// Días de licencia del período según el cómputo del artículo, contando el de inicio y el de
+	/// fin. Cero si es indefinido.
 	/// </summary>
 	/// <remarks>
 	/// No es <c>RangoFechas.Duracion</c>: esa mide la diferencia entre fechas (el día de fin no se
 	/// suma), que es la cuenta de los demás agregados. Una licencia de un día empieza y termina el
 	/// mismo día.
 	/// </remarks>
-	private static int DiasDe(RangoFechas periodo) =>
+	private static int DiasDe(Articulo articulo, RangoFechas periodo) =>
 		periodo.EsIndeterminado()
 			? 0
-			: (periodo.FechaFin!.Value.Date - periodo.FechaInicio.Date).Days + 1;
+			: PlazoLegal.De(articulo).DiasEntre(periodo.FechaInicio, periodo.FechaFin!.Value);
 	#endregion
 
 	/// <summary>
@@ -137,9 +139,12 @@ public sealed class Licencia : Entity
 	public PlazoLegal PlazoLegal =>
 		PlazoLegal.De(Articulo);
 
-	/// <summary>Días de licencia, contando el de inicio y el de fin. Cero si es indefinida.</summary>
+	/// <summary>
+	/// Días de licencia según el cómputo del artículo, contando el de inicio y el de fin. Cero si
+	/// es indefinida.
+	/// </summary>
 	public int Dias =>
-		DiasDe(Periodo);
+		DiasDe(Articulo, Periodo);
 
 	/// <summary>
 	/// El período tiene que respetar el plazo que la norma asigna al artículo. Se invoca en cada
@@ -163,7 +168,7 @@ public sealed class Licencia : Entity
 			throw new LicenciaIndefinidaNoAdmitidaException(plazo);
 		}
 
-		var dias = DiasDe(periodo);
+		var dias = DiasDe(articulo, periodo);
 
 		if (plazo.Tipo == TipoDePlazo.Fijo && dias != plazo.Dias)
 		{
@@ -378,7 +383,7 @@ public sealed class Licencia : Entity
 		ValidarInicioNoFuturo(fechaInicio);
 
 		var nuevoArticulo = ConvertirArticulo(articulo);
-		var nuevoPeriodo = PeriodoSegun(fechaInicio, cantidadDias);
+		var nuevoPeriodo = PeriodoSegun(nuevoArticulo, fechaInicio, cantidadDias);
 		ValidarPlazo(nuevoArticulo, nuevoPeriodo);
 
 		Articulo = nuevoArticulo;
@@ -399,7 +404,10 @@ public sealed class Licencia : Entity
 			throw new LicenciaIndefinidaException();
 		}
 
-		var nuevoPeriodo = Periodo.ActualizarFechaFin(Periodo.FechaFin!.Value.AddDays(cantidadDias));
+		// La prórroga cuenta como el artículo: en días hábiles, los días se suman a partir del
+		// siguiente al último de licencia y los fines de semana del medio no los consumen.
+		var nuevoFin = PlazoLegal.UltimoDia(Periodo.FechaFin!.Value.AddDays(1), cantidadDias);
+		var nuevoPeriodo = Periodo.ActualizarFechaFin(nuevoFin);
 		ValidarPlazo(Articulo, nuevoPeriodo);
 
 		Periodo = nuevoPeriodo;

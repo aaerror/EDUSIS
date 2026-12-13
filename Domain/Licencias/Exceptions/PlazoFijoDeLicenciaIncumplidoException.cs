@@ -7,7 +7,7 @@ public class PlazoFijoDeLicenciaIncumplidoException : Exception
 
 	public PlazoFijoDeLicenciaIncumplidoException() : base(ERROR) { }
 	public PlazoFijoDeLicenciaIncumplidoException(PlazoLegal plazo)
-		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) corresponde a {plazo.Dias} días.") { }
+		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) corresponde a {plazo.Dias} {plazo.Computo.Unidad()}.") { }
 	public PlazoFijoDeLicenciaIncumplidoException(string parametro)
 		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public PlazoFijoDeLicenciaIncumplidoException(string parametro, Exception exception)

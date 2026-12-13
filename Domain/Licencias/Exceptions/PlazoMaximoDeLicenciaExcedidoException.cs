@@ -7,7 +7,7 @@ public class PlazoMaximoDeLicenciaExcedidoException : Exception
 
 	public PlazoMaximoDeLicenciaExcedidoException() : base(ERROR) { }
 	public PlazoMaximoDeLicenciaExcedidoException(PlazoLegal plazo)
-		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) admite hasta {plazo.Dias} días.") { }
+		: base($"{ERROR} {plazo.Denominacion} ({plazo.Norma}) admite hasta {plazo.Dias} {plazo.Computo.Unidad()}.") { }
 	public PlazoMaximoDeLicenciaExcedidoException(string parametro)
 		: base(string.Format($"{ERROR}. Parámetro: {parametro}")) { }
 	public PlazoMaximoDeLicenciaExcedidoException(string parametro, Exception exception)

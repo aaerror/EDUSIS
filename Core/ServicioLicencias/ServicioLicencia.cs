@@ -137,6 +137,14 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 		}
 	}
 
+	// Los topes suman las demás licencias del docente: los decide el servicio de dominio y acá
+	// sólo se le pasan. Se invoca donde el período puede crecer (solicitud, corrección, prórroga).
+	private async Task ValidarTopesAsync(Licencia licencia)
+	{
+		var licenciasDelDocente = await _unitOfWork.Licencias.BuscarLicenciasDeDocenteAsync(licencia.DocenteID);
+		TopesDeLicencia.Validar(licencia, licenciasDelDocente);
+	}
+
 	private async Task GuardarAsync(Licencia licencia, string operacion)
 	{
 		_unitOfWork.Licencias.Modificar(licencia);
@@ -220,6 +228,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 
 			licencia.ExtenderLicencia(request.Dias);
 			await ValidarSinSuperposicionAsync(licencia);
+			await ValidarTopesAsync(licencia);
 
 			await GuardarAsync(licencia, "extendida");
 		}
@@ -290,6 +299,7 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 			licencia.ModificarSolicitud(request.Articulo, request.FechaInicio, request.Dias);
 			licencia.ModificarObservaciones(request.Observacion);
 			await ValidarSinSuperposicionAsync(licencia);
+			await ValidarTopesAsync(licencia);
 
 			await GuardarAsync(licencia, "modificada");
 		}
@@ -347,10 +357,12 @@ internal class ServicioLicencia : IServicio, IServicioLicencia
 				throw new DocenteNoEncontradoException(nameof(request.DocenteID));
 			}
 
-			// El período (inicio + días corridos, o sin fin si son cero) y su plazo legal los decide
-			// el agregado: el servicio ya no calcula la fecha de fin ni elige el constructor.
+			// El período (inicio + días según el cómputo del artículo, o sin fin si son cero) y su
+			// plazo legal los decide el agregado: el servicio no calcula la fecha de fin ni elige el
+			// constructor.
 			var licencia = new Licencia(request.DocenteID, request.Articulo, request.FechaInicio, request.Dias, request.Observacion);
 			await ValidarSinSuperposicionAsync(licencia);
+			await ValidarTopesAsync(licencia);
 
 			await _unitOfWork.Licencias.AgregarAsync(licencia);
 			var result = await _unitOfWork.GuardarCambiosAsync();
