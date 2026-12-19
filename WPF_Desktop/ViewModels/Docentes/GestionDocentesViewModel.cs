@@ -94,11 +94,12 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	private string _termino = string.Empty;
 
 	public const string TODAS = "Todas";
+	public const string TODOS = "Todos";
 	public const string EN_EJERCICIO = "En ejercicio";
 	public const string PENDIENTE = "Pendiente";
 
 	public IReadOnlyList<string> OpcionesDePosicion { get; } = new[] { TODAS }.Concat(Catalogo.Posiciones).ToList();
-	public IReadOnlyList<string> OpcionesDeEstado { get; } = new[] { TODAS, EN_EJERCICIO, PENDIENTE };
+	public IReadOnlyList<string> OpcionesDeEstado { get; } = new[] { TODOS, EN_EJERCICIO, PENDIENTE };
 
 	/// <summary>
 	/// Posición y estado se cumplen en el MISMO puesto: "Preceptor pendiente" no trae al profesor en
@@ -108,7 +109,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	private string _posicionFiltrada = TODAS;
 
 	[ObservableProperty]
-	private string _estadoFiltrado = TODAS;
+	private string _estadoFiltrado = TODOS;
 
 	public const string ORDEN_LEGAJO = "Legajo";
 	public const string ORDEN_DOCENTE = "Docente";
@@ -280,7 +281,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	private bool TienePuestoFiltrado(LegajoDocenteViewModel docente)
 	{
-		if (PosicionFiltrada == TODAS && EstadoFiltrado == TODAS)
+		if (PosicionFiltrada == TODAS && EstadoFiltrado == TODOS)
 		{
 			return true;
 		}
