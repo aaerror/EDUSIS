@@ -1,17 +1,16 @@
 using Bogus;
+using Core.ServicioCatedras;
+using Core.ServicioDocentes;
 using Core.ServicioSeguridad;
-using Domain.Alumnos;
-using Domain.Asistencias;
 using Domain.Catedras;
 using Domain.Catedras.Horarios;
 using Domain.Catedras.SituacionesRevista;
 using Domain.Curriculas;
-using Domain.Cursantes;
-using Domain.Cursantes.Calificaciones;
 using Domain.Cursos;
 using Domain.Divisiones;
 using Domain.Docentes;
 using Domain.Docentes.Puestos;
+using Domain.Licencias;
 using Domain.Materias;
 using Domain.Personas;
 using Domain.Personas.Domicilios;
@@ -34,24 +33,26 @@ namespace EDUSIS.Seed;
 ///   <item><b>Construcción</b>: los builders de <c>EDUSIS.TestSupport.Domain</c>, que usan los constructores públicos del dominio y por lo tanto validan invariantes y encolan eventos igual que producción.</item>
 ///   <item><b>Volumen</b>: Bogus con locale <c>es</c> y semilla fija, sólo para nombres, domicilios y fechas.</item>
 /// </list>
-/// Las identidades únicas (DNI, CUIL, legajos) <strong>no</strong> salen de Bogus sino de
+/// Las identidades únicas (DNI, CUIL, legajos y el sufijo del correo) <strong>no</strong> salen de Bogus sino de
 /// contadores: el dominio y la base exigen unicidad, y un generador aleatorio la rompe por
 /// colisión tarde o temprano, de forma intermitente y por lo tanto difícil de diagnosticar.
 /// </remarks>
-internal sealed class Sembradora
+internal sealed partial class Sembradora
 {
 	#region Parámetros del dataset
-	/// <summary>Alumnos por división. <c>Division.MAX_ALUMNOS</c> es 35, así que 25 deja margen para probar inscripciones a mano.</summary>
-	private const int ALUMNOS_POR_DIVISION = 25;
+	/// <summary>
+	/// Profesores sin cátedra propia. Sólo revistan como suplentes, que es lo que los ubica en el
+	/// régimen de licencias de suplentes: lo decide el cargo de mayor jerarquía.
+	/// </summary>
+	private const int PROFESORES_SUPLENTES = 4;
 
-	/// <summary>Días hábiles hacia atrás con planilla de asistencia tomada.</summary>
-	private const int DIAS_DE_ASISTENCIA = 5;
+	private const int DIVISIONES_POR_PRECEPTOR = 2;
 
-	/// <summary>Una de cada tantas cátedras recibe además un suplente que reemplaza al titular.</summary>
-	private const int CATEDRAS_POR_SUPLENTE = 8;
+	/// <summary>Una de cada tantas cátedras tuvo antes a otro docente.</summary>
+	private const int CATEDRAS_POR_RECAMBIO = 15;
 
-	/// <summary>Materias con calificaciones cargadas, por cursante.</summary>
-	private const int MATERIAS_CALIFICADAS = 3;
+	/// <summary>Horas que una cátedra ocupa por día mientras haya otros días libres.</summary>
+	private const int HORAS_POR_DIA = 2;
 
 	/// <summary>Contraseña de todos los usuarios sembrados. Es un dataset de demo, no un entorno real.</summary>
 	internal const string PASSWORD_DEMO = "Edusis2026";
@@ -63,6 +64,8 @@ internal sealed class Sembradora
 	private readonly EdusisDBContext _contexto;
 	private readonly IUnitOfWork _unidadDeTrabajo;
 	private readonly IServicioSeguridad _seguridad;
+	private readonly IServicioDocente _servicioDocente;
+	private readonly IServicioCatedra _servicioCatedra;
 	private readonly ILogger<Sembradora> _logger;
 	private readonly Faker _faker = new("es");
 
@@ -70,6 +73,7 @@ internal sealed class Sembradora
 	private int _siguienteDocumento = 25_000_000;
 	private int _siguienteLegajoDocente = 100_200;
 	private int _siguienteLegajoAlumno = 1;
+	private int _siguienteEmail = 1;
 	#endregion
 
 	#region Ocupación horaria
@@ -92,11 +96,15 @@ internal sealed class Sembradora
 		EdusisDBContext contexto,
 		IUnitOfWork unidadDeTrabajo,
 		IServicioSeguridad seguridad,
+		IServicioDocente servicioDocente,
+		IServicioCatedra servicioCatedra,
 		ILogger<Sembradora> logger)
 	{
 		_contexto = contexto;
 		_unidadDeTrabajo = unidadDeTrabajo;
 		_seguridad = seguridad;
+		_servicioDocente = servicioDocente;
+		_servicioCatedra = servicioCatedra;
 		_logger = logger;
 	}
 
@@ -105,30 +113,31 @@ internal sealed class Sembradora
 		AdjuntarDatosDeReferencia();
 
 		var docentes = await SembrarDocentesAsync();
-		var alumnos = await SembrarAlumnosAsync();
-		var cursos = await SembrarCursosAsync();
-		var curriculas = await SembrarCurriculasAsync(cursos);
-		var materias = await SembrarMateriasAsync(cursos, curriculas);
-		var divisiones = await SembrarDivisionesAsync(cursos, docentes.Preceptores);
-		var catedras = await SembrarCatedrasAsync(cursos, divisiones, materias, docentes.Profesores);
-		var cursantes = await SembrarCursantesAsync(divisiones, alumnos, materias, cursos);
-		var planillas = await SembrarPlanillasAsync(divisiones, cursantes, docentes.Preceptores);
+		var cursos = await SembrarCursosAsync(docentes);
+		var catedras = await SembrarCatedrasAsync(cursos, docentes);
+		var licencias = await SembrarLicenciasAsync(docentes, catedras);
+		var alumnado = await SembrarAlumnadoAsync(cursos);
+		var planillas = await SembrarPlanillasAsync(cursos, alumnado.Cursantes, docentes);
 		var usuarios = await SembrarUsuariosAsync(docentes);
+
+		await VerificarCasosDelPersonalAsync();
 
 		return new ResumenDeSiembra(
 			Docentes: docentes.Todos.Count,
-			Alumnos: alumnos.Count,
+			Alumnos: alumnado.Alumnos.Count,
 			Cursos: cursos.Count,
-			Curriculas: curriculas.Count,
-			Materias: materias.Values.Sum(lista => lista.Count),
-			Divisiones: divisiones.Values.Sum(lista => lista.Count),
+			Curriculas: cursos.Sum(curso => curso.CantidadDeCurriculas),
+			Materias: cursos.Sum(curso => curso.CantidadDeMaterias),
+			Divisiones: cursos.Sum(curso => curso.Divisiones.Count),
 			Catedras: catedras.Count,
 			HorariosAsignados: catedras.Sum(catedra => catedra.HorasAsignadas),
 			HorariosSinAsignar: catedras.Sum(catedra => catedra.HorasSinAsignar),
-			Cursantes: cursantes.Count,
-			Calificaciones: cursantes.Sum(cursante => cursante.Calificaciones.Count),
+			CatedrasSinDocente: catedras.Count(catedra => catedra.SituacionEnFuncionesID is null),
+			Licencias: licencias.Count,
+			Cursantes: alumnado.Cursantes.Count,
+			Calificaciones: alumnado.Cursantes.Sum(cursante => cursante.Calificaciones.Count),
 			Planillas: planillas.Count,
-			Usuarios: usuarios.Count);
+			Cuentas: usuarios);
 	}
 
 	#region Capa de referencia
@@ -151,29 +160,38 @@ internal sealed class Sembradora
 							  Rol.Secretaria,
 							  Rol.Preceptoria,
 							  Rol.SecretariaAcademica);
-		_logger.LogInformation("Roles de referencia adjuntos al contexto (los seis, como Unchanged).");
 	}
 	#endregion
 
 	#region Docentes
 	private async Task<PlantelDocente> SembrarDocentesAsync()
 	{
-		// Un plantel con la forma de una escuela: una conducción chica, un preceptor por
-		// división y profesores de sobra para cubrir las cátedras sin saturar horarios.
+		// Un plantel con la forma de una escuela: una conducción chica, un preceptor cada
+		// dos divisiones y los profesores que pide el reparto de cátedras por área.
 		var directivos = ConstruirDocentes(cantidad: 2, Posicion.Directivo);
 		var secretarias = ConstruirDocentes(cantidad: 2, Posicion.Secretaria);
 		var preceptores = ConstruirDocentes(
-			cantidad: EscuelaDemo.Cursos.Length * EscuelaDemo.Divisiones.Length,
+			cantidad: (EscuelaDemo.Cursos.Sum(curso => curso.Divisiones.Count) + 1) / DIVISIONES_POR_PRECEPTOR,
 			Posicion.Preceptor);
-		var profesores = ConstruirDocentes(cantidad: 35, Posicion.Profesor);
+		var titulares = ConstruirDocentes(EscuelaDemo.RepartoDeCatedras().Max() + 1, Posicion.Profesor);
+		var suplentes = ConstruirDocentes(PROFESORES_SUPLENTES, Posicion.Profesor);
 
-		var todos = directivos.Concat(secretarias).Concat(preceptores).Concat(profesores).ToList();
+		var desafectado = ConstruirDocenteDesafectado();
+
+		var todos = directivos
+			.Concat(secretarias)
+			.Concat(preceptores)
+			.Concat(titulares)
+			.Concat(suplentes)
+			.Concat(ConstruirDocentesConSituacionesParticulares())
+			.Append(desafectado)
+			.ToList();
 
 		await _unidadDeTrabajo.Docentes.AgregarRangoAsync(todos);
 		await _unidadDeTrabajo.GuardarCambiosAsync();
 		_logger.LogInformation("Docentes sembrados: {Cantidad}.", todos.Count);
 
-		return new PlantelDocente(todos, directivos, secretarias, preceptores, profesores);
+		return new PlantelDocente(todos, directivos, secretarias, preceptores, titulares, suplentes, desafectado);
 	}
 
 	private List<Docente> ConstruirDocentes(int cantidad, Posicion posicion)
@@ -182,17 +200,9 @@ internal sealed class Sembradora
 
 		for (var i = 0; i < cantidad; i++)
 		{
-			var sexo = _faker.PickRandom<Sexo>();
-			var fechaAlta = DateTime.Today.AddYears(-_faker.Random.Int(1, 15));
+			var fechaAlta = FechaAltaAlAzar();
 
-			var docente = new DocenteBuilder()
-				.ConDatosPersonales(DatosPersonalesDe(sexo, edad: EdadDocenteEnActividad(sexo)))
-				.ConDomicilio(DomicilioAlAzar())
-				.ConEmail(_faker.Internet.Email())
-				.ConTelefono(TelefonoAlAzar())
-				.ConLegajo(SiguienteLegajoDocente())
-				.ConCuil(CuilPara(_siguienteDocumento - 1, sexo))
-				.ConFechaAlta(fechaAlta)
+			docentes.Add(NuevoDocente(fechaAlta)
 				// Estado "Activo" y NO el "Pendiente" del builder por omisión:
 				// DocenteRepository.BuscarSegunPosicionAsync filtra por
 				// `Estado == EstadoPuesto.Activo`, así que un puesto pendiente no aparece en
@@ -203,178 +213,222 @@ internal sealed class Sembradora
 				// anterior, y un alta activa admite inicio pasado (sólo el pendiente lo
 				// rechaza). Sin fecha de fin queda vigente, que es lo que mira EstaActivo().
 				.ConPuesto(posicion.ToString(), nameof(EstadoPuesto.Activo), fechaAlta)
-				.Build();
-
-			docentes.Add(docente);
+				.Build());
 		}
 
 		return docentes;
 	}
-	#endregion
 
-	#region Alumnos
-	private async Task<List<Alumno>> SembrarAlumnosAsync()
+	/// <summary>
+	/// Un docente por cada situación que el índice y las alertas del personal distinguen y que el
+	/// plantel regular, todo activo y con un único puesto vigente, no muestra.
+	/// </summary>
+	/// <remarks>
+	/// Van aparte del plantel para no alterar cátedras, divisiones ni cuentas: ninguno de ellos
+	/// está designado en ningún lado.
+	/// </remarks>
+	private List<Docente> ConstruirDocentesConSituacionesParticulares()
 	{
-		var cantidad = EscuelaDemo.Cursos.Length * EscuelaDemo.Divisiones.Length * ALUMNOS_POR_DIVISION;
-		var alumnos = new List<Alumno>(cantidad);
+		var hoy = DateTime.Today;
+		const string ACTIVO = nameof(EstadoPuesto.Activo);
+		const string PENDIENTE = nameof(EstadoPuesto.Pendiente);
 
-		for (var i = 0; i < cantidad; i++)
+		var sinPuesto = NuevoDocente(FechaAltaAlAzar()).Build();
+
+		// Empieza hoy y nadie lo activó todavía: un pendiente no admite inicio pasado.
+		var pendienteDeActivar = NuevoDocente(FechaAltaAlAzar())
+			.ConPuesto(nameof(Posicion.Auxiliar), PENDIENTE, hoy)
+			.Build();
+
+		var pendienteAFuturo = NuevoDocente(FechaAltaAlAzar())
+			.ConPuesto(nameof(Posicion.Psicologo), PENDIENTE, hoy.AddDays(30))
+			.Build();
+
+		// Cumple 65 dentro de seis meses, adentro de Docente.MesesDeAvisoDeJubilacion.
+		var altaDelProximoAJubilarse = hoy.AddYears(-25);
+		var proximoAJubilarse = NuevoDocente(
+				altaDelProximoAJubilarse,
+				Sexo.Masculino,
+				hoy.AddYears(-65).AddMonths(6))
+			.ConPuesto(nameof(Posicion.Auxiliar), ACTIVO, altaDelProximoAJubilarse)
+			.Build();
+
+		// Dos puestos vigentes (uno de ellos eventual) y uno ya rescindido.
+		var altaConVariosPuestos = hoy.AddYears(-8);
+		var conVariosPuestos = NuevoDocente(altaConVariosPuestos)
+			.ConPuesto(nameof(Posicion.Auxiliar), ACTIVO, altaConVariosPuestos)
+			.ConPuesto(nameof(Posicion.Psicopedagogo), ACTIVO, hoy.AddYears(-4))
+			.ConPuesto(nameof(Posicion.Psicologo), ACTIVO, hoy.AddMonths(-3), hoy.AddMonths(6))
+			.Build();
+		conVariosPuestos.RescindirCargoDocente(
+			conVariosPuestos.Puestos.Single(puesto => puesto.Posicion == Posicion.Auxiliar).Id,
+			hoy.AddYears(-4));
+
+		return new List<Docente>
 		{
-			var sexo = _faker.PickRandom<Sexo>();
-
-			alumnos.Add(new AlumnoBuilder()
-				.ConDatosPersonales(DatosPersonalesDe(sexo, edad: _faker.Random.Int(12, 19)))
-				.ConDomicilio(DomicilioAlAzar())
-				.ConEmail(_faker.Internet.Email())
-				.ConTelefono(TelefonoAlAzar())
-				.ConLegajo(SiguienteLegajoAlumno())
-				.Build());
-		}
-
-		await _unidadDeTrabajo.Alumnos.AgregarRangoAsync(alumnos);
-		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Alumnos sembrados: {Cantidad}.", alumnos.Count);
-
-		return alumnos;
-	}
-	#endregion
-
-	#region Cursos, currículas y materias
-	private async Task<List<Curso>> SembrarCursosAsync()
-	{
-		var cursos = EscuelaDemo.Cursos
-			.Select(grado => new CursoBuilder()
-				.ConGrado(grado.ToString())
-				.ConNivelEducativo(EscuelaDemo.Nivel.ToString())
-				.Build())
-			.ToList();
-
-		await _unidadDeTrabajo.Cursos.AgregarRangoAsync(cursos);
-		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Cursos sembrados: {Cantidad}.", cursos.Count);
-
-		return cursos;
+			sinPuesto,
+			pendienteDeActivar,
+			pendienteAFuturo,
+			proximoAJubilarse,
+			conVariosPuestos
+		};
 	}
 
 	/// <summary>
-	/// Una currícula <strong>vigente</strong> por curso: arrancó en marzo de este ciclo y no
-	/// tiene fecha de fin. Es el punto de congelamiento que habilita a las cátedras a copiar la
-	/// carga horaria de las materias.
+	/// Ex docente: dio clases como interino y dejó la escuela hace un año. Se lo desafecta con el
+	/// reloj en esa fecha porque <c>Desafectar</c> cierra el período en el día en que corre.
 	/// </summary>
-	private async Task<List<Curricula>> SembrarCurriculasAsync(List<Curso> cursos)
+	private Docente ConstruirDocenteDesafectado()
 	{
-		var inicioDelCiclo = new DateTime(DateTime.Today.Year, 3, 1);
+		var fechaAlta = DateTime.Today.AddYears(-10);
+		var docente = NuevoDocente(fechaAlta)
+			.ConPuesto(nameof(Posicion.Profesor), nameof(EstadoPuesto.Activo), fechaAlta)
+			.Build();
 
-		var curriculas = cursos
-			.Select(curso => new CurriculaBuilder()
-				.ConCurso(curso.Id)
-				.ConFechaInicio(inicioDelCiclo)
-				.ConFechaFin(null)
-				.Build())
-			.ToList();
+		using var _ = Reloj.Fijar(new RelojFijo(DateTime.Today.AddYears(-1)));
+		docente.Desafectar();
 
-		await _unidadDeTrabajo.Curriculas.AgregarRangoAsync(curriculas);
-		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Currículas vigentes sembradas: {Cantidad}.", curriculas.Count);
-
-		return curriculas;
+		return docente;
 	}
 
-	private async Task<Dictionary<Guid, List<Materia>>> SembrarMateriasAsync(
-		List<Curso> cursos,
-		List<Curricula> curriculas)
+	private DocenteBuilder NuevoDocente(DateTime fechaAlta)
 	{
-		var porCurricula = new Dictionary<Guid, List<Materia>>();
-		var todas = new List<Materia>();
+		var sexo = _faker.PickRandom<Sexo>();
 
-		for (var i = 0; i < cursos.Count; i++)
-		{
-			var curricula = curriculas[i];
-			var plan = EscuelaDemo.PlanDeEstudios(EscuelaDemo.Cursos[i]);
-
-			var materias = plan
-				.Select(espacio => new MateriaBuilder()
-					.ConCurricula(curricula.Id)
-					.ConDescripcion(espacio.Descripcion)
-					.ConHorasCatedra(espacio.HorasCatedra)
-					.Build())
-				.ToList();
-
-			porCurricula[curricula.Id] = materias;
-			todas.AddRange(materias);
-		}
-
-		await _unidadDeTrabajo.Materias.AgregarRangoAsync(todas);
-		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Materias sembradas: {Cantidad}.", todas.Count);
-
-		return porCurricula;
+		return NuevoDocente(fechaAlta, sexo, FechaDeNacimientoPara(EdadDocenteEnActividad(sexo)));
 	}
+
+	private DocenteBuilder NuevoDocente(DateTime fechaAlta, Sexo sexo, DateTime fechaNacimiento) =>
+		new DocenteBuilder()
+			.ConDatosPersonales(DatosPersonalesDe(sexo, fechaNacimiento))
+			.ConDomicilio(DomicilioAlAzar())
+			.ConEmail(EmailAlAzar())
+			.ConTelefono(TelefonoAlAzar())
+			.ConLegajo(SiguienteLegajoDocente())
+			.ConCuil(CuilPara(_siguienteDocumento - 1, sexo))
+			.ConFechaAlta(fechaAlta);
+
+	private DateTime FechaAltaAlAzar() =>
+		DateTime.Today.AddYears(-_faker.Random.Int(1, 15));
 	#endregion
 
-	#region Divisiones
-	private async Task<Dictionary<Guid, List<Division>>> SembrarDivisionesAsync(
-		List<Curso> cursos,
-		List<Docente> preceptores)
+	#region Cursos, currículas, materias y divisiones
+	/// <summary>
+	/// La estructura académica de <see cref="EscuelaDemo"/>: cada curso con su currícula vigente,
+	/// las materias de ella y sus divisiones.
+	/// </summary>
+	/// <remarks>
+	/// La currícula vigente empieza con el PRIMER ciclo sembrado y no con el actual: las notas de todos
+	/// los ciclos se cargan contra sus materias, y el boletín lee cada ciclo con la currícula que rigió
+	/// en él. Por lo mismo, la currícula cerrada es anterior a todos ellos y no tiene notas.
+	/// </remarks>
+	private async Task<List<CursoSembrado>> SembrarCursosAsync(PlantelDocente plantel)
 	{
-		var porCurso = new Dictionary<Guid, List<Division>>();
-		var todas = new List<Division>();
-		var siguientePreceptor = 0;
+		var sembrados = new List<CursoSembrado>();
+		var curriculas = new List<Curricula>();
+		var materias = new List<Materia>();
+		var divisionesConPreceptor = 0;
 
-		foreach (var curso in cursos)
+		foreach (var definicion in EscuelaDemo.Cursos)
 		{
-			var divisiones = new List<Division>();
+			var curso = new CursoBuilder()
+				.ConGrado(definicion.Grado.ToString())
+				.ConNivelEducativo(definicion.Nivel.ToString())
+				.Build();
 
-			foreach (var letra in EscuelaDemo.Divisiones)
+			var vigente = NuevaCurricula(curso, InicioDeClases(PRIMER_CICLO), fin: null);
+			var materiasVigentes = NuevasMaterias(vigente, EscuelaDemo.PlanDeEstudios(definicion.Nivel, definicion.Grado));
+			curriculas.Add(vigente);
+			materias.AddRange(materiasVigentes);
+
+			var planAnterior = EscuelaDemo.PlanAnterior(definicion.Nivel, definicion.Grado);
+			if (planAnterior.Count > 0)
+			{
+				var cerrada = NuevaCurricula(
+					curso,
+					InicioDeClases(PRIMER_CICLO - 6),
+					InicioDeClases(PRIMER_CICLO).AddDays(-1));
+				curriculas.Add(cerrada);
+				materias.AddRange(NuevasMaterias(cerrada, planAnterior));
+			}
+
+			var divisiones = new List<DivisionSembrada>();
+
+			foreach (var divisionDemo in definicion.Divisiones)
 			{
 				var division = new DivisionBuilder()
 					.ConCurso(curso.Id)
-					.ConDescripcion(letra)
+					.ConDescripcion(divisionDemo.Letra)
 					.Build();
 
-				// Un preceptor por división: así ninguna queda con el cargo vacante y se puede
-				// abrir planilla de asistencia en todas.
-				division.AsignarPreceptor(preceptores[siguientePreceptor % preceptores.Count].Id);
-				siguientePreceptor++;
+				if (divisionDemo.ConPreceptor)
+				{
+					var indice = divisionesConPreceptor++ / DIVISIONES_POR_PRECEPTOR;
+					division.AsignarPreceptor(plantel.Preceptores[indice].Id);
+				}
 
-				divisiones.Add(division);
+				divisiones.Add(new DivisionSembrada(divisionDemo, division));
 			}
 
-			porCurso[curso.Id] = divisiones;
-			todas.AddRange(divisiones);
+			sembrados.Add(new CursoSembrado(
+				curso,
+				materiasVigentes,
+				divisiones,
+				CantidadDeCurriculas: planAnterior.Count > 0 ? 2 : 1,
+				CantidadDeMaterias: materiasVigentes.Count + planAnterior.Count));
 		}
 
-		await _unidadDeTrabajo.Divisiones.AgregarRangoAsync(todas);
+		await _unidadDeTrabajo.Cursos.AgregarRangoAsync(sembrados.Select(x => x.Curso));
 		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Divisiones sembradas: {Cantidad}, todas con preceptor.", todas.Count);
+		await _unidadDeTrabajo.Curriculas.AgregarRangoAsync(curriculas);
+		await _unidadDeTrabajo.GuardarCambiosAsync();
+		await _unidadDeTrabajo.Materias.AgregarRangoAsync(materias);
+		await _unidadDeTrabajo.GuardarCambiosAsync();
+		await _unidadDeTrabajo.Divisiones.AgregarRangoAsync(sembrados.SelectMany(x => x.Divisiones).Select(x => x.Division));
+		await _unidadDeTrabajo.GuardarCambiosAsync();
 
-		return porCurso;
+		_logger.LogInformation(
+			"Estructura académica sembrada: {Cursos} cursos, {Curriculas} currículas y {Materias} materias.",
+			sembrados.Count,
+			curriculas.Count,
+			materias.Count);
+
+		return sembrados;
 	}
+
+	private static Curricula NuevaCurricula(Curso curso, DateTime inicio, DateTime? fin) =>
+		new CurriculaBuilder()
+			.ConCurso(curso.Id)
+			.ConFechaInicio(inicio)
+			.ConFechaFin(fin)
+			.Build();
+
+	private static List<Materia> NuevasMaterias(Curricula curricula, IEnumerable<EscuelaDemo.EspacioCurricular> plan) =>
+		plan
+			.Select(espacio => new MateriaBuilder()
+				.ConCurricula(curricula.Id)
+				.ConDescripcion(espacio.Descripcion)
+				.ConHorasCatedra(espacio.HorasCatedra)
+				.Build())
+			.ToList();
 	#endregion
 
 	#region Cátedras, designaciones y horarios
-	private async Task<List<Catedra>> SembrarCatedrasAsync(
-		List<Curso> cursos,
-		Dictionary<Guid, List<Division>> divisionesPorCurso,
-		Dictionary<Guid, List<Materia>> materiasPorCurricula,
-		List<Docente> profesores)
+	private async Task<List<Catedra>> SembrarCatedrasAsync(List<CursoSembrado> cursos, PlantelDocente plantel)
 	{
 		var catedras = new List<Catedra>();
-		var siguienteProfesor = 0;
-		var conSuplente = 0;
+		var reparto = EscuelaDemo.RepartoDeCatedras();
 
 		// Qué designación hay que poner en funciones en cada cátedra, para aplicarlo DESPUÉS del
 		// primer guardado. Ver el comentario de PonerEnFuncionesDeTodasAsync: el mapeo no admite
 		// insertar la cátedra y su situación "en funciones" en la misma unidad de trabajo.
 		var enFuncionesPorCatedra = new Dictionary<Guid, Guid>();
 
-		for (var i = 0; i < cursos.Count; i++)
+		foreach (var curso in cursos)
 		{
-			var materias = materiasPorCurricula.Values.ElementAt(i);
-
-			foreach (var division in divisionesPorCurso[cursos[i].Id])
+			foreach (var (definicion, division) in curso.Divisiones)
 			{
-				foreach (var materia in materias)
+				foreach (var materia in curso.Materias)
 				{
 					// La cátedra guarda una INSTANTÁNEA de la carga horaria de la materia. Es
 					// legítimo porque el dato está congelado con la currícula vigente.
@@ -384,41 +438,21 @@ internal sealed class Sembradora
 						.ConCargaHoraria(materia.HorasCatedra)
 						.Build();
 
-					var titular = profesores[siguienteProfesor % profesores.Count];
-					siguienteProfesor++;
+					var docente = plantel.Titulares[reparto[catedras.Count]];
+					var designacion = DesignarOcupante(
+						catedra,
+						docente,
+						plantel.Desafectado,
+						indice: catedras.Count,
+						restantes: reparto.Count - catedras.Count - 1);
 
-					var designacionTitular = catedra.Designar(
-						titular.Id,
-						Cargo.Titular,
-						DateTime.Today.AddMonths(-6),
-						fechaFin: null);
+					AsignarHorarios(catedra, division.Id, docente.Id, definicion.Turno, primerDia: catedras.Count);
 
-					var designacionEnFunciones = designacionTitular;
-					var docenteEnFunciones = titular;
-
-					// Algunas cátedras tienen además un suplente, que es quien queda EN
-					// FUNCIONES: el titular sigue designado pero no dictando. "Uno en funciones"
-					// es un campo único en Catedra, no un booleano por designación.
-					if (catedras.Count % CATEDRAS_POR_SUPLENTE == CATEDRAS_POR_SUPLENTE - 1)
+					if (designacion.HasValue)
 					{
-						var suplente = profesores[siguienteProfesor % profesores.Count];
-						siguienteProfesor++;
-
-						var designacionSuplente = catedra.Designar(
-							suplente.Id,
-							Cargo.Suplente,
-							DateTime.Today.AddDays(-15),
-							fechaFin: DateTime.Today.AddDays(45),
-							reemplazaA: designacionTitular);
-
-						designacionEnFunciones = designacionSuplente;
-						docenteEnFunciones = suplente;
-						conSuplente++;
+						enFuncionesPorCatedra[catedra.Id] = designacion.Value;
 					}
 
-					AsignarHorarios(catedra, division.Id, docenteEnFunciones.Id);
-
-					enFuncionesPorCatedra[catedra.Id] = designacionEnFunciones;
 					catedras.Add(catedra);
 				}
 			}
@@ -430,11 +464,47 @@ internal sealed class Sembradora
 		await PonerEnFuncionesDeTodasAsync(catedras, enFuncionesPorCatedra);
 
 		_logger.LogInformation(
-			"Cátedras sembradas: {Cantidad} ({ConSuplente} con suplente en funciones).",
+			"Cátedras sembradas: {Cantidad} ({Vacantes} sin ocupante vigente).",
 			catedras.Count,
-			conSuplente);
+			catedras.Count(catedra => catedra.OcupanteVigente() is null));
 
 		return catedras;
+	}
+
+	/// <summary>
+	/// Designa a quien ocupa la cátedra: un titular, salvo en las tres últimas, que muestran los
+	/// casos que un plantel de puros titulares no tiene.
+	/// </summary>
+	/// <returns>La designación que hay que poner en funciones, o <c>null</c> si la cátedra queda vacante.</returns>
+	private static Guid? DesignarOcupante(Catedra catedra, Docente docente, Docente exDocente, int indice, int restantes)
+	{
+		var hoy = DateTime.Today;
+
+		switch (restantes)
+		{
+			// Interino vigente, en funciones.
+			case 2:
+				return catedra.Designar(docente.Id, Cargo.Interino, hoy.AddMonths(-6), hoy.AddMonths(2));
+			// Interinato vencido: tiene historia de designaciones y nadie que la ocupe.
+			case 1:
+				catedra.Designar(docente.Id, Cargo.Interino, hoy.AddMonths(-6), hoy.AddMonths(-1));
+				return null;
+			// Nunca tuvo docente.
+			case 0:
+				return null;
+		}
+
+		var inicio = docente.Periodo.FechaInicio;
+
+		// Algunas tuvieron antes a otro docente: la lista de designaciones muestra el recambio.
+		if (indice % CATEDRAS_POR_RECAMBIO == 0)
+		{
+			var recambio = hoy.AddYears(-2);
+			catedra.Designar(exDocente.Id, Cargo.Interino, recambio.AddYears(-2), recambio.AddDays(-1));
+			inicio = inicio > recambio ? inicio : recambio;
+		}
+
+		return catedra.Designar(docente.Id, Cargo.Titular, inicio, fechaFin: null);
 	}
 
 	/// <summary>
@@ -462,7 +532,10 @@ internal sealed class Sembradora
 	{
 		foreach (var catedra in catedras)
 		{
-			catedra.PonerEnFunciones(enFuncionesPorCatedra[catedra.Id]);
+			if (enFuncionesPorCatedra.TryGetValue(catedra.Id, out var designacion))
+			{
+				catedra.PonerEnFunciones(designacion);
+			}
 		}
 
 		_unidadDeTrabajo.Catedras.ModificarRango(catedras);
@@ -475,309 +548,283 @@ internal sealed class Sembradora
 	/// cátedra con horas sin asignar en lugar de fallar: el dataset sigue siendo válido y el
 	/// resumen lo reporta.
 	/// </summary>
-	private void AsignarHorarios(Catedra catedra, Guid divisionID, Guid docenteID)
+	/// <remarks>
+	/// Reparte la carga en la semana: la primera pasada pone hasta <see cref="HORAS_POR_DIA"/> por
+	/// día y la segunda completa donde quede lugar. Cada cátedra arranca por un día distinto: si todas
+	/// empezaran el lunes, las últimas de una división chocarían con su docente en los huecos que quedan.
+	/// </remarks>
+	private void AsignarHorarios(Catedra catedra, Guid divisionID, Guid docenteID, Turno turno, int primerDia)
 	{
-		foreach (var (dia, hora) in SlotsDelTurnoManana())
+		foreach (var topeDiario in new[] { HORAS_POR_DIA, int.MaxValue })
 		{
-			if (catedra.TieneHorasCompletas())
+			foreach (var (dia, hora) in SlotsDel(turno, primerDia))
 			{
-				return;
+				if (catedra.TieneHorasCompletas())
+				{
+					return;
+				}
+
+				var slotDeDivision = (divisionID, dia, hora);
+				var slotDeDocente = (docenteID, dia, hora);
+
+				if (_ocupacionDeDivision.Contains(slotDeDivision)
+					|| _ocupacionDeDocente.Contains(slotDeDocente)
+					|| catedra.Horarios.Count(horario => horario.DiaSemana == dia) >= topeDiario)
+				{
+					continue;
+				}
+
+				catedra.AgregarHorario(new HorarioBuilder()
+					.ConTurno(turno)
+					.ConDia(dia)
+					.ConHoraInicio(hora)
+					.ConDuracionHoraCatedra(MINUTOS_HORA_CATEDRA)
+					.Build());
+
+				_ocupacionDeDivision.Add(slotDeDivision);
+				_ocupacionDeDocente.Add(slotDeDocente);
 			}
-
-			var slotDeDivision = (divisionID, dia, hora);
-			var slotDeDocente = (docenteID, dia, hora);
-
-			if (_ocupacionDeDivision.Contains(slotDeDivision) || _ocupacionDeDocente.Contains(slotDeDocente))
-			{
-				continue;
-			}
-
-			catedra.AgregarHorario(new HorarioBuilder()
-				.ConTurno(Turno.Mañana)
-				.ConDia(dia)
-				.ConHoraInicio(hora)
-				.ConDuracionHoraCatedra(MINUTOS_HORA_CATEDRA)
-				.Build());
-
-			_ocupacionDeDivision.Add(slotDeDivision);
-			_ocupacionDeDocente.Add(slotDeDocente);
 		}
 	}
 
 	/// <summary>
-	/// Los slots del turno mañana: cinco días hábiles por nueve horas cátedra de 40 minutos
-	/// desde las 07:20, que es lo que entra en los límites 07:00–13:00 que fija
-	/// <c>Horario</c> para ese turno.
+	/// Las horas cátedra de 40 minutos que entran en los límites que fija <c>Horario</c> para cada
+	/// turno, en los cinco días hábiles: ocho por día a la mañana y siete a la tarde y a la noche.
 	/// </summary>
-	private static IEnumerable<(Dia Dia, TimeOnly Hora)> SlotsDelTurnoManana()
+	private static IEnumerable<(Dia Dia, TimeOnly Hora)> SlotsDel(Turno turno, int primerDia)
 	{
 		var dias = new[] { Dia.Lunes, Dia.Martes, Dia.Miercoles, Dia.Jueves, Dia.Viernes };
-
-		foreach (var dia in dias)
+		var (inicio, cantidad) = turno switch
 		{
-			var hora = new TimeOnly(7, 20);
+			Turno.Mañana => (new TimeOnly(7, 20), 8),
+			Turno.Tarde => (new TimeOnly(13, 0), 7),
+			_ => (new TimeOnly(18, 0), 7)
+		};
 
-			while (hora <= new TimeOnly(13, 0).AddMinutes(-MINUTOS_HORA_CATEDRA))
+		for (var d = 0; d < dias.Length; d++)
+		{
+			var dia = dias[(primerDia + d) % dias.Length];
+
+			for (var i = 0; i < cantidad; i++)
 			{
-				yield return (dia, hora);
-				hora = hora.AddMinutes(MINUTOS_HORA_CATEDRA);
+				yield return (dia, inicio.AddMinutes(i * MINUTOS_HORA_CATEDRA));
 			}
 		}
 	}
 	#endregion
 
-	#region Cursantes y calificaciones
-	private async Task<List<Cursante>> SembrarCursantesAsync(
-		Dictionary<Guid, List<Division>> divisionesPorCurso,
-		List<Alumno> alumnos,
-		Dictionary<Guid, List<Materia>> materiasPorCurricula,
-		List<Curso> cursos)
-	{
-		var periodo = DateTime.Today.Year.ToString();
-		var inicioDelCiclo = new DateTime(DateTime.Today.Year, 3, 1);
-		var cursantes = new List<Cursante>();
-		var siguienteAlumno = 0;
-
-		for (var i = 0; i < cursos.Count; i++)
-		{
-			var materias = materiasPorCurricula.Values.ElementAt(i);
-
-			foreach (var division in divisionesPorCurso[cursos[i].Id])
-			{
-				for (var k = 0; k < ALUMNOS_POR_DIVISION && siguienteAlumno < alumnos.Count; k++)
-				{
-					var cursante = new CursanteBuilder()
-						.ConDivision(division.Id)
-						.ConAlumno(alumnos[siguienteAlumno].Id)
-						// Una instancia NUEVA de CicloLectivo por cursante, y no una compartida.
-						// CursantesConfiguration lo mapea con OwnsOne, o sea como owned entity, y
-						// EF exige un dueño por instancia: si varios cursantes comparten el mismo
-						// objeto, EF lo asocia a uno solo y los demás van a la base con
-						// ciclo_lectivo en NULL, que la columna rechaza por NOT NULL.
-						.ConCicloLectivo(CicloLectivo.Crear(periodo))
-						.ConFechaInicio(inicioDelCiclo)
-						// Uno de cada diez recursa: hace visible el caso en las pantallas.
-						.ComoRecursante(siguienteAlumno % 10 == 0)
-						.Build();
-
-					siguienteAlumno++;
-
-					CargarCalificaciones(cursante, materias);
-					cursantes.Add(cursante);
-				}
-			}
-		}
-
-		await _unidadDeTrabajo.Cursantes.AgregarRangoAsync(cursantes);
-		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation(
-			"Cursantes inscriptos: {Cantidad}, con {Calificaciones} calificaciones.",
-			cursantes.Count,
-			cursantes.Sum(cursante => cursante.Calificaciones.Count));
-
-		return cursantes;
-	}
-
+	#region Licencias y suplencias
 	/// <summary>
-	/// Carga la secuencia completa de un ciclo en las primeras <see cref="MATERIAS_CALIFICADAS"/>
-	/// materias del plan: los dos cuatrimestres, el recuperatorio de cada uno sólo cuando su nota
-	/// quedó debajo del umbral, y la nota final. Es la secuencia que la pantalla de calificaciones
-	/// y el boletín esperan poder mostrar.
+	/// Licencias en los cuatro estados y con las situaciones que la pantalla y las alertas
+	/// distinguen, más las suplencias que cubren a los ausentes.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Las fechas se cuentan HACIA ATRÁS desde hoy y no sobre el calendario escolar —antes el
-	/// parcial era el 15 de junio del año en curso—: <c>Calificacion</c> rechaza una fecha
-	/// posterior a hoy, así que sembrar en marzo con una fecha de junio hacía fallar al seeder, y
-	/// con dos cuatrimestres la segunda fecha sería futura casi todo el año.
+	/// El relevo de las cátedras no se escribe acá: al guardar una licencia aprobada lo hace
+	/// <c>LicenciaActivadaEventHandler</c>, y <c>LicenciaFinalizadaEventHandler</c> repone al
+	/// docente. Por eso las suplencias van DESPUÉS de ese guardado —el handler sacaría de funciones
+	/// al titular, no al suplente— y la finalización en un guardado propio: los dos eventos en el
+	/// mismo despacho dejarían el resultado librado al orden en que se publiquen.
 	/// </para>
 	/// <para>
-	/// No siembra períodos de recuperación: existen para quien no alcanzó la nota final, y la
-	/// escuela demo no modela ese recorrido. Es un hueco conocido de los datos de prueba, no del
-	/// modelo.
+	/// La superposición y los topes anuales los controla <c>ServicioLicencia</c>, que acá no corre:
+	/// las de <see cref="SembrarLicenciasAnterioresAsync"/> son de otro artículo y de otros meses que
+	/// las actuales del mismo docente.
 	/// </para>
 	/// </remarks>
-	private void CargarCalificaciones(Cursante cursante, List<Materia> materias)
+	private async Task<List<Licencia>> SembrarLicenciasAsync(PlantelDocente plantel, List<Catedra> catedras)
 	{
-		foreach (var materia in materias.Take(MATERIAS_CALIFICADAS))
-		{
-			var primero = CargarPeriodo(cursante, materia, Periodo.PrimerCuatrimestre, DateTime.Today.AddMonths(-5));
-			var segundo = CargarPeriodo(cursante, materia, Periodo.SegundoCuatrimestre, DateTime.Today.AddMonths(-2));
+		var hoy = DateTime.Today;
 
-			// La nota final la carga el docente y suele ser el promedio de los cuatrimestres, que es
-			// justamente el caso en que coincide con lo que el sistema calcularía solo.
-			cursante.RegistrarCalificacion(
-				materia.Id,
-				DateTime.Today.AddDays(-7),
-				Periodo.Final,
-				esRecuperatorio: false,
-				Math.Round((primero + segundo) / 2d, 2),
-				observacion: "Promedio de los dos cuatrimestres.");
+		// El primer titular queda afuera: de él cuelga la cuenta docente@edu.ar.
+		var titulares = plantel.Titulares.Skip(1).ToList();
+		var suplentes = plantel.Suplentes;
+		var anteriores = await SembrarLicenciasAnterioresAsync(titulares);
+
+		var enCurso = Solicitar(titulares[0], Articulo.EnfermedadLargoTratamiento, hoy.AddDays(-60), dias: 180, "Tratamiento prolongado.");
+		var porVencer = Solicitar(titulares[1], Articulo.EnfermedadCortoTratamiento, hoy.AddDays(-20), dias: 25, "Reposo indicado.");
+		var indefinida = Solicitar(titulares[2], Articulo.AccidenteDeTrabajo, hoy.AddDays(-90), dias: 0, "A la espera del alta médica.");
+		var reciente = Solicitar(titulares[3], Articulo.MatrimonioPropio, hoy.AddDays(-3), dias: 15, "Acta a presentar.");
+		var vencida = Solicitar(titulares[4], Articulo.AtencionDeFamiliar, hoy.AddDays(-14), dias: 10, "Cuidado de familiar a cargo.");
+		var finalizada = Solicitar(titulares[5], Articulo.FallecimientoDeHermanoOSuegro, hoy.AddDays(-40), dias: 6, "Acta presentada.");
+		var rechazada = Solicitar(titulares[6], Articulo.OtrasCausas, hoy.AddDays(-30), dias: 10, "Motivos particulares.");
+
+		var pendientes = new[]
+		{
+			Solicitar(titulares[7], Articulo.EnfermedadCortoTratamiento, hoy, dias: 5, "Certificado adjunto."),
+			// De resolución académica, y en días hábiles.
+			Solicitar(titulares[8], Articulo.Examen, hoy, dias: 3, "Examen final de posgrado."),
+			// Régimen de suplentes: ocho días de tope donde el general admite doce.
+			Solicitar(suplentes[0], Articulo.FallecimientoDeFamiliarDirecto, hoy.AddDays(-1), dias: 8, "Acta a presentar.", Regimen.Suplente)
+		};
+
+		foreach (var licencia in new[] { enCurso, porVencer, indefinida, reciente, vencida, finalizada })
+		{
+			licencia.AprobarLicencia(licencia.Observacion);
 		}
+
+		rechazada.RechazarLicencia("No corresponde al artículo invocado.");
+
+		var licencias = new List<Licencia> { enCurso, porVencer, indefinida, reciente, vencida, finalizada, rechazada };
+		licencias.AddRange(pendientes);
+
+		await _unidadDeTrabajo.Licencias.AgregarRangoAsync(licencias);
+		await _unidadDeTrabajo.GuardarCambiosAsync();
+
+		finalizada.FinalizarLicencia();
+		await _unidadDeTrabajo.GuardarCambiosAsync();
+
+		licencias.AddRange(anteriores);
+
+		// Cubiertas las tres primeras. La reciente tiene suplente designado que todavía no asumió y
+		// la vencida no tiene ninguno: son los dos motivos, además de la vacante, por los que una
+		// cátedra figura sin docente en funciones.
+		await CubrirAsync(catedras, enCurso, suplentes[0], asume: true);
+		await CubrirAsync(catedras, porVencer, suplentes[1], asume: true);
+		await CubrirAsync(catedras, indefinida, suplentes[2], asume: true);
+		await CubrirAsync(catedras, reciente, suplentes[3], asume: false);
+
+		_logger.LogInformation(
+			"Licencias sembradas: {Cantidad}. Cátedras sin docente en funciones: {SinDocente}.",
+			licencias.Count,
+			catedras.Count(catedra => catedra.SituacionEnFuncionesID is null));
+
+		return licencias;
 	}
 
 	/// <summary>
-	/// Un cuatrimestre con su nota, y su recuperatorio si no alcanzó el umbral.
+	/// Licencias ya terminadas, de meses atrás: dan historial a docentes que hoy tienen otra y a
+	/// uno que no tiene ninguna. Van antes que las actuales porque su aprobación releva al docente y
+	/// su finalización lo repone.
 	/// </summary>
-	/// <returns>La nota que quedó del período, que es la del recuperatorio cuando lo hubo.</returns>
-	private double CargarPeriodo(Cursante cursante, Materia materia, Periodo periodo, DateTime fecha)
+	private async Task<List<Licencia>> SembrarLicenciasAnterioresAsync(List<Docente> titulares)
 	{
-		var nota = _faker.Random.Int(2, 10);
-
-		cursante.RegistrarCalificacion(materia.Id, fecha, periodo, esRecuperatorio: false, nota, observacion: null);
-
-		if (nota >= Calificacion.NOTA_APROBACION)
+		var hoy = DateTime.Today;
+		var anteriores = new List<Licencia>
 		{
-			return nota;
-		}
+			Solicitar(titulares[0], Articulo.AtencionDeFamiliar, hoy.AddDays(-280), dias: 5, "Cuidado de familiar a cargo."),
+			Solicitar(titulares[1], Articulo.Examen, hoy.AddDays(-240), dias: 4, "Examen de posgrado."),
+			Solicitar(titulares[9], Articulo.EnfermedadCortoTratamiento, hoy.AddDays(-200), dias: 12, "Reposo indicado.")
+		};
 
-		var recuperatorio = _faker.Random.Int(4, 10);
+		anteriores.ForEach(licencia => licencia.AprobarLicencia(licencia.Observacion));
+		await _unidadDeTrabajo.Licencias.AgregarRangoAsync(anteriores);
+		await _unidadDeTrabajo.GuardarCambiosAsync();
 
-		cursante.RegistrarCalificacion(
-			materia.Id,
-			fecha.AddMonths(1),
-			periodo,
-			esRecuperatorio: true,
-			recuperatorio,
-			observacion: $"Recuperatorio del período {periodo}.");
+		anteriores.ForEach(licencia => licencia.FinalizarLicencia());
+		await _unidadDeTrabajo.GuardarCambiosAsync();
 
-		return recuperatorio;
+		return anteriores;
 	}
-	#endregion
 
-	#region Planillas de asistencia
-	private async Task<List<PlanillaAsistencia>> SembrarPlanillasAsync(
-		Dictionary<Guid, List<Division>> divisionesPorCurso,
-		List<Cursante> cursantes,
-		List<Docente> preceptores)
+	private static Licencia Solicitar(
+		Docente docente,
+		Articulo articulo,
+		DateTime inicio,
+		int dias,
+		string observacion,
+		Regimen regimen = Regimen.General) =>
+			new(docente.Id, articulo.ToString(), inicio, dias, observacion, regimen);
+
+	/// <summary>
+	/// Designa a un suplente en todas las cátedras del docente de licencia. Uno solo alcanza para
+	/// todas sin chocar horarios: hereda los del titular, que ya no se pisan entre sí.
+	/// </summary>
+	/// <remarks>
+	/// Designación y puesta en funciones van en dos guardados por el ciclo de claves foráneas que
+	/// explica <see cref="PonerEnFuncionesDeTodasAsync"/>.
+	/// </remarks>
+	private async Task CubrirAsync(List<Catedra> catedras, Licencia licencia, Docente suplente, bool asume)
 	{
-		var planillas = new List<PlanillaAsistencia>();
-		var cursantesPorDivision = cursantes
-			.GroupBy(cursante => cursante.DivisionID)
-			.ToDictionary(grupo => grupo.Key, grupo => grupo.Select(cursante => cursante.Id).ToList());
+		// La suplencia de una licencia sin término necesita igual una fecha de fin.
+		var fin = licencia.Periodo.FechaFin ?? DateTime.Today.AddDays(45);
+		var suplencias = new Dictionary<Guid, Guid>();
+		var cubiertas = new List<Catedra>();
 
-		// Ordenados de ayer hacia atrás, así que el último es el día más viejo.
-		var fechas = UltimosDiasHabiles(DIAS_DE_ASISTENCIA);
-		var fechaMasVieja = fechas[^1];
-
-		foreach (var division in divisionesPorCurso.Values.SelectMany(lista => lista))
+		foreach (var catedra in catedras)
 		{
-			if (!cursantesPorDivision.TryGetValue(division.Id, out var idsDeCursantes) || idsDeCursantes.Count == 0)
+			if (catedra.OcupanteVigente() is not { } ocupante || ocupante.DocenteID != licencia.DocenteID)
 			{
 				continue;
 			}
 
-			foreach (var fecha in fechas)
-			{
-				// Nace completa, con todos en Presente y un registro por cursante.
-				var planilla = PlanillaAsistencia.Abrir(
-					division.Id,
-					fecha,
-					division.Preceptor!.Value,
-					idsDeCursantes);
-
-				MarcarAlgunasInasistencias(planilla, idsDeCursantes);
-
-				// La planilla del día más viejo queda cerrada: así hay de los dos estados para
-				// probar que una planilla cerrada no se modifica y que se puede reabrir.
-				if (fecha == fechaMasVieja)
-				{
-					planilla.Cerrar();
-				}
-
-				planillas.Add(planilla);
-			}
+			suplencias[catedra.Id] = catedra.Designar(
+				suplente.Id,
+				Cargo.Suplente,
+				licencia.Periodo.FechaInicio,
+				fin,
+				reemplazaA: ocupante.Id);
+			cubiertas.Add(catedra);
 		}
 
-		await _unidadDeTrabajo.PlanillasAsistencia.AgregarRangoAsync(planillas);
+		_unidadDeTrabajo.Catedras.ModificarRango(cubiertas);
 		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Planillas de asistencia sembradas: {Cantidad}.", planillas.Count);
 
-		return planillas;
-	}
-
-	private void MarcarAlgunasInasistencias(PlanillaAsistencia planilla, List<Guid> idsDeCursantes)
-	{
-		foreach (var cursanteID in idsDeCursantes)
+		if (asume)
 		{
-			switch (_faker.Random.Int(1, 20))
-			{
-				case 1:
-					planilla.MarcarInasistencia(cursanteID, "Sin aviso.");
-					break;
-				case 2:
-					planilla.MarcarAusencia(cursanteID, "Con certificado médico.");
-					break;
-				case 3:
-					planilla.MarcarTardanza(cursanteID, TimeSpan.FromMinutes(_faker.Random.Int(5, 25)));
-					break;
-				default:
-					// Queda Presente, que es como nació el registro.
-					break;
-			}
+			await PonerEnFuncionesDeTodasAsync(cubiertas, suplencias);
 		}
 	}
 
 	/// <summary>
-	/// Los últimos <paramref name="cantidad"/> días hábiles terminando ayer. Nunca hoy ni
-	/// adelante: una planilla con fecha futura es inválida en el dominio.
+	/// Comprueba, con los mismos casos de uso que consulta la app, que cada alerta del personal y el
+	/// listado de cátedras sin docente tengan al menos un caso.
 	/// </summary>
-	private static List<DateTime> UltimosDiasHabiles(int cantidad)
+	/// <remarks>
+	/// Estos casos dependen de umbrales del dominio y de la fecha de hoy: si una regla cambia, el
+	/// dataset dejaría de mostrarlos sin ningún error.
+	/// </remarks>
+	private async Task VerificarCasosDelPersonalAsync()
 	{
-		var dias = new List<DateTime>(cantidad);
-		var fecha = DateTime.Today.AddDays(-1);
+		var alertas = await _servicioDocente.ConsultarAlertasDocentesAsync();
 
-		while (dias.Count < cantidad)
+		var casos = new (string Nombre, int Cantidad)[]
 		{
-			if (fecha.DayOfWeek is not DayOfWeek.Saturday and not DayOfWeek.Sunday)
-			{
-				dias.Add(fecha);
-			}
+			("puestos pendientes de activar", alertas.PuestosPendientesDeActivar.Count),
+			("puestos pendientes a futuro", alertas.PuestosPendientesAFuturo.Count),
+			("licencias vencidas", alertas.LicenciasVencidas.Count),
+			("licencias por vencer", alertas.LicenciasPorVencer.Count),
+			("docentes sin puesto", alertas.SinPuesto.Count),
+			("próximos a jubilarse", alertas.ProximosAJubilarse.Count),
+			("cátedras sin docente en funciones", await _servicioCatedra.ContarCatedrasSinDocenteEnFuncionesAsync())
+		};
 
-			fecha = fecha.AddDays(-1);
+		var ausentes = casos.Where(caso => caso.Cantidad == 0).Select(caso => caso.Nombre).ToList();
+		if (ausentes.Count > 0)
+		{
+			throw new InvalidOperationException($"El dataset quedó sin casos de: {string.Join(", ", ausentes)}.");
 		}
 
-		return dias;
+		_logger.LogInformation(
+			"Verificado: {Casos}.",
+			string.Join(", ", casos.Select(caso => $"{caso.Nombre} {caso.Cantidad}")));
 	}
 	#endregion
 
 	#region Usuarios
 	/// <summary>
-	/// Un usuario por rol, con la misma contraseña (<see cref="PASSWORD_DEMO"/>) y hasheada con
+	/// Un usuario por rol y uno con dos, con la misma contraseña (<see cref="PASSWORD_DEMO"/>) y hasheada con
 	/// el <c>IServicioSeguridad</c> real, que es el mismo que después valida el login.
 	/// </summary>
 	private async Task<List<Usuario>> SembrarUsuariosAsync(PlantelDocente plantel)
 	{
-		// Cada usuario cuelga de un docente real: Usuario exige un DocenteID no vacío, y así el
-		// perfil que muestra la app tiene datos personales de verdad detrás.
+		// Cada usuario cuelga de un docente real, con el puesto que le corresponde: Usuario exige un
+		// DocenteID no vacío y único, y así el perfil que muestra la app tiene datos personales de
+		// verdad detrás.
 		//
-		// Los nombres tienen forma de CORREO y no de usuario corto ("admin") porque
-		// LoginUsuarioViewModel valida ese campo con una RegularExpression de email y deja el
-		// botón deshabilitado si no matchea, mientras que el dominio y
-		// ServicioAutenticacion.Login hablan de "username" y aceptan cualquier string no vacío.
+		// Los nombres tienen forma de CORREO porque LoginUsuarioViewModel valida ese campo como email
+		// y deja el botón deshabilitado si no lo es, aunque el dominio acepte cualquier string.
 		//
-		// Y el dominio del correo es "edu.ar" y no algo más descriptivo porque la columna es
-		// varchar(18) (UsuariosConfiguration.cs:47). Ese límite es la prueba de que el campo se
-		// pensó como nombre de usuario corto y no como dirección de correo: no hay email
-		// institucional real que entre en 18 caracteres. Son dos vocabularios en conflicto y acá
-		// se cede al de la interfaz, que es quien bloquea el botón, para no cambiar una validación
-		// que está fuera del alcance del seeder.
-		// Un usuario por rol, y cada uno colgado del puesto que le corresponde: la cuenta de
-		// Preceptoría sale de plantel.Preceptores y la de Secretaría Académica de la segunda
-		// secretaria. Los dos roles nuevos existían en el catálogo sin ninguna cuenta con la que
-		// probarlos, que es como se verifica el RBAC de punta a punta.
-		//
-		// "preceptoria@edu.ar" mide exactamente 18 caracteres, el tope de la columna; de ahí que
-		// la cuenta de Secretaría Académica sea "academica@edu.ar" y no "sec.academica@edu.ar",
-		// que se pasaba por dos.
-		var cuentas = new (string Username, Rol Rol, Docente Docente)[]
+		// Una cuenta por rol y una con dos, para ver que los permisos se suman.
+		var cuentas = new (string Username, Rol[] Roles, Docente Docente)[]
 		{
-			("admin@edu.ar", Rol.Admin, plantel.Directivos[0]),
-			("direccion@edu.ar", Rol.Direccion, plantel.Directivos[1]),
-			("secretaria@edu.ar", Rol.Secretaria, plantel.Secretarias[0]),
-			("academica@edu.ar", Rol.SecretariaAcademica, plantel.Secretarias[1]),
-			("preceptoria@edu.ar", Rol.Preceptoria, plantel.Preceptores[0]),
-			("docente@edu.ar", Rol.Docente, plantel.Profesores[0])
+			("admin@edu.ar", new[] { Rol.Admin }, plantel.Directivos[0]),
+			("direccion@edu.ar", new[] { Rol.Direccion }, plantel.Directivos[1]),
+			("secretaria@edu.ar", new[] { Rol.Secretaria }, plantel.Secretarias[0]),
+			("academica@edu.ar", new[] { Rol.SecretariaAcademica }, plantel.Secretarias[1]),
+			("preceptoria@edu.ar", new[] { Rol.Preceptoria }, plantel.Preceptores[0]),
+			("docente@edu.ar", new[] { Rol.Docente }, plantel.Titulares[0]),
+			("preceptor.docente@edu.ar", new[] { Rol.Preceptoria, Rol.Docente }, plantel.Preceptores[1])
 		};
 
 		var usuarios = new List<Usuario>(cuentas.Length);
@@ -794,12 +841,12 @@ internal sealed class Sembradora
 				cuenta.Username,
 				credenciales["salt"],
 				credenciales["hash"],
-				new List<Rol> { cuenta.Rol }));
+				cuenta.Roles.ToList()));
 		}
 
 		await _unidadDeTrabajo.Usuarios.AgregarRangoAsync(usuarios);
 		await _unidadDeTrabajo.GuardarCambiosAsync();
-		_logger.LogInformation("Usuarios sembrados: {Cantidad}, uno por rol.", usuarios.Count);
+		_logger.LogInformation("Usuarios sembrados: {Cantidad}.", usuarios.Count);
 
 		await VerificarQueLosUsuariosPuedenIngresarAsync(cuentas.Select(cuenta => cuenta.Username).ToList());
 
@@ -849,7 +896,7 @@ internal sealed class Sembradora
 	#endregion
 
 	#region Generadores de volumen e identidad
-	private DatosPersonalesBuilder DatosPersonalesDe(Sexo sexo, int edad)
+	private DatosPersonalesBuilder DatosPersonalesDe(Sexo sexo, DateTime fechaNacimiento)
 	{
 		var genero = sexo == Sexo.Femenino ? Bogus.DataSets.Name.Gender.Female : Bogus.DataSets.Name.Gender.Male;
 
@@ -857,18 +904,28 @@ internal sealed class Sembradora
 			.ConApellidoYNombre(_faker.Name.LastName(), _faker.Name.FirstName(genero))
 			.ConDocumento(SiguienteDocumento())
 			.ConSexo(sexo)
-			.ConEdad(edad)
+			.ConFechaNacimiento(fechaNacimiento)
 			.ConNacionalidad("Argentina");
 	}
 
 	/// <summary>
-	/// Edad de un docente en actividad. <c>Docente</c> rechaza menores de 18 y la edad
-	/// jubilatoria, que es <strong>asimétrica por sexo</strong> (<c>Docente.cs:43</c>): más de 64
-	/// para los varones, más de 59 para las mujeres. Un rango único para ambos rompe la
-	/// invariante la mitad de las veces.
+	/// Fecha de nacimiento de quien hoy tiene <paramref name="edad"/> años cumplidos. Reparte los
+	/// cumpleaños en el año: <c>ConEdad</c> los pone a todos en el día de la siembra.
+	/// </summary>
+	private DateTime FechaDeNacimientoPara(int edad) =>
+		DateTime.Today.AddYears(-edad).AddDays(-_faker.Random.Int(0, 364));
+
+	/// <summary>
+	/// Edad de un docente en actividad. La jubilatoria es <strong>asimétrica por sexo</strong> (65
+	/// los varones, 60 las mujeres), y el tope queda más de un año por debajo para que la alerta de
+	/// próximos a jubilarse muestre sólo el caso sembrado a propósito.
 	/// </summary>
 	private int EdadDocenteEnActividad(Sexo sexo) =>
-		_faker.Random.Int(28, sexo == Sexo.Masculino ? 64 : 59);
+		_faker.Random.Int(28, sexo == Sexo.Masculino ? 62 : 57);
+
+	/// <summary>Correo con sufijo secuencial: <c>persona.email</c> tiene índice único.</summary>
+	private string EmailAlAzar() =>
+		_faker.Internet.Email(uniqueSuffix: (_siguienteEmail++).ToString());
 
 	private DomicilioBuilder DomicilioAlAzar() =>
 		new DomicilioBuilder()
@@ -912,7 +969,18 @@ internal sealed class Sembradora
 		List<Docente> Directivos,
 		List<Docente> Secretarias,
 		List<Docente> Preceptores,
-		List<Docente> Profesores);
+		List<Docente> Titulares,
+		List<Docente> Suplentes,
+		Docente Desafectado);
+
+	private sealed record CursoSembrado(
+		Curso Curso,
+		List<Materia> Materias,
+		List<DivisionSembrada> Divisiones,
+		int CantidadDeCurriculas,
+		int CantidadDeMaterias);
+
+	private sealed record DivisionSembrada(EscuelaDemo.DivisionDemo Definicion, Division Division);
 	#endregion
 }
 
@@ -927,7 +995,9 @@ internal sealed record ResumenDeSiembra(
 	int Catedras,
 	int HorariosAsignados,
 	int HorariosSinAsignar,
+	int CatedrasSinDocente,
+	int Licencias,
 	int Cursantes,
 	int Calificaciones,
 	int Planillas,
-	int Usuarios);
+	IReadOnlyList<Usuario> Cuentas);

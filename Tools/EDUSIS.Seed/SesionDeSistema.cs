@@ -16,7 +16,7 @@ namespace EDUSIS.Seed;
 /// error. Cada composition root se hace cargo de su sesión; este es la de esta herramienta.
 /// <para>
 /// Hoy el seeder construye los agregados por el dominio y guarda con <c>IUnitOfWork</c>, así que
-/// ningún caso de uso con guarda se ejecuta y esta clase no llega a consultarse. Está igual, por
+/// ningún caso de uso con guarda se ejecuta (la verificación final usa sólo consultas) y esta clase no llega a consultarse. Está igual, por
 /// dos razones: <c>CoreDI.AddServices()</c> registra los catorce servicios y cualquiera que se
 /// resuelva pide <see cref="ISesionActual"/> por constructor, y el día que el seeder sí llame a
 /// un caso de uso no debería tener que descubrir esto a los golpes.

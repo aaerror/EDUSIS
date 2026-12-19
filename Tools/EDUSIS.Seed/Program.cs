@@ -127,29 +127,31 @@ static void Informar(ResumenDeSiembra resumen, TimeSpan duracion)
 	Console.WriteLine($"  Docentes . . . . . . {resumen.Docentes,6}");
 	Console.WriteLine($"  Alumnos  . . . . . . {resumen.Alumnos,6}");
 	Console.WriteLine($"  Cursos . . . . . . . {resumen.Cursos,6}");
-	Console.WriteLine($"  Currículas vigentes  {resumen.Curriculas,6}");
+	Console.WriteLine($"  Currículas . . . . . {resumen.Curriculas,6}");
 	Console.WriteLine($"  Materias . . . . . . {resumen.Materias,6}");
 	Console.WriteLine($"  Divisiones . . . . . {resumen.Divisiones,6}");
 	Console.WriteLine($"  Cátedras . . . . . . {resumen.Catedras,6}");
 	Console.WriteLine($"  Horas con horario  . {resumen.HorariosAsignados,6}");
 	Console.WriteLine($"  Horas sin asignar  . {resumen.HorariosSinAsignar,6}");
-	Console.WriteLine($"  Cursantes  . . . . . {resumen.Cursantes,6}");
+	Console.WriteLine($"  Sin docente en func. {resumen.CatedrasSinDocente,6}");
+	Console.WriteLine($"  Licencias  . . . . . {resumen.Licencias,6}");
+	Console.WriteLine($"  Inscripciones  . . . {resumen.Cursantes,6}");
 	Console.WriteLine($"  Calificaciones . . . {resumen.Calificaciones,6}");
 	Console.WriteLine($"  Planillas  . . . . . {resumen.Planillas,6}");
-	Console.WriteLine($"  Usuarios . . . . . . {resumen.Usuarios,6}");
+	Console.WriteLine($"  Usuarios . . . . . . {resumen.Cuentas.Count,6}");
 	Console.WriteLine("  ─────────────────────");
 	Console.WriteLine($"  Duración: {duracion.TotalSeconds:F1} s");
 	Console.WriteLine();
-	// Este listado se escribe a mano y no sale de los datos sembrados: las descripciones son
-	// prosa, no se derivan de Rol.Permisos. Si cambia la atribución de Domain/Usuarios/Rol.cs o
-	// el array `cuentas` de Sembradora.SembrarUsuariosAsync, hay que tocar las seis líneas de
-	// acá abajo también. Ya quedó desactualizado una vez, al partir los permisos por actor.
+	// Sale de las cuentas sembradas y de la atribución de Rol: escrito a mano quedaba viejo cada vez
+	// que se partía un permiso.
 	Console.WriteLine($"  Usuarios (contraseña: {Sembradora.PASSWORD_DEMO})");
-	Console.WriteLine("    admin@edu.ar        — Administrador (los diecisiete permisos)");
-	Console.WriteLine("    direccion@edu.ar    — Dirección (los nueve académicos y resolver licencias)");
-	Console.WriteLine("    secretaria@edu.ar   — Secretaría (preceptores, documentos, reportes)");
-	Console.WriteLine("    academica@edu.ar    — Secretaría Académica (divisiones, cursantes, cátedras, resolver licencias)");
-	Console.WriteLine("    preceptoria@edu.ar  — Preceptoría (asistencia y reportes de cursada)");
-	Console.WriteLine("    docente@edu.ar      — Docente (calificaciones)");
+
+	foreach (var cuenta in resumen.Cuentas)
+	{
+		var roles = string.Join(" + ", cuenta.Roles.Select(rol => rol.Descripcion));
+		var permisos = cuenta.Roles.SelectMany(rol => rol.Permisos).Distinct().Count();
+		Console.WriteLine($"    {cuenta.Username,-25}— {roles} ({permisos} permisos)");
+	}
+
 	Console.WriteLine();
 }
