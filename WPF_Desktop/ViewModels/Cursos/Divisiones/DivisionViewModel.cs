@@ -41,4 +41,8 @@ internal partial class DivisionViewModel : ObservableObject
 		Preceptor = _divisionResponse.Preceptor;
 		Cursantes = _divisionResponse.Cursantes;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"División {Descripcion}";
 }

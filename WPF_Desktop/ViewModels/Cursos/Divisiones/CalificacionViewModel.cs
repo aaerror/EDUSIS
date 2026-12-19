@@ -90,4 +90,8 @@ internal partial class CalificacionViewModel : ObservableValidator
 	{
 		MostrarNota = value;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Materia}, {Instancia}";
 }

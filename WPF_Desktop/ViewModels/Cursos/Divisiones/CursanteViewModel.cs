@@ -121,4 +121,8 @@ internal class CursanteViewModel : ObservableObject
 		}
 	}
 	#endregion
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{NombreCompleto}, DNI {Documento}";
 }

@@ -15,4 +15,9 @@ public sealed record ArticuloDeLicenciaResponse(
 	int Dias,
 	string Unidad,
 	bool AdmiteIndefinida,
-	bool ResolucionAcademica);
+	bool ResolucionAcademica)
+{
+	/// <summary>Lo que anuncia un lector de pantalla al recorrer el selector de artículos.</summary>
+	public override string ToString() =>
+		Denominacion;
+}

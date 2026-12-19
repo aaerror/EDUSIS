@@ -95,4 +95,8 @@ internal partial class MateriaViewModel : ObservableValidator
 		// Nace con un combo que al menos contiene su propio valor, aunque nadie le ajuste el cupo.
 		OfrecerCargasHorariaHasta(5);
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		Descripcion;
 }

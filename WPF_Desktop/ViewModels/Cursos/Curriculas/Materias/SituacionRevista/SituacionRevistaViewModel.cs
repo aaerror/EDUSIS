@@ -173,4 +173,8 @@ internal partial class SituacionRevistaViewModel : ObservableValidator
 		OnPropertyChanged(nameof(ExigeFechaFin));
 		OnPropertyChanged(nameof(ExigeReemplazo));
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Docente}, {Cargo}";
 }

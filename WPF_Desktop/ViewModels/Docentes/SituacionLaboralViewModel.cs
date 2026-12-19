@@ -81,6 +81,16 @@ internal sealed class SituacionLaboralViewModel
 	};
 }
 
-internal sealed record PuestoDeLaSituacion(string Posicion, string Estado, string Periodo, string Eventual);
+internal sealed record PuestoDeLaSituacion(string Posicion, string Estado, string Periodo, string Eventual)
+{
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Posicion}, {Estado}";
+}
 
-internal sealed record DesignacionDeLaSituacion(string Division, string Materia, string Cargo, string Funciones, int Horas, string Horarios);
+internal sealed record DesignacionDeLaSituacion(string Division, string Materia, string Cargo, string Funciones, int Horas, string Horarios)
+{
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Materia}, {Division}, {Cargo}";
+}

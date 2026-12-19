@@ -1,3 +1,4 @@
+using WPF_Desktop.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.Shared.DTOs.Cursadas;
 using System;
@@ -74,4 +75,8 @@ internal partial class InscripcionHistoricaViewModel : ObservableObject
 		EsRecursante = _inscripcionResponse.EsRecursante;
 		EstaActiva = _inscripcionResponse.EstaActiva;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Grados.DecirCurso(Grado, NivelEducativo)}, división {Division}, ciclo {CicloLectivo}";
 }

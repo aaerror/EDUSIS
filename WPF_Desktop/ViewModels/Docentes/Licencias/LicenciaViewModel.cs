@@ -1,3 +1,4 @@
+using Domain.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioLicencias;
 using Core.ServicioLicencias.DTOs.Responses;
@@ -208,4 +209,8 @@ internal partial class LicenciaViewModel : ObservableValidator
 		FechaFin = Dias > 0
 			? ArticulosDeLicencia.UltimoDia(Articulo, FechaInicio, Dias)
 			: null;
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Denominacion}, desde el {FechaInicio.EnFormatoCorto()}, {EtiquetaEstado}";
 }

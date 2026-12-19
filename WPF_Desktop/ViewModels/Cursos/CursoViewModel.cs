@@ -1,3 +1,4 @@
+using WPF_Desktop.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioCursos.DTOs.Responses;
 using System;
@@ -34,4 +35,8 @@ internal partial class CursoViewModel : ObservableObject
 			NivelEducativo = _cursoResponse.NivelEducativo;
 		}
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		Grados.DecirCurso(Grado, NivelEducativo);
 }

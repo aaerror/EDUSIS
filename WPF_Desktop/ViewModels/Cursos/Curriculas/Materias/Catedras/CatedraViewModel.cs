@@ -65,4 +65,8 @@ internal partial class CatedraViewModel : ObservableObject
 		Division = _catedraResponse.Division;
 		DocenteEnFunciones = _catedraResponse.DocenteEnFunciones;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Materia}, división {Division}";
 }

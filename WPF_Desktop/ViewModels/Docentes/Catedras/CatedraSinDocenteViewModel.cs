@@ -50,4 +50,8 @@ internal sealed class CatedraSinDocenteViewModel
 		materiaStore.Materia = new MateriaSeleccionada(_catedra.CursoID, _catedra.MateriaID, _catedra.Materia);
 		catedraStore.Catedra = _catedra.CatedraID;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Materia}, {Division}";
 }

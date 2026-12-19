@@ -1,3 +1,4 @@
+using Domain.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioCurriculas.DTOs.Responses;
 using System;
@@ -57,4 +58,8 @@ internal partial class CurriculaViewModel : ObservableObject
 		FechaFin = _response.FechaFin;
 		Vigente = _response.Vigente;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"Currícula desde el {FechaInicio.EnFormatoCorto()}";
 }

@@ -106,4 +106,8 @@ internal partial class LegajoDocenteViewModel : ObservableValidator
 	/// <inheritdoc cref="WPF_Desktop.ViewModels.Shared.InformacionPersonalViewModel.Validar"/>
 	public void Validar() =>
 		ValidateAllProperties();
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{NombreCompleto}, legajo {Legajo}";
 }

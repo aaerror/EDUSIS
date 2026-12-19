@@ -62,4 +62,8 @@ internal sealed class AlertaDocentesViewModel
 
 		return todas.Where(x => x.Cantidad > 0).ToList();
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Leyenda}: {Cantidad}";
 }

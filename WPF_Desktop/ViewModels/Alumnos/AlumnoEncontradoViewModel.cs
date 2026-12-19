@@ -65,4 +65,8 @@ internal partial class AlumnoEncontradoViewModel : ObservableObject
 
 	/// <summary>El <c>Response</c> original, para quien necesite pasárselo de vuelta a <c>Core</c>.</summary>
 	public PersonaResponse Response => _personaResponse;
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{NombreCompleto}, DNI {Documento}";
 }

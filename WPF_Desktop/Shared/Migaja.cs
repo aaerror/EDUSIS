@@ -44,4 +44,8 @@ internal record Migaja(string Texto, IRelayCommand? Ir = null, bool EsActual = f
 	/// <summary>Un nivel intermedio, sin salto directo desde acá.</summary>
 	public static Migaja Contexto(string texto) =>
 		new(texto);
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		Texto;
 }

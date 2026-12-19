@@ -39,4 +39,8 @@ internal class Aviso
 	public bool TieneMensaje => !string.IsNullOrWhiteSpace(Mensaje);
 
 	public IRelayCommand DescartarCommand { get; }
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		TieneMensaje ? $"{Titulo}. {Mensaje}" : Titulo;
 }

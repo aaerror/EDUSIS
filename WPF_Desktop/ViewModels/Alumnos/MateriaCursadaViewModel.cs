@@ -97,4 +97,8 @@ internal partial class MateriaCursadaViewModel : ObservableObject
 
 	private static string Contar(int cantidad, string singular, string plural) =>
 		cantidad is 1 ? $"1 {singular}" : $"{cantidad} {plural}";
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		Materia;
 }

@@ -77,4 +77,8 @@ internal partial class ResumenCursanteViewModel : ObservableObject
 		Asistencia = $"{cursante.PorcentajeAsistencia.ToString("0.#", CultureInfo.CurrentCulture)}%";
 		TieneFaltas = cursante.Faltas > 0;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		NombreCompleto;
 }

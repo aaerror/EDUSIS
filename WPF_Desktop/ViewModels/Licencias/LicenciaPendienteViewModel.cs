@@ -1,3 +1,4 @@
+using Domain.Shared;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioLicencias.DTOs.Responses;
 using Core.ServicioLicencias;
@@ -38,4 +39,8 @@ internal sealed class LicenciaPendienteViewModel : ObservableObject
 		FechaFin = response.FechaFin;
 		Observacion = response.Observacion;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{Docente}, {Denominacion}, desde el {FechaInicio.EnFormatoCorto()}";
 }

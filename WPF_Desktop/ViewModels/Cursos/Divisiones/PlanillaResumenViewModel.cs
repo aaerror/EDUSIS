@@ -72,4 +72,8 @@ internal partial class PlanillaResumenViewModel : ObservableObject
 		Tardanzas = planilla.Tardanzas;
 		Faltas = planilla.Ausencias + planilla.Inasistencias;
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"Planilla del {Fecha.EnFormatoCorto()}, {Estado}";
 }

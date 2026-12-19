@@ -66,4 +66,8 @@ internal partial class RegistroAsistenciaViewModel : ObservableObject
 			EsFalta = registro.EsFalta;
 		}
 	}
+
+	/// <summary>Nombre accesible de la fila: UI Automation lee el ToString del elemento enlazado.</summary>
+	public override string ToString() =>
+		$"{NombreCompleto}, {Estado}";
 }
