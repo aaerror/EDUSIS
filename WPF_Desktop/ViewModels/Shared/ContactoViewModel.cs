@@ -1,23 +1,24 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Core.Shared.DTOs.Personas.Responses;
 using System.ComponentModel.DataAnnotations;
+using WPF_Desktop.Validations;
 
 namespace WPF_Desktop.ViewModels.Shared;
 
 internal partial class ContactoViewModel : ObservableValidator
 {
-	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe especificar un número de telefono.")]
-	// Sin expresión regular: el formato lo valida Persona al guardar (FormatoTelefonoInvalidoException),
-	// después de normalizar espacios, guiones y puntos. La que había acá era otro patrón y aceptaba o
-	// rechazaba números distintos de los del dominio.
+	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe especificar un número de teléfono.")]
+	// La regla es la de Persona, publicada por Core. Una expresión propia acá aceptaba o rechazaba
+	// números distintos de los del dominio.
+	[FormatoTelefono]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _telefono = string.Empty;
 
-	// Sin expresión regular: el formato lo valida Persona al guardar (FormatoEmailInvalidoException).
-	// La que había acá limitaba el TLD a 2–4 caracteres y no admitía "+" en la parte local, así que
-	// rechazaba direcciones que el dominio acepta. Tampoco [EmailAddress]: su mensaje es en inglés.
+	// También la regla de Persona: la expresión que había acá limitaba el TLD a 2–4 caracteres y no
+	// admitía "+" en la parte local. Tampoco [EmailAddress]: su mensaje es en inglés.
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Se debe especificar un correo electrónico.")]
+	[FormatoEmail]
 	[NotifyDataErrorInfo]
 	[ObservableProperty]
 	private string _email = string.Empty;

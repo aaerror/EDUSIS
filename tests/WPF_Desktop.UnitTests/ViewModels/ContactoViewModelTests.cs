@@ -63,4 +63,17 @@ public class ContactoViewModelTests
 
 		contacto.HasErrors.ShouldBeFalse();
 	}
+
+	/// <remarks>Regresión: pasaban al paso 2 del alta y el dominio los rechazaba recién al guardar.</remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Un_correo_y_un_telefono_mal_formados_se_marcan_en_su_campo()
+	{
+		var contacto = new ContactoViewModel(null!) { Telefono = "abc", Email = "sinarroba" };
+
+		contacto.Validar();
+
+		contacto.GetErrors(nameof(ContactoViewModel.Telefono)).ShouldHaveSingleItem();
+		contacto.GetErrors(nameof(ContactoViewModel.Email)).ShouldHaveSingleItem();
+	}
 }
