@@ -38,7 +38,9 @@ public sealed class TransaccionDeUnidadDeTrabajoTests : BaseIntegracion
 
 		await unidad.RollbackTransactionAsync();
 
-		contexto.ChangeTracker.Entries().ShouldBeEmpty();
+		// Los roles estáticos se vuelven a adjuntar: sin ellos, la próxima consulta con roles choca.
+		contexto.ChangeTracker.Entries().ShouldAllBe(x => x.Entity is Domain.Usuarios.Rol);
+		contexto.ChangeTracker.Entries<Domain.Usuarios.Rol>().Count().ShouldBe(6);
 		await unidad.GuardarCambiosAsync();
 
 		await using var verificacion = Fixture.CrearContexto();

@@ -92,4 +92,52 @@ public sealed class IndicesUnicosDeDocenteTests : BaseIntegracion
 
 		await Should.ThrowAsync<EmailDuplicadoException>(() => segunda.GuardarCambiosAsync());
 	}
+
+	/// <remarks>
+	/// Regresión: el alta rechazada seguía <c>Added</c> en el contexto de la pantalla, y el reintento
+	/// con el correo corregido volvía a insertarla y fallaba por el correo viejo.
+	/// </remarks>
+	[RequiereSqlServerFact]
+	public async Task Tras_un_alta_rechazada_el_reintento_corregido_se_guarda()
+	{
+		using (var primera = CrearUnidadDeTrabajo())
+		{
+			await primera.Docentes.AgregarAsync(Docente("940001", "39400010", "repetido.940001@correo.com"));
+			await primera.GuardarCambiosAsync();
+		}
+
+		using var pantalla = CrearUnidadDeTrabajo();
+		await pantalla.Docentes.AgregarAsync(Docente("940002", "39400020", "repetido.940001@correo.com"));
+		await Should.ThrowAsync<EmailDuplicadoException>(() => pantalla.GuardarCambiosAsync());
+
+		await pantalla.Docentes.AgregarAsync(Docente("940002", "39400020", "corregido.940002@correo.com"));
+		await pantalla.GuardarCambiosAsync();
+
+		(await pantalla.Docentes.ExisteLegajoAsync("940002")).ShouldBeTrue();
+	}
+
+	/// <remarks>
+	/// Regresión: en el perfil, Cancelar releía la entidad rastreada con el correo rechazado, y
+	/// guardar otro bloque fallaba por él.
+	/// </remarks>
+	[RequiereSqlServerFact]
+	public async Task Tras_una_modificacion_rechazada_se_vuelve_a_leer_lo_guardado()
+	{
+		var docente = Docente("950002", "39500020", "original.950002@correo.com");
+		using (var primera = CrearUnidadDeTrabajo())
+		{
+			await primera.Docentes.AgregarAsync(Docente("950001", "39500010", "repetido.950001@correo.com"));
+			await primera.Docentes.AgregarAsync(docente);
+			await primera.GuardarCambiosAsync();
+		}
+
+		using var pantalla = CrearUnidadDeTrabajo();
+		var editado = await pantalla.Docentes.BuscarPorIDAsync(docente.Id);
+		editado!.CambiarContacto("repetido.950001@correo.com", "3814999888");
+		await Should.ThrowAsync<EmailDuplicadoException>(() => pantalla.GuardarCambiosAsync());
+
+		var releido = await pantalla.Docentes.BuscarPorIDAsync(docente.Id);
+
+		releido!.Email.ShouldBe("original.950002@correo.com");
+	}
 }

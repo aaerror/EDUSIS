@@ -67,6 +67,17 @@ public class EdusisDBContext : DbContext
 					Domain.Usuarios.Rol.Preceptoria,
 					Domain.Usuarios.Rol.SecretariaAcademica);
 
+	/// <summary>
+	/// Olvida todo lo rastreado sin guardar y vuelve a adjuntar los roles estáticos. Un
+	/// <c>ChangeTracker.Clear()</c> suelto también los soltaría, y la siguiente consulta con roles
+	/// repetiría el choque de instancias que evita <see cref="AdjuntarDatosDeReferencia"/>.
+	/// </summary>
+	internal void DescartarCambios()
+	{
+		ChangeTracker.Clear();
+		AdjuntarDatosDeReferencia();
+	}
+
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 

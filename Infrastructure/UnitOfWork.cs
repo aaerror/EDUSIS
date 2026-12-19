@@ -123,14 +123,14 @@ public class UnitOfWork : IUnitOfWork
 	{
 		TransaccionActual.Rollback();
 		FinalizarTransaccion();
-		_context.ChangeTracker.Clear();
+		_context.DescartarCambios();
 	}
 
 	public async Task RollbackTransactionAsync()
 	{
 		await TransaccionActual.RollbackAsync();
 		FinalizarTransaccion();
-		_context.ChangeTracker.Clear();
+		_context.DescartarCambios();
 	}
 	#endregion
 
@@ -141,15 +141,22 @@ public class UnitOfWork : IUnitOfWork
 		GC.SuppressFinalize(this);
 	}
 
+	/// <remarks>
+	/// Un guardado que falla descarta lo pendiente. El contexto vive lo que vive la pantalla: si la
+	/// entidad rechazada siguiera rastreada, el reintento con los datos corregidos (u otro guardado
+	/// cualquiera de esa pantalla) volvería a mandarla a la base y fallaría por el dato viejo. El
+	/// conflicto de concurrencia es la excepción: su mensaje pide reabrir la pantalla, y descartar
+	/// ahí dejaría que un segundo intento pisara el cambio de la otra estación.
+	/// </remarks>
 	public async Task<int> GuardarCambiosAsync()
 	{
-		await MediatrExtension.DispatchDomainEventsAsync(_mediator, _context);
-
-		// Después del despacho: los handlers también agregan y modifican entidades internas.
-		MarcarRaicesConCambiosInternos();
-
 		try
 		{
+			await MediatrExtension.DispatchDomainEventsAsync(_mediator, _context);
+
+			// Después del despacho: los handlers también agregan y modifican entidades internas.
+			MarcarRaicesConCambiosInternos();
+
 			return await _context.SaveChangesAsync();
 		}
 		catch (DbUpdateConcurrencyException ex)
@@ -161,7 +168,13 @@ public class UnitOfWork : IUnitOfWork
 		}
 		catch (DbUpdateException ex) when (TraducirIndiceUnico(ex) is { } traducida)
 		{
+			_context.DescartarCambios();
 			throw traducida;
+		}
+		catch
+		{
+			_context.DescartarCambios();
+			throw;
 		}
 	}
 
