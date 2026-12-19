@@ -307,6 +307,42 @@ public sealed class CursanteRepositorioTests : BaseIntegracion
 		inscritos.ShouldNotContain(cursante2.Id);
 	}
 
+	/// <summary>
+	/// La inscripción de un ciclo terminado queda abierta, así que filtrar sólo por fechas sumaba a la
+	/// planilla a los alumnos de años anteriores.
+	/// </summary>
+	[RequiereSqlServerFact]
+	public async Task BuscarInscriptosEnFechaAsync_excluye_a_los_inscriptos_de_ciclos_anteriores()
+	{
+		var divisionID = await SembrarDivisionAsync(await SembrarCursoAsync());
+		var fecha = new DateTime(2026, 5, 11);
+
+		var anterior = new CursanteBuilder()
+			.ConAlumno(await SembrarAlumnoAsync())
+			.ConDivision(divisionID)
+			.ConCicloLectivo(CicloLectivo.Crear("2025"))
+			.ConFechaInicio(new DateTime(2025, 3, 1))
+			.Build();
+		var actual = new CursanteBuilder()
+			.ConAlumno(await SembrarAlumnoAsync())
+			.ConDivision(divisionID)
+			.ConCicloLectivo(CicloLectivo.Crear("2026"))
+			.ConFechaInicio(new DateTime(2026, 3, 1))
+			.Build();
+
+		await using (var contexto = Fixture.CrearContexto())
+		{
+			contexto.AddRange(anterior, actual);
+			await contexto.SaveChangesAsync();
+		}
+
+		using var uow = CrearUnidadDeTrabajo();
+
+		var inscriptos = await uow.Cursantes.BuscarInscriptosEnFechaAsync(divisionID, fecha);
+
+		inscriptos.ShouldBe(new[] { actual.Id });
+	}
+
 	[RequiereSqlServerFact]
 	public async Task BuscarPorIDAsync_carga_las_calificaciones_del_cursante()
 	{

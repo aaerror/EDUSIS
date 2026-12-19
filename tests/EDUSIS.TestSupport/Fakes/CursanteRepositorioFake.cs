@@ -79,6 +79,7 @@ public sealed class CursanteRepositorioFake : RepositorioEnMemoria<Cursante>, IC
 	public Task<IReadOnlyCollection<Guid>> BuscarInscriptosEnFechaAsync(Guid divisionID, DateTime fecha) =>
 		Task.FromResult((IReadOnlyCollection<Guid>) _entidades
 			.Where(x => x.DivisionID.Equals(divisionID) &&
+				x.CicloLectivo.Equals(CicloLectivo.DeFecha(fecha)) &&
 				x.FechaInicio.Date <= fecha.Date &&
 				(x.FechaFin == null || x.FechaFin.Value.Date >= fecha.Date))
 			.Select(x => x.Id)

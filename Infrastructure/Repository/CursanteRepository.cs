@@ -83,11 +83,18 @@ internal class CursanteRepository : Repository<Cursante>, ICursanteRepository
 			.OrderBy(x => x.FechaInicio)
 			.ToListAsync();
 
-	public async Task<IReadOnlyCollection<Guid>> BuscarInscriptosEnFechaAsync(Guid divisionID, DateTime fecha) =>
-		await _context.Cursantes
-			.Where(x => x.DivisionID == divisionID && x.FechaInicio.Date <= fecha.Date && (x.FechaFin == null || x.FechaFin.Value.Date >= fecha.Date))
+	public async Task<IReadOnlyCollection<Guid>> BuscarInscriptosEnFechaAsync(Guid divisionID, DateTime fecha)
+	{
+		var periodo = CicloLectivo.DeFecha(fecha).Periodo;
+
+		return await _context.Cursantes
+			.Where(x => x.DivisionID == divisionID
+				&& x.CicloLectivo.Periodo == periodo
+				&& x.FechaInicio.Date <= fecha.Date
+				&& (x.FechaFin == null || x.FechaFin.Value.Date >= fecha.Date))
 			.Select(x => x.Id)
 			.ToListAsync();
+	}
 
 	// El catálogo de ciclos lectivos no es una entidad de dominio: es la tabla ciclo_lectivo
 	// mapeada como shared-type entity sobre Dictionary<string, object> (ver

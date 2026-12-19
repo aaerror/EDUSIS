@@ -29,6 +29,13 @@ public class CicloLectivo : ValueObject
 	{
 		return new(periodo);
 	}
+
+	/// <summary>
+	/// Ciclo lectivo al que pertenece una fecha: el de su año calendario, porque las clases empiezan
+	/// en marzo y terminan en diciembre.
+	/// </summary>
+	public static CicloLectivo DeFecha(DateTime fecha) =>
+		new(fecha.Year.ToString("D4"));
 	#endregion
 
 	public bool AñoEnCurso() => int.Parse(Periodo) == Reloj.Hoy.Year;

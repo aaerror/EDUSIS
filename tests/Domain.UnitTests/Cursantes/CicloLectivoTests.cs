@@ -33,6 +33,14 @@ public class CicloLectivoTests
 	{
 		CicloLectivo.Crear("1999").AñoEnCurso().ShouldBeFalse();
 	}
+
+	[Theory]
+	[InlineData(2026, 3, 1)]
+	[InlineData(2026, 12, 31)]
+	public void DeFecha_devuelve_el_ciclo_del_año_de_la_fecha(int año, int mes, int dia)
+	{
+		CicloLectivo.DeFecha(new DateTime(año, mes, dia)).ShouldBe(CicloLectivo.Crear("2026"));
+	}
 	#endregion
 
 	#region Invariantes

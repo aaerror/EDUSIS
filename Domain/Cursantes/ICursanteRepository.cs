@@ -54,6 +54,16 @@ public interface ICursanteRepository : IRepository<Cursante>
 	/// división de origen y en la de destino.
 	/// </summary>
 	Task<IReadOnlyCollection<Cursante>> BuscarPorDivisionAsync(Guid divisionID, CicloLectivo cicloLectivo);
+
+	/// <summary>
+	/// Cursantes que estaban en la división en esa fecha: los del ciclo lectivo de la fecha con la
+	/// inscripción abierta ese día. La consume la apertura de la planilla de asistencia.
+	/// </summary>
+	/// <remarks>
+	/// El ciclo es parte del criterio y no alcanza con las fechas: al terminar el año la inscripción
+	/// no se cierra (las consultas por ciclo leen las activas), así que sin él la planilla incluiría
+	/// también a quienes cursaron en esa división en años anteriores.
+	/// </remarks>
 	Task<IReadOnlyCollection<Guid>> BuscarInscriptosEnFechaAsync(Guid divisionID, DateTime fecha);
 
 	/// <summary>
