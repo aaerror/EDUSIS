@@ -86,6 +86,43 @@ public class TemaTests
 	}
 
 	/// <summary>
+	/// El relleno del campo separa el texto del borde una sola vez.
+	/// </summary>
+	/// <remarks>
+	/// WPF ya copia el <c>Padding</c> del control a <c>PART_ContentHost</c>: repetirlo en la plantilla
+	/// como <c>Margin</c> lo duplicaba, y en los buscadores el cursor quedaba lejos de la lupa.
+	/// </remarks>
+	[Theory]
+	[Trait("Categoria", "Unidad")]
+	[InlineData("Txb.Campo")]
+	[InlineData("Txb.Nota")]
+	[InlineData("Txb.Dato")]
+	[InlineData("Txb.Clave")]
+	public void El_relleno_de_un_campo_de_texto_no_se_duplica(string estilo)
+	{
+		// El área de texto suma 2 px propios a cada lado; con el relleno duplicado sobran 34.
+		const double TOLERANCIA = 4;
+
+		EjecutarEnSTA(() =>
+		{
+			ArmarAplicacion();
+
+			Control campo = estilo == "Txb.Clave" ? new PasswordBox() : new TextBox();
+			campo.Style = (Style) Application.Current.FindResource(estilo);
+			campo.Padding = new Thickness(34, 0, 11, 0);
+			campo.Width = 300;
+			campo.Measure(new Size(300, 200));
+			campo.Arrange(new Rect(0, 0, 300, 200));
+			campo.UpdateLayout();
+
+			var areaDeTexto = Descendientes(campo).OfType<FrameworkElement>().Single(x => x.GetType().Name == "TextBoxView");
+			var izquierda = areaDeTexto.TranslatePoint(new Point(0, 0), campo).X;
+
+			izquierda.ShouldBeInRange(campo.Padding.Left, campo.Padding.Left + TOLERANCIA);
+		});
+	}
+
+	/// <summary>
 	/// Ningún diccionario de <c>Theme/</c> puede quedar afuera de la lista de arriba.
 	/// </summary>
 	/// <remarks>

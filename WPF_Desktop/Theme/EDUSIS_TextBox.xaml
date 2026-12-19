@@ -50,11 +50,13 @@
 								una línea las deja en Hidden y Txb.Nota pide Auto para la
 								vertical. Estaban fijas en Hidden, así que una nota larga
 								scrolleaba con el teclado sin nada que lo indicara.
+
+								Sin Margin: WPF ya copia el Padding del control a PART_ContentHost, y
+								repetirlo acá lo duplicaba.
 							-->
 							<ScrollViewer x:Name="PART_ContentHost"
 										  Focusable="False"
 										  HorizontalScrollBarVisibility="{ TemplateBinding HorizontalScrollBarVisibility }"
-										  Margin="{ TemplateBinding Padding }"
 										  VerticalAlignment="{ TemplateBinding VerticalContentAlignment }"
 										  VerticalScrollBarVisibility="{ TemplateBinding VerticalScrollBarVisibility }"/>
 							<!-- Texto guía: qué se espera acá, no una repetición de la etiqueta. -->
@@ -220,7 +222,6 @@
 						<ScrollViewer x:Name="PART_ContentHost"
 									  Focusable="False"
 									  HorizontalScrollBarVisibility="Hidden"
-									  Margin="{ TemplateBinding Padding }"
 									  VerticalAlignment="{ TemplateBinding VerticalContentAlignment }"
 									  VerticalScrollBarVisibility="Hidden"/>
 					</Border>
