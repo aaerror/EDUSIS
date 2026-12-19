@@ -390,7 +390,7 @@
 											IsEnabled="{ Binding Path=HabilitarEditarMateria, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 											Margin="0 16 0 0"
 											shared:Habilitacion.OcultarSiDeshabilitado="True">
-								<vMaterias:MateriaView DataContext="{ Binding Path=SelectedItem, ElementName=ListView_Materias }"/>
+								<vMaterias:MateriaView DataContext="{ Binding Path=SelectedItem, ElementName=ListView_Materias, ValidatesOnNotifyDataErrors=False }"/>
 							</ContentControl>
 
 							<HeaderedContentControl Grid.Row="4" Style="{ StaticResource ResourceKey=Acciones }">

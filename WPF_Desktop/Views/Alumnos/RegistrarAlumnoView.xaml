@@ -70,13 +70,13 @@
 								no al apretar "Continuar".
 							-->
 							<StackPanel Grid.Column="0" Grid.Row="0">
-								<shared:InformacionPersonalView DataContext="{ Binding Path=InformacionPersonal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
+								<shared:InformacionPersonalView DataContext="{ Binding Path=InformacionPersonal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=False }"/>
 
-								<shared:ContactoView DataContext="{ Binding Path=Contacto, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
+								<shared:ContactoView DataContext="{ Binding Path=Contacto, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=False }"/>
 							</StackPanel>
 
 							<shared:DomicilioView Grid.Column="2" Grid.Row="0"
-												  DataContext="{ Binding Path=Domicilio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
+												  DataContext="{ Binding Path=Domicilio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=False }"
 												  VerticalAlignment="Top"/>
 
 							<!--#region ACCIONES-->

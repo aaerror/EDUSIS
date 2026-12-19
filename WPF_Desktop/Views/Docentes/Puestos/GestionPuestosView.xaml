@@ -246,7 +246,7 @@
 						del ViewModel ya existían; lo que faltaba era dejarlas verse.
 					-->
 					<local:PuestoDocenteView Grid.Row="0"
-											 DataContext="{ Binding Path=PuestoDocente, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
+											 DataContext="{ Binding Path=PuestoDocente, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=False }"/>
 
 					<HeaderedContentControl Grid.Row="1" Style="{ StaticResource ResourceKey=Acciones }">
 						<StackPanel Orientation="Horizontal">

@@ -535,7 +535,7 @@
 						Margin="0 20 0 0"
 						Style="{ StaticResource ResourceKey=Superficie.Seccion }"
 						shared:Habilitacion.OcultarSiDeshabilitado="True">
-					<local:SituacionRevistaView DataContext="{ Binding Path=SituacionRevistaINSERT, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>
+					<local:SituacionRevistaView DataContext="{ Binding Path=SituacionRevistaINSERT, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=False }"/>
 				</Border>
 
 				<!-- Sólo para el cargo Suplente: a quién reemplaza. -->

@@ -306,7 +306,7 @@
 				-->
 				<ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
 					<vLicencias:LicenciaView Margin="20 18 20 0"
-											 DataContext="{ Binding Path=LicenciaSeleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True }"/>
+											 DataContext="{ Binding Path=LicenciaSeleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=False }"/>
 				</ScrollViewer>
 
 				<HeaderedContentControl Grid.Row="1"
