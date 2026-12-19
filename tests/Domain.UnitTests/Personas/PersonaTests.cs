@@ -257,6 +257,20 @@ public class PersonaTests
 		persona.Email.ShouldBe("maria.gonzalez@correo.com");
 	}
 
+	/// <remarks>Regresión: el correo cambiaba antes de rechazar el teléfono y se guardaba después.</remarks>
+	[Fact]
+	public void CambiarContacto_con_un_dato_invalido_no_cambia_ninguno()
+	{
+		var persona = CrearPersona();
+		var (email, telefono) = (persona.Email, persona.Telefono);
+
+		Should.Throw<FormatoTelefonoInvalidoException>(() => persona.CambiarContacto("nuevo.correo@dominio.org", "12345"));
+		Should.Throw<FormatoEmailInvalidoException>(() => persona.CambiarContacto("mal", "3814999888"));
+
+		persona.Email.ShouldBe(email);
+		persona.Telefono.ShouldBe(telefono);
+	}
+
 	[Fact]
 	public void CambiarTelefono_con_formato_invalido_lanza_FormatoTelefonoInvalidoException()
 	{

@@ -89,7 +89,20 @@ public abstract class Persona : Entity
 	#endregion
 
 	#region Contacto
-	private bool EsEmailValido(string unEmail)
+	/// <summary>
+	/// Cambia correo y teléfono juntos: si uno de los dos es inválido no cambia ninguno. Con los dos
+	/// cambios por separado, un teléfono rechazado dejaba el correo nuevo en la entidad, y el
+	/// siguiente guardado de la pantalla lo persistía.
+	/// </summary>
+	public void CambiarContacto(string unEmail, string unTelefono)
+	{
+		ValidarEmail(unEmail);
+		RegistrarTelefono(unTelefono);
+		RegistrarEmail(unEmail);
+	}
+
+	/// <summary>Si el correo tiene el formato que admite una persona.</summary>
+	public static bool EsEmailValido(string unEmail)
 	{
 		bool esValido = false;
 
@@ -109,8 +122,7 @@ public abstract class Persona : Entity
 		return esValido;
 	}
 
-	[MemberNotNull(nameof(Email))]
-	private void RegistrarEmail(string unEmail)
+	private static void ValidarEmail(string unEmail)
 	{
 		if (string.IsNullOrWhiteSpace(unEmail))
 		{
@@ -121,13 +133,20 @@ public abstract class Persona : Entity
 		{
 			throw new FormatoEmailInvalidoException();
 		}
+	}
+
+	[MemberNotNull(nameof(Email))]
+	private void RegistrarEmail(string unEmail)
+	{
+		ValidarEmail(unEmail);
 
 		Email = unEmail;
 	}
 
 	public void CambiarEmail(string unEmail) => RegistrarEmail(unEmail);
 
-	private bool EsTelefonoValido(string unTelefono)
+	/// <summary>Si el teléfono, sin sus separadores, tiene el formato que admite una persona.</summary>
+	public static bool EsTelefonoValido(string unTelefono)
 	{
 		bool esValido = false;
 
@@ -146,7 +165,7 @@ public abstract class Persona : Entity
 		 *       (no toma como válido un número local sin código de área como 4444-0000)
 		 **/
 		Regex re = new Regex(@"^(?:(?:00)?549?)?0?(?:11|[2368]\d)(?:(?=\d{0,2}15)\d{2})??\d{8}$");
-		if (re.IsMatch(unTelefono))
+		if (re.IsMatch(NormalizarTelefono(unTelefono)))
 		{
 			esValido = true;
 		}
@@ -162,14 +181,12 @@ public abstract class Persona : Entity
 			throw new TelefonoRequeridoException();
 		}
 
-		var normalizado = NormalizarTelefono(unTelefono);
-
-		if (!EsTelefonoValido(normalizado))
+		if (!EsTelefonoValido(unTelefono))
 		{
 			throw new FormatoTelefonoInvalidoException();
 		}
 
-		Telefono = normalizado;
+		Telefono = NormalizarTelefono(unTelefono);
 	}
 
 	/// <summary>

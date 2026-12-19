@@ -443,8 +443,7 @@ internal class ServicioDocente : IServicio, IServicioDocente
 			_logger.LogInformation($"Actualizando datos de contacto del docente...");
 
 			var unDocente = await BuscarDocentePorIDAsync(request.PersonaID);
-			unDocente.CambiarEmail(request.Email);
-			unDocente.CambiarTelefono(request.Telefono);
+			unDocente.CambiarContacto(request.Email, request.Telefono);
 
 			_unitOfWork.Docentes.Modificar(unDocente);
 			await _unitOfWork.GuardarCambiosAsync();
