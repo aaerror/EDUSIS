@@ -296,4 +296,29 @@ public class GestionLicenciasViewModelTests
 
 		avisos.ShouldBe(0);
 	}
+
+	/// <remarks>Regresión: el rechazo cerraba el formulario, se perdía lo cargado y la pantalla quedaba en blanco.</remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Un_alta_rechazada_conserva_el_formulario_y_una_aceptada_lo_cierra()
+	{
+		var contexto = new Contexto();
+		contexto.ViewModel.RegistrarCommand.Execute("Nueva");
+		var licencia = contexto.ViewModel.LicenciaSeleccionada;
+		licencia!.Articulo = nameof(Articulo.EnfermedadCortoTratamiento);
+		contexto.Servicio.SolicitarLicencia(Arg.Any<NuevaSolicitudLicenciaRequest>())
+						 .Returns(Task.FromException(new InvalidOperationException("rechazo")));
+
+		await contexto.ViewModel.GuardarCommandAsync.ExecuteAsync("Nueva");
+
+		contexto.ViewModel.HabilitarUpsert.ShouldBeTrue();
+		contexto.ViewModel.HabilitarRegistro.ShouldBeTrue();
+		contexto.ViewModel.LicenciaSeleccionada.ShouldBeSameAs(licencia);
+
+		contexto.Servicio.SolicitarLicencia(Arg.Any<NuevaSolicitudLicenciaRequest>()).Returns(Task.CompletedTask);
+		await contexto.ViewModel.GuardarCommandAsync.ExecuteAsync("Nueva");
+
+		contexto.ViewModel.HabilitarUpsert.ShouldBeFalse();
+		contexto.ViewModel.HabilitarRegistro.ShouldBeFalse();
+	}
 }

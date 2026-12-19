@@ -527,14 +527,15 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 					_dialogService.MostrarInformacion($"{licencia.Denominacion}, {licencia.Dias} días.", "Licencia actualizada");
 					await ExecuteCargarLicenciasCommand();
+
+					// Sólo si se guardó: con un rechazo el formulario queda abierto con lo cargado.
+					HabilitarUpsert = false;
+					HabilitarEdicion = false;
 				}
 				catch (Exception ex)
 				{
 					_dialogService.MostrarError(ex.Message, "No se pudo actualizar la licencia");
 				}
-
-				HabilitarUpsert = false;
-				HabilitarEdicion = false;
 
 				break;
 
@@ -550,14 +551,15 @@ internal partial class GestionLicenciasViewModel : ObservableValidator, IUbicaci
 
 					_dialogService.MostrarInformacion($"{licencia.Denominacion}, {licencia.Dias} días desde el {licencia.FechaInicio.EnFormatoCorto()}. Queda pendiente de aprobación.", "Licencia registrada");
 					await ExecuteCargarLicenciasCommand();
+
+					// Sólo si se guardó: con un rechazo el formulario queda abierto con lo cargado.
+					HabilitarUpsert = false;
+					HabilitarRegistro = false;
 				}
 				catch (Exception ex)
 				{
 					_dialogService.MostrarError(ex.Message, "No se pudo registrar la licencia");
 				}
-
-				HabilitarUpsert = false;
-				HabilitarRegistro = false;
 
 				break;
 
