@@ -111,7 +111,8 @@
 								   Visibility="{ Binding Path=Conteo, Converter={ StaticResource ResourceKey=visibleSiHayTexto } }"/>
 					</StackPanel>
 
-					<ListView Grid.Row="1"
+					<ListView AutomationProperties.Name="Alumnos encontrados"
+							  Grid.Row="1"
 							  ItemsSource="{ Binding Path=Resultados }"
 							  SelectedItem="{ Binding Path=AlumnoSeleccionado, Mode=TwoWay }"
 							  Style="{ StaticResource ResourceKey=Lista.Indice }"

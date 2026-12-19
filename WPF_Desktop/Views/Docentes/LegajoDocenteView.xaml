@@ -68,7 +68,8 @@
 						<ColumnDefinition Width="Auto"/>
 					</Grid.ColumnDefinitions>
 
-					<TextBox Grid.Column="0"
+					<TextBox AutomationProperties.Name="CUIL: prefijo, dos dígitos"
+							 Grid.Column="0"
 							 HorizontalContentAlignment="Center"
 							 MaxLength="2"
 							 Tag="20"
@@ -82,7 +83,8 @@
 							   Text="–"
 							   VerticalAlignment="Center"/>
 
-					<TextBox Grid.Column="2"
+					<TextBox AutomationProperties.Name="CUIL: documento"
+							 Grid.Column="2"
 							 HorizontalContentAlignment="Center"
 							 IsEnabled="False"
 							 Text="{ Binding Path=DocumentoNacionalIdentidad, FallbackValue='Sin datos', TargetNullValue='D.N.I. sin especificar', Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
@@ -94,7 +96,8 @@
 							   Text="–"
 							   VerticalAlignment="Center"/>
 
-					<TextBox Grid.Column="4"
+					<TextBox AutomationProperties.Name="CUIL: dígito verificador"
+							 Grid.Column="4"
 							 HorizontalContentAlignment="Center"
 							 MaxLength="1"
 							 Tag="3"

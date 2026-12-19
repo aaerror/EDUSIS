@@ -179,7 +179,8 @@
 									   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 									   Text="MATERIAS DEL CICLO"
 									   Visibility="{ Binding Path=Resumen.TieneTrayectoria, Converter={ StaticResource ResourceKey=visibilidad } }"/>
-							<ListView ItemsSource="{ Binding Path=Resumen.Materias }"
+							<ListView AutomationProperties.Name="Calificaciones del ciclo por materia"
+									  ItemsSource="{ Binding Path=Resumen.Materias }"
 									  MaxHeight="260"
 									  Style="{ StaticResource ResourceKey=Lista.Indice }"
 									  Tag="Todavía no se le cargó ninguna calificación en este ciclo."
@@ -294,7 +295,8 @@
 							<TextBlock Margin="0 20 0 8"
 									   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 									   Text="TRAYECTORIA"/>
-							<ListView ItemsSource="{ Binding Path=Resumen.Trayectoria }"
+							<ListView AutomationProperties.Name="Inscripciones del alumno"
+									  ItemsSource="{ Binding Path=Resumen.Trayectoria }"
 									  MaxHeight="220"
 									  Style="{ StaticResource ResourceKey=Lista.Indice }"
 									  Tag="Todavía no está inscripto en ninguna división.">

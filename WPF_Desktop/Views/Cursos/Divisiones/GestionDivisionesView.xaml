@@ -139,7 +139,8 @@
 				</Grid>
 				<!--#endregion-->
 
-				<DataGrid x:Name="DataGrid_Divisiones"
+				<DataGrid AutomationProperties.Name="Divisiones del curso"
+						  x:Name="DataGrid_Divisiones"
 						  Grid.Row="1"
 						  ItemsSource="{ Binding Path=ListCollectionDocentes, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 						  SelectedItem="{ Binding Path=Division, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged }"

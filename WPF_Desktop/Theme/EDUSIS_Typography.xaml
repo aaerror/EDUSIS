@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:shared="clr-namespace:WPF_Desktop.Shared"
 					xmlns:sys="clr-namespace:System;assembly=mscorlib">
 	<!--
 		Dependencias EXPLICITAS. Un StaticResource escrito dentro de un ResourceDictionary
@@ -232,6 +233,8 @@
 
 	<!-- Etiqueta de campo de formulario. -->
 	<Style x:Key="Lbl.Campo" TargetType="{ x:Type Label }">
+		<!-- Label.Target no nombra al control para UI Automation. -->
+		<Setter Property="shared:Accesibilidad.RotularDestino" Value="True"/>
 		<Setter Property="FontFamily" Value="{ StaticResource ResourceKey=Fuente.Cuerpo }"/>
 		<Setter Property="FontSize" Value="12"/>
 		<Setter Property="FontWeight" Value="SemiBold"/>

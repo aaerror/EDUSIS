@@ -218,6 +218,39 @@ public class TemaTests
 		});
 	}
 
+	/// <remarks>
+	/// Regresión: WPF sólo nombra al botón por su texto directo. Los de ícono y texto se anunciaban sin
+	/// nombre y los de la ventana con el glifo; el rótulo suelto tampoco nombraba a su <c>Target</c>.
+	/// </remarks>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Un_boton_y_el_destino_de_un_rotulo_suelto_tienen_nombre_accesible()
+	{
+		EjecutarEnSTA(() =>
+		{
+			var recursos = ArmarAplicacion().Resources;
+
+			var panel = new StackPanel();
+			panel.Children.Add(new TextBlock { Text = "Registrar docente" });
+			var conTexto = new Button { Content = panel, ToolTip = "Dar de alta", Style = (Style) recursos["Btn.Primario"] };
+			var glifo = new Button { Content = "\uE922", ToolTip = "Maximizar", Style = (Style) recursos["Btn.Ventana"] };
+			var caja = new TextBox();
+			var rotulo = new Label { Content = "Buscar alumno", Target = caja, Style = (Style) recursos["Lbl.Campo"] };
+
+			foreach (var control in new FrameworkElement[] { conTexto, glifo, rotulo })
+			{
+				control.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+			}
+
+			System.Windows.Automation.AutomationProperties.GetName(conTexto).ShouldBe("Registrar docente");
+			System.Windows.Automation.AutomationProperties.GetName(glifo).ShouldBe("Maximizar");
+			System.Windows.Automation.AutomationProperties.GetName(caja).ShouldBe("Buscar alumno");
+
+			glifo.ToolTip = "Restaurar";
+			System.Windows.Automation.AutomationProperties.GetName(glifo).ShouldBe("Restaurar");
+		});
+	}
+
 	/// <summary>
 	/// El recuadro del combo muestra el campo de <c>DisplayMemberPath</c> y no la vista implícita del
 	/// tipo del ítem.

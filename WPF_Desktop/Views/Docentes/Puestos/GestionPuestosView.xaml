@@ -123,7 +123,8 @@
 				</Grid>
 				<!--#endregion-->
 
-				<DataGrid x:Name="DataGrid_Puestos"
+				<DataGrid AutomationProperties.Name="Puestos del docente"
+						  x:Name="DataGrid_Puestos"
 						  Grid.Row="1"
 						  ItemsSource="{ Binding Path=PuestosDocente, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 						  SelectedItem="{ Binding Path=PuestoDocente, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"

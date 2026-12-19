@@ -287,7 +287,8 @@
 							</Grid>
 
 							<TextBlock Margin="0 0 0 8" Style="{ StaticResource ResourceKey=Txt.Seccion }" Text="PUESTOS"/>
-							<DataGrid ItemsSource="{ Binding Path=Puestos, Mode=OneWay }"
+							<DataGrid AutomationProperties.Name="Puestos"
+									  ItemsSource="{ Binding Path=Puestos, Mode=OneWay }"
 									  Margin="0 0 0 16"
 									  Style="{ StaticResource ResourceKey=Grilla }"
 									  Tag="Sin puestos registrados.">
@@ -300,7 +301,8 @@
 							</DataGrid>
 
 							<TextBlock Margin="0 0 0 8" Style="{ StaticResource ResourceKey=Txt.Seccion }" Text="LICENCIAS PENDIENTES Y EN CURSO"/>
-							<DataGrid ItemsSource="{ Binding Path=Licencias, Mode=OneWay }"
+							<DataGrid AutomationProperties.Name="Licencias pendientes y en curso"
+									  ItemsSource="{ Binding Path=Licencias, Mode=OneWay }"
 									  Margin="0 0 0 16"
 									  Style="{ StaticResource ResourceKey=Grilla }"
 									  Tag="Sin licencias pendientes ni en curso.">
@@ -313,7 +315,8 @@
 							</DataGrid>
 
 							<TextBlock Margin="0 0 0 8" Style="{ StaticResource ResourceKey=Txt.Seccion }" Text="CÁTEDRAS"/>
-							<DataGrid ItemsSource="{ Binding Path=Designaciones, Mode=OneWay }"
+							<DataGrid AutomationProperties.Name="Cátedras"
+									  ItemsSource="{ Binding Path=Designaciones, Mode=OneWay }"
 									  Style="{ StaticResource ResourceKey=Grilla }"
 									  Tag="Sin designaciones vigentes.">
 								<DataGrid.Columns>

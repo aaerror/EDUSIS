@@ -77,7 +77,8 @@
 						   Text="PENDIENTES DE APROBACIÓN"/>
 
 				<!-- La más antigua primero: es la que lleva más tiempo esperando. -->
-				<DataGrid Grid.Row="1"
+				<DataGrid AutomationProperties.Name="Licencias pendientes"
+						  Grid.Row="1"
 						  ItemsSource="{ Binding Path=Pendientes, Mode=OneWay }"
 						  SelectedItem="{ Binding Path=Seleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 						  MinHeight="160"

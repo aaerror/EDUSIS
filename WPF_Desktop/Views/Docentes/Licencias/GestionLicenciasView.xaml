@@ -112,7 +112,8 @@
 						   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 						   Text="LICENCIAS REGISTRADAS"/>
 
-				<DataGrid x:Name="DataGrid_Licencias"
+				<DataGrid AutomationProperties.Name="Licencias del docente"
+						  x:Name="DataGrid_Licencias"
 						  Grid.Row="1"
 						  ItemsSource="{ Binding Path=Licencias, Mode=OneWay, UpdateSourceTrigger=PropertyChanged }"
 						  SelectedItem="{ Binding Path=LicenciaSeleccionada, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged }"

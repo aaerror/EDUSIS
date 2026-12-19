@@ -120,7 +120,8 @@
 					-->
 					<StackPanel Grid.Row="1" Margin="16 14 16 12">
 						<Grid>
-							<TextBox Padding="34 0 11 0"
+							<TextBox AutomationProperties.Name="Filtrar por nombre, usuario o legajo"
+									 Padding="34 0 11 0"
 									 Style="{ StaticResource ResourceKey=Txb.Campo }"
 									 Tag="Filtrar por nombre, usuario o legajo"
 									 Text="{ Binding Path=Filtro, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"/>

@@ -65,7 +65,8 @@
 							   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 							   Text="CURSOS POR NIVEL"/>
 
-					<ListView Grid.Row="1"
+					<ListView AutomationProperties.Name="Cursos"
+							  Grid.Row="1"
 							  ItemsSource="{ Binding Path=ListCollection }"
 							  SelectedItem="{ Binding Path=Curso, Mode=TwoWay }"
 							  Style="{ StaticResource ResourceKey=Lista.Indice }"

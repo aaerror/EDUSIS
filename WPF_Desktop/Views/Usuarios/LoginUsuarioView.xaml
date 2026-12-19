@@ -45,8 +45,10 @@
 		<!--#region CONTRASEÑA-->
 		<StackPanel Margin="0 0 0 20">
 			<Label Content="Contraseña"
-				   Style="{ StaticResource ResourceKey=Lbl.Campo }"/>
-			<components:PasswordComponent Clave="{ Binding Path=Clave, ValidatesOnNotifyDataErrors=True }"/>
+				   Style="{ StaticResource ResourceKey=Lbl.Campo }"
+				   Target="{ Binding ElementName=CampoClave }"/>
+			<components:PasswordComponent x:Name="CampoClave"
+										  Clave="{ Binding Path=Clave, ValidatesOnNotifyDataErrors=True }"/>
 		</StackPanel>
 		<!--#endregion-->
 

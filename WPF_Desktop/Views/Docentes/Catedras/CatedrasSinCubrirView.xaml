@@ -25,7 +25,8 @@
 					   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 					   Text="{ Binding Path=Titulo, Mode=OneWay }"/>
 
-			<DataGrid Grid.Row="1"
+			<DataGrid AutomationProperties.Name="Cátedras que quedaron sin docente en funciones"
+					  Grid.Row="1"
 					  ItemsSource="{ Binding Path=Catedras, Mode=OneWay }"
 					  SelectedItem="{ Binding Path=Seleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 					  Style="{ StaticResource ResourceKey=Grilla }"

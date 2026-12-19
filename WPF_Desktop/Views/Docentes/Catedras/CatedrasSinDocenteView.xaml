@@ -69,7 +69,8 @@
 						   Style="{ StaticResource ResourceKey=Txt.Seccion }"
 						   Text="SIN DOCENTE FRENTE AL CURSO"/>
 
-				<DataGrid Grid.Row="1"
+				<DataGrid AutomationProperties.Name="Cátedras sin docente en funciones"
+						  Grid.Row="1"
 						  ItemsSource="{ Binding Path=Catedras, Mode=OneWay }"
 						  SelectedItem="{ Binding Path=Seleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
 						  MinHeight="160"

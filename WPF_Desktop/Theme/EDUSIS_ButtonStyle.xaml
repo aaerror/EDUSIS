@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:shared="clr-namespace:WPF_Desktop.Shared">
 	<!--
 		Dependencias EXPLICITAS. Un StaticResource escrito dentro de un ResourceDictionary
 		que se carga por Source se resuelve en el ambito de ESE diccionario, no en el del
@@ -80,6 +81,7 @@
 
 	<!--#region PRIMARIO — la acción de la pantalla-->
 	<Style x:Key="Btn.Primario" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Cursor" Value="Hand"/>
 		<Setter Property="FocusVisualStyle" Value="{ StaticResource ResourceKey=Foco.Visual }"/>
@@ -121,6 +123,7 @@
 
 	<!--#region SECUNDARIO — acciones de igual peso entre sí-->
 	<Style x:Key="Btn.Secundario" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Cursor" Value="Hand"/>
 		<Setter Property="FocusVisualStyle" Value="{ StaticResource ResourceKey=Foco.Visual }"/>
@@ -165,6 +168,7 @@
 
 	<!--#region TERCIARIO — acción liviana, sin caja hasta que se la toca-->
 	<Style x:Key="Btn.Terciario" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="Cursor" Value="Hand"/>
@@ -291,6 +295,7 @@
 		activa con un DataTrigger contra el estado del ViewModel sin redefinir la plantilla.
 	-->
 	<Style x:Key="Btn.Pestana" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="BorderBrush" Value="Transparent"/>
 		<Setter Property="Cursor" Value="Hand"/>
@@ -362,6 +367,7 @@
 		como una etiqueta de ubicación y no compite con el título que tiene debajo.
 	-->
 	<Style x:Key="Btn.Miga" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="Cursor" Value="Hand"/>
@@ -412,6 +418,7 @@
 
 	<!--#region ICONO — cuadrado, sin texto. Siempre con ToolTip.-->
 	<Style x:Key="Btn.Icono" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="Cursor" Value="Hand"/>
@@ -540,6 +547,7 @@
 		encendido de cada uno no tenga que convivir con el del otro.
 	-->
 	<Style x:Key="Marca.Base" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="BorderBrush" Value="{ StaticResource ResourceKey=Linea }"/>
@@ -591,6 +599,7 @@
 		todo: una entrada invisible no enseña que la sección existe.
 	-->
 	<Style x:Key="Btn.Menu" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="Cursor" Value="Hand"/>
@@ -683,6 +692,7 @@
 
 	<!--#region BOTONES DE VENTANA — minimizar / maximizar / cerrar-->
 	<Style x:Key="Btn.Ventana" TargetType="{ x:Type Button }">
+		<Setter Property="shared:Accesibilidad.NombrarBoton" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<!--
 			Antes: FocusVisualStyle="{x:Null}". La barra de título quedaba fuera del alcance del
