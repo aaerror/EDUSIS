@@ -184,7 +184,7 @@
 								   Text="{ Binding Path=NivelEducativo, Mode=OneWay, FallbackValue='SIN NIVEL', TargetNullValue='SIN NIVEL' }"/>
 						<StackPanel Margin="0 2 0 0" Orientation="Horizontal">
 							<TextBlock Style="{ StaticResource ResourceKey=Txt.Subtitulo }"
-									   Text="{ Binding Path=Curso, Mode=OneWay, StringFormat={}{0} año, FallbackValue='Sin datos', TargetNullValue='Sin datos' }"
+									   Text="{ Binding Path=Curso, Mode=OneWay, Converter={ StaticResource ResourceKey=grado }, FallbackValue='Sin datos', TargetNullValue='Sin datos' }"
 									   VerticalAlignment="Center"/>
 							<TextBlock Style="{ StaticResource ResourceKey=Txt.Miga.Separador }"
 									   Text="·"
