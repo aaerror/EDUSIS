@@ -132,22 +132,21 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 			try
 			{
 				var curriculas = await _unitOfWork.Curriculas.CurriculasSegunCursoAsync(request.CursoID);
-				if (curriculas.Count() > 0)
+
+				// Las ya finalizadas no se tocan: el dominio rechaza cerrarlas otra vez, y su fecha de
+				// fin es la que dice con qué currícula se cursó cada ciclo.
+				var sinFinalizar = curriculas.Where(x => !x.Periodo.HaFinalizado()).ToList();
+				if (sinFinalizar.Any(x => x.Periodo.EsIndeterminado()))
 				{
-					var hayActivas = curriculas.Where(x => x.Periodo.EsIndeterminado())
-											   .Any();
-					if (hayActivas)
+					foreach (var curricula in sinFinalizar)
 					{
-						foreach (var curricula in curriculas)
-						{
-							curricula.Desafectar();
-						}
+						curricula.Desafectar();
 					}
 				}
 
 				var nuevaCurricula = new Curricula(request.CursoID, request.FechaInicio, request.FechaFin);
 
-				_unitOfWork.Curriculas.ModificarRango(curriculas);
+				_unitOfWork.Curriculas.ModificarRango(sinFinalizar);
 				await _unitOfWork.GuardarCambiosAsync();
 
 				await _unitOfWork.Curriculas.AgregarAsync(nuevaCurricula);

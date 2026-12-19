@@ -132,6 +132,26 @@ public class ServicioCurriculaTests
 		_host.UnidadDeTrabajo.LlamadasDeTransaccion.ShouldContain("CommitTransactionAsync");
 	}
 
+	/// <remarks>
+	/// Intentaba cerrar también las ya finalizadas y el dominio lo rechaza: un curso no podía cambiar
+	/// de plan por segunda vez.
+	/// </remarks>
+	[Fact]
+	public async Task RegistrarCurriculaAsync_cierra_la_vigente_y_no_toca_las_ya_finalizadas()
+	{
+		var cursoID = Guid.NewGuid();
+		var fin = DateTime.Today.AddYears(-1);
+		var finalizada = new CurriculaBuilder().ConCurso(cursoID).ConFechaInicio(fin.AddYears(-2)).ConFechaFin(fin).Build();
+		var vigente = new CurriculaBuilder().ConCurso(cursoID).ConFechaInicio(fin.AddDays(1)).Build();
+		_host.UnidadDeTrabajo.CurriculasFake.Sembrar(finalizada, vigente);
+
+		await _servicio.RegistrarCurriculaAsync(new RegistrarCurriculaRequest(cursoID, DateTime.Today, null));
+
+		finalizada.Periodo.FechaFin.ShouldBe(fin);
+		vigente.Periodo.FechaFin.ShouldBe(DateTime.Today);
+		_host.UnidadDeTrabajo.CurriculasFake.Elementos.Count.ShouldBe(3);
+	}
+
 	[Fact]
 	public async Task RegistrarCurriculaAsync_ante_un_error_hace_rollback_y_propaga()
 	{
