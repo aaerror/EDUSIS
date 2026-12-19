@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using Core.ServicioDocentes.DTOs.Responses;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace WPF_Desktop.ViewModels.Docentes;
 /// reactivar el índice se recarga, y la alerta aplicada se vuelve a buscar por clave para no
 /// perder el filtro.
 /// </remarks>
-internal sealed class AlertaDocentesViewModel
+internal sealed partial class AlertaDocentesViewModel : ObservableObject
 {
 	public string Clave { get; }
 	public string Leyenda { get; }
@@ -22,6 +23,10 @@ internal sealed class AlertaDocentesViewModel
 	public bool EsUrgente { get; }
 	public IReadOnlySet<Guid> Docentes { get; }
 	public int Cantidad => Docentes.Count;
+
+	/// <summary>Si es la que filtra el índice. La escribe sólo la pantalla, al cambiar la aplicada.</summary>
+	[ObservableProperty]
+	private bool _estaAplicada;
 
 	private AlertaDocentesViewModel(string clave, string leyenda, string detalle, bool esUrgente, IEnumerable<Guid> docentes)
 	{

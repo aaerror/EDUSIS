@@ -86,50 +86,88 @@
 			</Border>
 			<!--#endregion-->
 
-			<!--#region PANEL DE ALERTAS (UI-84)
-				Una pastilla por situación a atender, sólo si tiene algún docente: el número es cuántos
-				docentes y el clic filtra el índice con ellos (otro clic, o "Ver todos", lo levanta). En
-				alerta lo que ya está atrasado; en información lo que se anticipa. El criterio de cada
-				una lo dice su ToolTip y vive en el dominio.
+			<!--#region PANEL DE ALERTAS
+				Un filtro por situación a atender, sólo si tiene algún docente: el número es cuántos
+				docentes y el clic acota el índice a ellos (otro clic, o "Ver todos", lo levanta). Lo
+				atrasado y lo que se anticipa van en renglones con rótulo: el color del número sólo lo
+				refuerza. El criterio de cada una lo dice su ToolTip y vive en el dominio.
 			-->
 			<StackPanel Margin="0 0 0 8"
 						Visibility="{ Binding Path=HayAlertas, Mode=OneWay, Converter={ StaticResource ResourceKey=visibilidad } }">
-				<ItemsControl AutomationProperties.Name="Alertas del personal docente"
-							  Focusable="False"
-							  ItemsSource="{ Binding Path=Alertas, Mode=OneWay }">
-					<ItemsControl.ItemsPanel>
-						<ItemsPanelTemplate>
+				<Grid>
+					<Grid.Resources>
+						<ItemsPanelTemplate x:Key="PanelDeAlertas">
 							<WrapPanel/>
 						</ItemsPanelTemplate>
-					</ItemsControl.ItemsPanel>
-					<ItemsControl.ItemTemplate>
-						<DataTemplate>
+						<DataTemplate x:Key="Alerta.Filtro">
 							<Button Margin="0 0 8 8"
-									AutomationProperties.Name="{ Binding Path=Leyenda, Mode=OneWay }"
+									AutomationProperties.Name="{ Binding Mode=OneTime }"
 									Command="{ Binding Path=DataContext.AplicarAlertaCommand, RelativeSource={ RelativeSource AncestorType={ x:Type ItemsControl } } }"
 									CommandParameter="{ Binding }"
-									Style="{ StaticResource ResourceKey=Btn.Secundario }"
+									Style="{ StaticResource ResourceKey=Btn.Filtro }"
+									Tag="{ Binding Path=EstaAplicada, Mode=OneWay }"
 									ToolTip="{ Binding Path=Detalle, Mode=OneWay }">
 								<StackPanel Orientation="Horizontal">
-									<Border Margin="0 0 8 0">
-										<Border.Style>
-											<Style TargetType="{ x:Type Border }" BasedOn="{ StaticResource ResourceKey=Insignia.Info }">
-												<Style.Triggers>
-													<DataTrigger Binding="{ Binding Path=EsUrgente }" Value="True">
-														<Setter Property="Background" Value="{ StaticResource ResourceKey=AlertaSuave }"/>
-													</DataTrigger>
-												</Style.Triggers>
-											</Style>
-										</Border.Style>
-										<TextBlock Style="{ StaticResource ResourceKey=Txt.Insignia }"
-												   Text="{ Binding Path=Cantidad, Mode=OneWay }"/>
+									<Border x:Name="Contador"
+											Height="18"
+											Margin="0 0 8 0"
+											MinWidth="20"
+											Padding="5 0"
+											Style="{ StaticResource ResourceKey=Insignia.Info }">
+										<TextBlock x:Name="Numero"
+												   Foreground="{ StaticResource ResourceKey=Info }"
+												   HorizontalAlignment="Center"
+												   Margin="0 2 0 0"
+												   Style="{ StaticResource ResourceKey=Txt.Insignia }"
+												   Text="{ Binding Path=Cantidad, Mode=OneWay }"
+												   VerticalAlignment="Center"/>
 									</Border>
 									<TextBlock Text="{ Binding Path=Leyenda, Mode=OneWay }" VerticalAlignment="Center"/>
 								</StackPanel>
 							</Button>
+							<DataTemplate.Triggers>
+								<DataTrigger Binding="{ Binding Path=EsUrgente }" Value="True">
+									<Setter TargetName="Contador" Property="Style" Value="{ StaticResource ResourceKey=Insignia.Alerta }"/>
+									<Setter TargetName="Numero" Property="Foreground" Value="{ StaticResource ResourceKey=Alerta }"/>
+								</DataTrigger>
+							</DataTemplate.Triggers>
 						</DataTemplate>
-					</ItemsControl.ItemTemplate>
-				</ItemsControl>
+					</Grid.Resources>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="*"/>
+					</Grid.ColumnDefinitions>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto"/>
+						<RowDefinition Height="Auto"/>
+					</Grid.RowDefinitions>
+					<TextBlock Grid.Column="0"
+							   Grid.Row="0"
+							   Margin="0 7 16 0"
+							   Style="{ StaticResource ResourceKey=Txt.Seccion }"
+							   Text="ATENDER AHORA"
+							   Visibility="{ Binding Path=HayAlertasUrgentes, Mode=OneWay, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+					<ItemsControl Grid.Column="1"
+								  Grid.Row="0"
+								  AutomationProperties.Name="Alertas del personal docente para atender ahora"
+								  Focusable="False"
+								  ItemsPanel="{ StaticResource ResourceKey=PanelDeAlertas }"
+								  ItemTemplate="{ StaticResource ResourceKey=Alerta.Filtro }"
+								  ItemsSource="{ Binding Path=AlertasUrgentes, Mode=OneWay }"/>
+					<TextBlock Grid.Column="0"
+							   Grid.Row="1"
+							   Margin="0 7 16 0"
+							   Style="{ StaticResource ResourceKey=Txt.Seccion }"
+							   Text="PRÓXIMAMENTE"
+							   Visibility="{ Binding Path=HayAlertasPrevistas, Mode=OneWay, Converter={ StaticResource ResourceKey=visibilidad } }"/>
+					<ItemsControl Grid.Column="1"
+								  Grid.Row="1"
+								  AutomationProperties.Name="Alertas del personal docente que se anticipan"
+								  Focusable="False"
+								  ItemsPanel="{ StaticResource ResourceKey=PanelDeAlertas }"
+								  ItemTemplate="{ StaticResource ResourceKey=Alerta.Filtro }"
+								  ItemsSource="{ Binding Path=AlertasPrevistas, Mode=OneWay }"/>
+				</Grid>
 
 				<Grid Margin="0 0 0 8"
 					  Visibility="{ Binding Path=HayAlertaAplicada, Mode=OneWay, Converter={ StaticResource ResourceKey=visibilidad } }">

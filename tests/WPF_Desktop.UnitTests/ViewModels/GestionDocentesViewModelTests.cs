@@ -316,6 +316,20 @@ public class GestionDocentesViewModelTests
 	}
 
 	[Fact]
+	public async Task Lo_atrasado_y_lo_que_se_anticipa_van_en_grupos_distintos()
+	{
+		var contexto = new Contexto();
+		var legajo = Legajo("100001", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(Task.FromResult(
+			Alertas(sinPuesto: new[] { legajo.DocenteID }) with { ProximosAJubilarse = new[] { legajo.DocenteID } }));
+
+		await contexto.CargarAsync(legajo);
+
+		contexto.ViewModel.AlertasUrgentes.Single().Leyenda.ShouldBe("Sin puesto");
+		contexto.ViewModel.AlertasPrevistas.Single().Leyenda.ShouldBe("Próximo a jubilarse");
+	}
+
+	[Fact]
 	public async Task Aplicar_una_alerta_filtra_el_indice_y_volver_a_elegirla_lo_levanta()
 	{
 		var contexto = new Contexto();
@@ -329,10 +343,12 @@ public class GestionDocentesViewModelTests
 
 		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Single().DocenteID.ShouldBe(afectado.DocenteID);
 		contexto.ViewModel.Resumen.ShouldBe("1 de 2");
+		alerta.EstaAplicada.ShouldBeTrue();
 
 		contexto.ViewModel.AplicarAlertaCommand.Execute(alerta);
 
 		contexto.ViewModel.HayAlertaAplicada.ShouldBeFalse();
+		alerta.EstaAplicada.ShouldBeFalse();
 		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Count().ShouldBe(2);
 	}
 
@@ -370,6 +386,7 @@ public class GestionDocentesViewModelTests
 		await contexto.CargarAsync(a, b);
 
 		contexto.ViewModel.AlertaAplicada.ShouldNotBeNull().Leyenda.ShouldBe("Sin puesto");
+		contexto.ViewModel.Alertas.Single().EstaAplicada.ShouldBeTrue();
 		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Single().DocenteID.ShouldBe(a.DocenteID);
 	}
 

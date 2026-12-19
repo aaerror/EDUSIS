@@ -66,6 +66,14 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	public bool HayAlertas => Alertas.Count > 0;
 
+	/// <summary>Lo que ya está atrasado.</summary>
+	public IReadOnlyList<AlertaDocentesViewModel> AlertasUrgentes => Alertas.Where(x => x.EsUrgente).ToList();
+	public bool HayAlertasUrgentes => AlertasUrgentes.Count > 0;
+
+	/// <summary>Lo que se anticipa y todavía no exige nada.</summary>
+	public IReadOnlyList<AlertaDocentesViewModel> AlertasPrevistas => Alertas.Where(x => !x.EsUrgente).ToList();
+	public bool HayAlertasPrevistas => AlertasPrevistas.Count > 0;
+
 	/// <summary>
 	/// La alerta que filtra el índice, o ninguna. Sólo cubre docentes activos: aplicarla sale de
 	/// "Desafectados", y elegir "Desafectados" la quita.
@@ -366,6 +374,11 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	partial void OnAlertaAplicadaChanged(AlertaDocentesViewModel? value)
 	{
+		foreach (var alerta in Alertas)
+		{
+			alerta.EstaAplicada = ReferenceEquals(alerta, value);
+		}
+
 		if (value is not null && VeDesafectados)
 		{
 			EstadoFiltrado = ACTIVOS;
@@ -437,6 +450,10 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		}
 
 		OnPropertyChanged(nameof(HayAlertas));
+		OnPropertyChanged(nameof(AlertasUrgentes));
+		OnPropertyChanged(nameof(HayAlertasUrgentes));
+		OnPropertyChanged(nameof(AlertasPrevistas));
+		OnPropertyChanged(nameof(HayAlertasPrevistas));
 		AlertaAplicada = nuevas.FirstOrDefault(x => x.Clave == claveAplicada);
 	}
 	#endregion
