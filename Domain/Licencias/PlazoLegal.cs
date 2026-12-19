@@ -49,6 +49,13 @@ public sealed record PlazoLegal(GrupoDeLicencia Grupo, TipoDePlazo Tipo, int Dia
 	public bool ResolucionAcademica =>
 		Grupo.EsDeResolucionAcademica();
 
+	/// <summary>
+	/// Si al elegir el artículo conviene proponer su tope: matrimonio y fallecimiento suelen tomarse
+	/// completos, pero la norma dice "hasta" (Ley 4356, arts. 14 y 21) y se pueden pedir menos días.
+	/// </summary>
+	public bool ProponeElTope =>
+		Tipo == TipoDePlazo.Fijo || Grupo == GrupoDeLicencia.Acontecimiento;
+
 	/// <summary>Días de licencia entre las dos fechas, ambas incluidas, según el cómputo del artículo.</summary>
 	public int DiasEntre(DateTime inicio, DateTime fin) =>
 		Computo.Contar(inicio, fin);
@@ -69,10 +76,10 @@ public sealed record PlazoLegal(GrupoDeLicencia Grupo, TipoDePlazo Tipo, int Dia
 		Articulo.EnfermedadLargoTratamiento => new(GrupoDeLicencia.Salud, TipoDePlazo.Maximo, 730, "Enfermedad de largo tratamiento", "Ley 4356, art. 3"),
 		Articulo.AccidenteDeTrabajo => new(GrupoDeLicencia.Salud, TipoDePlazo.Abierto, 0, "Accidente de trabajo", "Ley nacional 24557"),
 		Articulo.AtencionDeFamiliar => new(GrupoDeLicencia.CuidadoFamiliar, TipoDePlazo.Maximo, 10, "Atención de familiar a cargo", "Ley 4356, art. 13", TopeAnual: 10),
-		Articulo.MatrimonioPropio => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 15, "Matrimonio", "Ley 4356, art. 14 inc. a"),
-		Articulo.MatrimonioDeHijo => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 2, "Matrimonio de hijo", "Ley 4356, art. 14 inc. b"),
-		Articulo.FallecimientoDeFamiliarDirecto => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 12, "Fallecimiento de cónyuge, padre, madre o hijo", "Ley 4356, art. 14 inc. c"),
-		Articulo.FallecimientoDeHermanoOSuegro => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 6, "Fallecimiento de hermano o suegro", "Ley 4356, art. 14 inc. d"),
+		Articulo.MatrimonioPropio => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 15, "Matrimonio", "Ley 4356, art. 14 inc. a"),
+		Articulo.MatrimonioDeHijo => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 2, "Matrimonio de hijo", "Ley 4356, art. 14 inc. b"),
+		Articulo.FallecimientoDeFamiliarDirecto => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 12, "Fallecimiento de cónyuge, padre, madre o hijo", "Ley 4356, art. 14 inc. c"),
+		Articulo.FallecimientoDeHermanoOSuegro => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 6, "Fallecimiento de hermano o suegro", "Ley 4356, art. 14 inc. d"),
 		// "Hasta quince días hábiles anuales, continuos o discontinuos".
 		Articulo.Examen => new(GrupoDeLicencia.Academica, TipoDePlazo.Maximo, 15, "Examen", "Ley 4356, art. 15", Computo: Computo.Habiles, TopeAnual: 15),
 		Articulo.EstudioEncomendado => new(GrupoDeLicencia.Academica, TipoDePlazo.Abierto, 0, "Estudio encomendado por el Gobierno", "Ley 4356, art. 16"),
@@ -101,9 +108,9 @@ public sealed record PlazoLegal(GrupoDeLicencia Grupo, TipoDePlazo Tipo, int Dia
 	{
 		Articulo.EnfermedadCortoTratamiento => new(GrupoDeLicencia.Salud, TipoDePlazo.Maximo, TopeDeEnfermedadDeSuplente, "Enfermedad de corto tratamiento", NORMA_DE_SUPLENTES, TopeAnual: TopeDeEnfermedadDeSuplente),
 		Articulo.EnfermedadLargoTratamiento => new(GrupoDeLicencia.Salud, TipoDePlazo.Maximo, TopeDeEnfermedadDeSuplente, "Enfermedad de largo tratamiento", NORMA_DE_SUPLENTES, TopeAnual: TopeDeEnfermedadDeSuplente),
-		Articulo.MatrimonioPropio => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 6, "Matrimonio", NORMA_DE_SUPLENTES),
-		Articulo.FallecimientoDeFamiliarDirecto => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 8, "Fallecimiento de cónyuge, padre, madre o hijo", NORMA_DE_SUPLENTES),
-		Articulo.FallecimientoDeHermanoOSuegro => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Fijo, 3, "Fallecimiento de hermano o suegro", NORMA_DE_SUPLENTES),
+		Articulo.MatrimonioPropio => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 6, "Matrimonio", NORMA_DE_SUPLENTES),
+		Articulo.FallecimientoDeFamiliarDirecto => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 8, "Fallecimiento de cónyuge, padre, madre o hijo", NORMA_DE_SUPLENTES),
+		Articulo.FallecimientoDeHermanoOSuegro => new(GrupoDeLicencia.Acontecimiento, TipoDePlazo.Maximo, 3, "Fallecimiento de hermano o suegro", NORMA_DE_SUPLENTES),
 		_ => null
 	};
 

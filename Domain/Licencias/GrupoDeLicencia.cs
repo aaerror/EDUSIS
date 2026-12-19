@@ -27,7 +27,7 @@ public enum GrupoDeLicencia
 	Parentalidad,
 
 	/// <summary>
-	/// Matrimonio y fallecimiento. Plazo fijo en días corridos. Para suplentes, menos días.
+	/// Matrimonio y fallecimiento. Plazo máximo en días corridos. Para suplentes, menos días.
 	/// </summary>
 	Acontecimiento,
 

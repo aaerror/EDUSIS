@@ -314,11 +314,11 @@ public class ServicioLicenciaTests
 	}
 
 	[Fact]
-	public async Task SolicitarLicencia_de_un_suplente_con_los_dias_del_regimen_general_lanza_PlazoFijoDeLicenciaIncumplido()
+	public async Task SolicitarLicencia_de_un_suplente_con_los_dias_del_regimen_general_lanza_PlazoMaximoDeLicenciaExcedido()
 	{
 		var docente = SembrarDocenteDesignado((Cargo.Suplente, DateTime.Today.AddDays(-30), DateTime.Today.AddDays(60)));
 
-		await Should.ThrowAsync<PlazoFijoDeLicenciaIncumplidoException>(() => _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
+		await Should.ThrowAsync<PlazoMaximoDeLicenciaExcedidoException>(() => _servicio.SolicitarLicencia(new NuevaSolicitudLicenciaRequest(
 			docente, nameof(Articulo.MatrimonioPropio), DateTime.Today, Dias: 15, null)));
 
 		_host.UnidadDeTrabajo.CantidadDeGuardados.ShouldBe(0);

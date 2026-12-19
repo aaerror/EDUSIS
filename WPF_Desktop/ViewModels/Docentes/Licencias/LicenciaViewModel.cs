@@ -144,13 +144,13 @@ internal partial class LicenciaViewModel : ObservableValidator
 	public bool ResolucionAcademica =>
 		Plazo?.ResolucionAcademica ?? false;
 
-	// Al elegir el artículo se ajusta lo que la norma ya decide: los días de un plazo fijo y la
+	// Al elegir el artículo se ajusta lo que la norma ya decide: los días que se proponen y la
 	// fecha de fin de uno que no admite quedar indefinido. El dominio igual lo valida al guardar.
 	partial void OnArticuloChanged(string? value) =>
 		AplicarPlazo();
 
 	// Un suplente tiene 6 días de matrimonio y no 15: si el régimen llega después de elegir el
-	// artículo, los días fijos se vuelven a proponer.
+	// artículo, los días se vuelven a proponer.
 	partial void OnRegimenChanged(string value) =>
 		AplicarPlazo();
 
@@ -166,7 +166,7 @@ internal partial class LicenciaViewModel : ObservableValidator
 			EsIndefinida = false;
 		}
 
-		if (plazo.PlazoFijo)
+		if (plazo.ProponeElTope)
 		{
 			Dias = plazo.Dias;
 		}

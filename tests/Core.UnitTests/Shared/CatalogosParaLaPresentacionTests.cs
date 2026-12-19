@@ -59,6 +59,7 @@ public class CatalogosParaLaPresentacionTests
 			publicado.PlazoMaximo.ShouldBe(plazo.Tipo == TipoDePlazo.Maximo);
 			publicado.AdmiteIndefinida.ShouldBe(plazo.AdmiteIndefinida);
 			publicado.ResolucionAcademica.ShouldBe(plazo.ResolucionAcademica);
+			publicado.ProponeElTope.ShouldBe(plazo.ProponeElTope);
 			publicado.Unidad.ShouldBe(plazo.Computo.Unidad());
 		}
 	}

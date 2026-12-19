@@ -52,6 +52,7 @@ public static class ArticulosDeLicencia
 			Dias: plazo.Dias,
 			Unidad: plazo.Computo.Unidad(),
 			AdmiteIndefinida: plazo.AdmiteIndefinida,
-			ResolucionAcademica: plazo.ResolucionAcademica);
+			ResolucionAcademica: plazo.ResolucionAcademica,
+			ProponeElTope: plazo.ProponeElTope);
 	}
 }

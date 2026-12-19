@@ -329,8 +329,8 @@ public class LicenciaTests
 	{
 		var licencia = new LicenciaBuilder().Build();
 
-		Should.Throw<PlazoFijoDeLicenciaIncumplidoException>(() =>
-			licencia.ModificarSolicitud(nameof(Articulo.MatrimonioPropio), DateTime.Today, 3));
+		Should.Throw<PlazoMaximoDeLicenciaExcedidoException>(() =>
+			licencia.ModificarSolicitud(nameof(Articulo.MatrimonioPropio), DateTime.Today, 16));
 
 		licencia.Articulo.ShouldBe(Articulo.AccidenteDeTrabajo);
 		licencia.EsIndefinida().ShouldBeTrue();
@@ -451,19 +451,19 @@ public class LicenciaTests
 	[Fact]
 	public void Una_licencia_de_plazo_fijo_con_sus_dias_exactos_se_solicita()
 	{
-		var licencia = new Licencia(Guid.NewGuid(), nameof(Articulo.MatrimonioPropio), DateTime.Today, 15, null);
+		var licencia = new Licencia(Guid.NewGuid(), nameof(Articulo.InterrupcionDelEmbarazo), DateTime.Today, 40, null);
 
-		licencia.Periodo.FechaFin.ShouldBe(DateTime.Today.AddDays(14));
-		licencia.Dias.ShouldBe(15);
+		licencia.Periodo.FechaFin.ShouldBe(DateTime.Today.AddDays(39));
+		licencia.Dias.ShouldBe(40);
 	}
 
 	[Theory]
-	[InlineData(14)]
-	[InlineData(16)]
+	[InlineData(39)]
+	[InlineData(41)]
 	public void Una_licencia_de_plazo_fijo_con_otros_dias_lanza_PlazoFijoDeLicenciaIncumplidoException(int dias)
 	{
 		Should.Throw<PlazoFijoDeLicenciaIncumplidoException>(() =>
-			new Licencia(Guid.NewGuid(), nameof(Articulo.MatrimonioPropio), DateTime.Today, dias, null));
+			new Licencia(Guid.NewGuid(), nameof(Articulo.InterrupcionDelEmbarazo), DateTime.Today, dias, null));
 	}
 
 	[Fact]
@@ -582,7 +582,7 @@ public class LicenciaTests
 	[InlineData(Articulo.MatrimonioPropio, 6)]
 	[InlineData(Articulo.FallecimientoDeFamiliarDirecto, 8)]
 	[InlineData(Articulo.FallecimientoDeHermanoOSuegro, 3)]
-	public void Un_suplente_solicita_los_dias_fijos_de_la_Ley_9018(Articulo articulo, int dias)
+	public void Un_suplente_solicita_hasta_el_tope_de_la_Ley_9018(Articulo articulo, int dias)
 	{
 		var licencia = new Licencia(Guid.NewGuid(), articulo.ToString(), DateTime.Today, dias, null, Regimen.Suplente);
 
@@ -590,10 +590,28 @@ public class LicenciaTests
 		licencia.Dias.ShouldBe(dias);
 	}
 
-	[Fact]
-	public void Un_suplente_con_los_dias_del_regimen_general_lanza_PlazoFijoDeLicenciaIncumplidoException()
+	/// <summary>La norma dice "hasta": pedir menos días que el tope es válido en los dos regímenes.</summary>
+	[Theory]
+	[InlineData(Articulo.MatrimonioPropio)]
+	[InlineData(Articulo.MatrimonioDeHijo)]
+	[InlineData(Articulo.FallecimientoDeFamiliarDirecto)]
+	[InlineData(Articulo.FallecimientoDeHermanoOSuegro)]
+	public void Matrimonio_y_fallecimiento_admiten_menos_dias_que_el_tope_pero_no_mas(Articulo articulo)
 	{
-		var ex = Should.Throw<PlazoFijoDeLicenciaIncumplidoException>(() =>
+		foreach (var regimen in Enum.GetValues<Regimen>())
+		{
+			var tope = PlazoLegal.De(articulo, regimen).Dias;
+
+			new Licencia(Guid.NewGuid(), articulo.ToString(), DateTime.Today, tope - 1, null, regimen).Dias.ShouldBe(tope - 1);
+			Should.Throw<PlazoMaximoDeLicenciaExcedidoException>(() =>
+				new Licencia(Guid.NewGuid(), articulo.ToString(), DateTime.Today, tope + 1, null, regimen));
+		}
+	}
+
+	[Fact]
+	public void Un_suplente_con_los_dias_del_regimen_general_lanza_PlazoMaximoDeLicenciaExcedidoException()
+	{
+		var ex = Should.Throw<PlazoMaximoDeLicenciaExcedidoException>(() =>
 			new Licencia(Guid.NewGuid(), nameof(Articulo.MatrimonioPropio), DateTime.Today, 15, null, Regimen.Suplente));
 
 		ex.Message.ShouldContain("Ley 9018");

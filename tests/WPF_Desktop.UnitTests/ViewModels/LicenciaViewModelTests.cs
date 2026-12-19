@@ -61,6 +61,21 @@ public class LicenciaViewModelTests
 		viewModel.ReferenciaLegal.ShouldContain("Ley 9018");
 	}
 
+	/// <summary>El tope se propone, pero se pueden pedir menos días.</summary>
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public void Por_matrimonio_propone_el_tope_y_deja_pedir_menos_dias()
+	{
+		var viewModel = new LicenciaViewModel { Articulo = nameof(Articulo.MatrimonioPropio), FechaInicio = Viernes };
+		viewModel.Dias.ShouldBe(15);
+		viewModel.TieneDiasFijos.ShouldBeFalse();
+
+		viewModel.Dias = 10;
+
+		viewModel.FechaFin.ShouldBe(Viernes.AddDays(9));
+		viewModel.ReferenciaLegal.ShouldEndWith("hasta 15 días corridos");
+	}
+
 	/// <summary>El régimen llega de Core después de que el usuario ya eligió el artículo.</summary>
 	[Fact]
 	[Trait("Categoria", "Unidad")]
