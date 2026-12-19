@@ -3,6 +3,7 @@ using Core.ServicioCurriculas.DTOs.Responses;
 using Core.Shared;
 using Core.Shared.Seguridad;
 using Domain.Curriculas;
+using Domain.Cursantes;
 using Core.ServicioCurriculas.Exceptions;
 using Domain.Shared;
 using Domain.Usuarios;
@@ -79,14 +80,7 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 
 			_logger.LogInformation($"Se encontraron {curriculas.Count()} curriculas en el diseño curricular.");
 
-			return curriculas.Select(x =>
-				new CurriculaResponse(
-					CursoID: x.CursoID,
-					CurriculaID: x.Id,
-					FechaInicio: x.Periodo.FechaInicio,
-					FechaFin: x.Periodo.FechaFin,
-					Vigente: x.EstaVigente()))
-				.ToList();
+			return curriculas.Select(Describir).ToList();
 		}
 		catch (Exception ex)
 		{
@@ -94,6 +88,31 @@ internal class ServicioCurricula : IServicio, IServicioCurricula
 			throw;
 		}
 	}
+
+	public async Task<CurriculaResponse?> BuscarCurriculaDelCicloAsync(CurriculaDelCicloRequest request)
+	{
+		try
+		{
+			var ciclo = CicloLectivo.Crear(request.CicloLectivo);
+			var curriculas = await _unitOfWork.Curriculas.CurriculasSegunCursoAsync(request.CursoID);
+			var delCiclo = CurriculaDelCiclo.Elegir(curriculas, ciclo);
+
+			return delCiclo is null ? null : Describir(delCiclo);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogDebug($"\nExcepción generada: {ex.DetalleTecnico()}\n");
+			throw;
+		}
+	}
+
+	private static CurriculaResponse Describir(Curricula curricula) =>
+		new(
+			CursoID: curricula.CursoID,
+			CurriculaID: curricula.Id,
+			FechaInicio: curricula.Periodo.FechaInicio,
+			FechaFin: curricula.Periodo.FechaFin,
+			Vigente: curricula.EstaVigente());
 
 	public async Task RegistrarCurriculaAsync(RegistrarCurriculaRequest request)
 	{

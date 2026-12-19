@@ -1,3 +1,4 @@
+using Domain.Cursantes;
 using Domain.Curriculas.Exceptions;
 using Domain.Shared;
 
@@ -32,6 +33,24 @@ public sealed class Curricula : Entity
 
 	public bool EstaVigente() =>
 		Periodo.EstaVigente();
+
+	/// <summary>Días del año del ciclo en que rigió esta currícula, extremos incluidos.</summary>
+	public int DiasEnCiclo(CicloLectivo ciclo)
+	{
+		var inicio = Periodo.FechaInicio.Date;
+		var fin = Periodo.FechaFin?.Date ?? DateTime.MaxValue.Date;
+		if (inicio.Year > ciclo.Año || fin.Year < ciclo.Año)
+		{
+			return 0;
+		}
+
+		var primerDia = new DateTime(ciclo.Año, 1, 1);
+		var ultimoDia = new DateTime(ciclo.Año, 12, 31);
+		var desde = inicio > primerDia ? inicio : primerDia;
+		var hasta = fin < ultimoDia ? fin : ultimoDia;
+
+		return (hasta - desde).Days + 1;
+	}
 
 	public void Desafectar() =>
 		EstablecerFechaFinalizacion(Reloj.Hoy);

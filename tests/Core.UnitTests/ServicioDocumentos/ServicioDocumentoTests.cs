@@ -359,6 +359,32 @@ public class ServicioDocumentoTests
 	}
 
 	/// <remarks>
+	/// Registrar un plan nuevo cierra el anterior ese mismo día: leyendo siempre la currícula vigente,
+	/// las notas ya cargadas desaparecían del boletín.
+	/// </remarks>
+	[Fact]
+	public async Task GenerarBoletin_de_un_ciclo_cursado_con_otro_plan_conserva_sus_materias()
+	{
+		var sembrado = Sembrar();
+		var año = int.Parse(CICLO);
+		var anterior = new CurriculaBuilder().ConCurso(sembrado.Curso.Id)
+			.ConFechaInicio(new DateTime(año - 1, 3, 1)).ConFechaFin(new DateTime(año, 12, 15)).Build();
+		var nueva = new CurriculaBuilder().ConCurso(sembrado.Curso.Id).ConFechaInicio(new DateTime(año, 12, 15)).Build();
+		_host.UnidadDeTrabajo.CurriculasFake.Sembrar(anterior, nueva);
+
+		var latin = new MateriaBuilder().ConCurricula(anterior.Id).ConDescripcion("Latín").Build();
+		var robotica = new MateriaBuilder().ConCurricula(nueva.Id).ConDescripcion("Robótica").Build();
+		_host.UnidadDeTrabajo.MateriasFake.Sembrar(latin, robotica);
+		Calificar(sembrado.Cursante, latin, nota: 8);
+
+		await _servicio.GenerarBoletinCalificacionesAsync(Pedido(sembrado.Alumno.Id));
+
+		var fila = _host.Generador.Boletin.ShouldNotBeNull().Filas.Single();
+		fila.Materia.ShouldBe("Latín");
+		fila.PrimerCuatrimestre.ShouldBe("8");
+	}
+
+	/// <remarks>
 	/// La nota final la carga el docente y PISA al promedio de los cuatrimestres, incluso cuando es
 	/// distinta: es su decisión, no una cuenta del sistema. Con 4 y 8 el promedio sería 6, y acá el
 	/// docente cerró en 7.

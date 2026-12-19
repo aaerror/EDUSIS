@@ -171,7 +171,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 			_sesion.Exigir(Permiso.GenerarReportesDeCursada);
 
 			var inscripciones = await ListarInscripcionesAsync(request.Periodo, request.DivisionID);
-			var materiasPorCurso = await MateriasPorCursoAsync(inscripciones);
+			var materiasPorCurso = await MateriasPorCursoAsync(inscripciones, request.Periodo);
 
 			var filas = new List<IReadOnlyCollection<string>>();
 			foreach (var inscripcion in inscripciones)
@@ -216,7 +216,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 			_sesion.Exigir(Permiso.GenerarReportesAcademicos);
 
 			var inscripciones = await ListarInscripcionesAsync(request.Periodo, request.DivisionID);
-			var materiasPorCurso = await MateriasPorCursoAsync(inscripciones);
+			var materiasPorCurso = await MateriasPorCursoAsync(inscripciones, request.Periodo);
 
 			var filas = new List<IReadOnlyCollection<string>>();
 			foreach (var inscripcion in inscripciones)
@@ -263,7 +263,7 @@ internal class ServicioReporte : IServicio, IServicioReporte
 			_sesion.Exigir(Permiso.GenerarReportesAcademicos);
 
 			var inscripciones = await ListarInscripcionesAsync(request.Periodo, request.DivisionID);
-			var materiasPorCurso = await MateriasPorCursoAsync(inscripciones);
+			var materiasPorCurso = await MateriasPorCursoAsync(inscripciones, request.Periodo);
 
 			var filas = inscripciones
 				.Select(x =>
@@ -431,14 +431,14 @@ internal class ServicioReporte : IServicio, IServicioReporte
 			.ToList();
 	}
 
-	/// <summary>Materias de la currícula vigente de cada curso presente en las inscripciones.</summary>
-	private async Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<Materia>>> MateriasPorCursoAsync(IReadOnlyList<Inscripcion> inscripciones)
+	/// <summary>Materias con las que se cursó el ciclo en cada curso presente en las inscripciones.</summary>
+	private async Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<Materia>>> MateriasPorCursoAsync(IReadOnlyList<Inscripcion> inscripciones, string periodo)
 	{
 		var materias = new Dictionary<Guid, IReadOnlyCollection<Materia>>();
 
 		foreach (var cursoID in inscripciones.Select(x => x.Curso.Id).Distinct())
 		{
-			materias[cursoID] = await _contexto.MateriasVigentesDelCursoAsync(cursoID);
+			materias[cursoID] = await _contexto.MateriasDelCicloAsync(cursoID, periodo);
 		}
 
 		return materias;

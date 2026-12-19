@@ -33,8 +33,8 @@ using Xunit;
 namespace WPF_Desktop.UnitTests.ViewModels;
 
 /// <summary>
-/// Cubre <see cref="GestionCursantesViewModel"/> tras W5.C: la carga de materias pide la curricula con
-/// <c>FechaFin is null</c> y nunca <see cref="Guid.Empty"/>; <c>BuscarCursantes</c> llega a
+/// Cubre <see cref="GestionCursantesViewModel"/> tras W5.C: la carga de materias pide la curricula
+/// del ciclo lectivo y nunca <see cref="Guid.Empty"/>; <c>BuscarCursantes</c> llega a
 /// <see cref="IServicioCursante.ListarCursantesAsync"/>, las calificaciones conectadas a Core, la ausencia de un comando
 /// de "editar nota", el periodo del listado como periodo de los requests y las notificaciones de <c>CanExecute</c>.
 /// </summary>
@@ -80,8 +80,7 @@ public class GestionCursantesViewModelTests
 				DivisionStore.Division = new DivisionSeleccionada(DivisionID, "A");
 			}
 
-			DevolverCurriculas(new CurriculaResponse(CursoID, CurriculaCerradaID, new DateTime(2020, 3, 1), new DateTime(2023, 12, 31), Vigente: false),
-							   new CurriculaResponse(CursoID, CurriculaVigenteID, new DateTime(2024, 3, 1), null, Vigente: true));
+			DevolverCurricula(CicloDelStore, new CurriculaResponse(CursoID, CurriculaVigenteID, new DateTime(2024, 3, 1), null, Vigente: true));
 			DevolverMaterias(CrearMateria("Matematica"), CrearMateria("Lengua"));
 			DevolverCursantes();
 			DevolverCalificaciones();
@@ -124,10 +123,11 @@ public class GestionCursantesViewModelTests
 			return new MateriaResponse(CursoID, CurriculaVigenteID, Guid.NewGuid(), descripcion, 3);
 		}
 
-		public void DevolverCurriculas(params CurriculaResponse[] curriculas)
+		/// <summary>La currícula que Core informa para un ciclo lectivo del curso.</summary>
+		public void DevolverCurricula(string ciclo, CurriculaResponse? curricula)
 		{
-			ServicioCurricula.ListarCurriculasSegunCursoAsync(Arg.Any<CursoRequest>())
-							 .Returns(Task.FromResult<IReadOnlyCollection<CurriculaResponse>>(curriculas.ToList()));
+			ServicioCurricula.BuscarCurriculaDelCicloAsync(new CurriculaDelCicloRequest(CursoID, ciclo))
+							 .Returns(Task.FromResult(curricula));
 		}
 
 		public void DevolverMaterias(params MateriaResponse[] materias)
@@ -227,25 +227,42 @@ public class GestionCursantesViewModelTests
 	#region Carga de materias
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public async Task Cargar_pide_las_curriculas_del_curso_del_store()
+	public async Task Cargar_pide_las_materias_de_la_curricula_del_ciclo_del_store()
 	{
 		var contexto = new Contexto();
 
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 
-		_ = contexto.ServicioCurricula.Received(1).ListarCurriculasSegunCursoAsync(new CursoRequest(contexto.CursoID));
+		_ = contexto.ServicioCurricula.Received(1).BuscarCurriculaDelCicloAsync(new CurriculaDelCicloRequest(contexto.CursoID, CicloDelStore));
+		_ = contexto.ServicioMateria.Received(1).ListarMateriasSegunCurriculaAsync(new ListarMateriasSegunCurriculaRequest(contexto.CursoID, contexto.CurriculaVigenteID));
 	}
 
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public async Task Cargar_pide_las_materias_de_la_curricula_vigente_con_FechaFin_nula()
+	public async Task Buscar_otro_ciclo_cambia_las_materias_por_las_de_su_curricula()
 	{
 		var contexto = new Contexto();
-
+		contexto.DevolverCurricula("2022", new CurriculaResponse(contexto.CursoID, contexto.CurriculaCerradaID, new DateTime(2020, 3, 1), new DateTime(2023, 12, 31), Vigente: false));
+		contexto.ServicioMateria.ListarMateriasSegunCurriculaAsync(new ListarMateriasSegunCurriculaRequest(contexto.CursoID, contexto.CurriculaCerradaID))
+								.Returns(Task.FromResult<IReadOnlyCollection<MateriaResponse>>(new[] { contexto.CrearMateria("Latin") }));
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 
-		_ = contexto.ServicioMateria.Received(1).ListarMateriasSegunCurriculaAsync(new ListarMateriasSegunCurriculaRequest(contexto.CursoID, contexto.CurriculaVigenteID));
-		_ = contexto.ServicioMateria.DidNotReceive().ListarMateriasSegunCurriculaAsync(Arg.Is<ListarMateriasSegunCurriculaRequest>(r => r.CurriculaID == contexto.CurriculaCerradaID));
+		contexto.ViewModel.CicloLectivo = "2022";
+		await contexto.ViewModel.BuscarCommandAsync.ExecuteAsync(null);
+
+		contexto.ViewModel.Materias.Select(m => m.Descripcion).ShouldBe(new[] { "Latin" });
+	}
+
+	[Fact]
+	[Trait("Categoria", "Unidad")]
+	public async Task Refrescar_el_listado_del_mismo_ciclo_no_vuelve_a_pedir_las_materias()
+	{
+		var contexto = new Contexto();
+		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
+
+		await contexto.ViewModel.BuscarCommandAsync.ExecuteAsync(null);
+
+		_ = contexto.ServicioMateria.ReceivedWithAnyArgs(1).ListarMateriasSegunCurriculaAsync(default!);
 	}
 
 	/// <remarks>
@@ -278,19 +295,6 @@ public class GestionCursantesViewModelTests
 
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public async Task Cargar_elige_la_vigente_aunque_venga_primera_en_la_lista()
-	{
-		var contexto = new Contexto();
-		contexto.DevolverCurriculas(new CurriculaResponse(contexto.CursoID, contexto.CurriculaVigenteID, new DateTime(2024, 3, 1), null, Vigente: true),
-									new CurriculaResponse(contexto.CursoID, contexto.CurriculaCerradaID, new DateTime(2020, 3, 1), new DateTime(2023, 12, 31), Vigente: false));
-
-		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
-
-		_ = contexto.ServicioMateria.Received(1).ListarMateriasSegunCurriculaAsync(Arg.Is<ListarMateriasSegunCurriculaRequest>(r => r.CurriculaID == contexto.CurriculaVigenteID));
-	}
-
-	[Fact]
-	[Trait("Categoria", "Unidad")]
 	public async Task Despues_de_cargar_Materias_no_esta_vacia_y_refleja_las_del_servicio()
 	{
 		var contexto = new Contexto();
@@ -305,10 +309,10 @@ public class GestionCursantesViewModelTests
 
 	[Fact]
 	[Trait("Categoria", "Unidad")]
-	public async Task Sin_curricula_vigente_Materias_queda_vacia_se_advierte_y_no_se_piden_materias()
+	public async Task Sin_curricula_para_el_ciclo_Materias_queda_vacia_se_advierte_y_no_se_piden_materias()
 	{
 		var contexto = new Contexto();
-		contexto.DevolverCurriculas(new CurriculaResponse(contexto.CursoID, contexto.CurriculaCerradaID, new DateTime(2020, 3, 1), new DateTime(2023, 12, 31), Vigente: false));
+		contexto.DevolverCurricula(CicloDelStore, null);
 
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 
@@ -322,8 +326,8 @@ public class GestionCursantesViewModelTests
 	public async Task Si_el_servicio_de_curriculas_falla_se_muestra_el_error_y_no_lanza()
 	{
 		var contexto = new Contexto();
-		contexto.ServicioCurricula.ListarCurriculasSegunCursoAsync(Arg.Any<CursoRequest>())
-								  .Returns(Task.FromException<IReadOnlyCollection<CurriculaResponse>>(new InvalidOperationException("sin conexion")));
+		contexto.ServicioCurricula.BuscarCurriculaDelCicloAsync(Arg.Any<CurriculaDelCicloRequest>())
+								  .Returns(Task.FromException<CurriculaResponse?>(new InvalidOperationException("sin conexion")));
 
 		await contexto.ViewModel.CargarCommandAsync.ExecuteAsync(null);
 

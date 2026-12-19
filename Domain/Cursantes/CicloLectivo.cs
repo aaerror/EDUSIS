@@ -38,7 +38,9 @@ public class CicloLectivo : ValueObject
 		new(fecha.Year.ToString("D4"));
 	#endregion
 
-	public bool AñoEnCurso() => int.Parse(Periodo) == Reloj.Hoy.Year;
+	public int Año => int.Parse(Periodo);
+
+	public bool AñoEnCurso() => Año == Reloj.Hoy.Year;
 
 	public override IEnumerable<object> GetEqualityCommponents()
 	{

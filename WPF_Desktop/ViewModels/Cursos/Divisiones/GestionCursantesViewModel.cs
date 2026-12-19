@@ -80,6 +80,7 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 
 	/// <summary>Ciclo lectivo con el que se obtuvo el listado vigente: es el que viaja en los requests de calificación.</summary>
 	private string _periodoListado = string.Empty;
+	private string? _periodoMaterias;
 
 	[Required(AllowEmptyStrings = false, ErrorMessage = "Debe ingresar el año para buscar el listado de alumnos de dicho ciclo lectivo.")]
 	[NotifyCanExecuteChangedFor(nameof(BuscarCommandAsync))]
@@ -359,34 +360,8 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 	#endregion
 
 	#region Carga
-	/// <summary>Obtiene la currícula vigente del curso y sus materias.</summary>
-	/// <remarks>
-	/// La vigencia la decide el dominio (<c>CurriculaResponse.Vigente</c>). Deducirla de
-	/// <c>FechaFin is null</c> tomaba por cerrada una currícula con fin futuro y por vigente una
-	/// que todavía no inició.
-	/// </remarks>
 	private async Task CargarAsync()
 	{
-		try
-		{
-			var curriculas = await _servicioCurricula.ListarCurriculasSegunCursoAsync(new CursoRequest(_curso.CursoID));
-			var vigente = curriculas.FirstOrDefault(x => x.Vigente);
-
-			if (vigente is null)
-			{
-				Materias = new ObservableCollection<MateriaViewModel>();
-				_dialogService.MostrarAdvertencia("El curso no tiene una currícula vigente: no se pueden cargar calificaciones.", "Sin currícula vigente");
-				return;
-			}
-
-			var materias = await _servicioMateria.ListarMateriasSegunCurriculaAsync(new ListarMateriasSegunCurriculaRequest(vigente.CursoID, vigente.CurriculaID));
-			Materias = new ObservableCollection<MateriaViewModel>(materias.Select(x => new MateriaViewModel(x)));
-		}
-		catch (Exception ex)
-		{
-			_dialogService.MostrarError(ex.Message, "Error al cargar las materias");
-		}
-
 		await CargarDivisionesDestinoAsync();
 
 		// El ciclo lectivo ya viene del store: sin esto la pantalla abría vacía y el estado vacío
@@ -397,10 +372,44 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		}
 	}
 
+	/// <summary>Materias de la currícula con la que se cursó el ciclo del listado.</summary>
+	/// <remarks>
+	/// Dependen del ciclo y no de la vigencia de hoy: una nota cargada contra otra currícula no
+	/// saldría en el boletín. Qué currícula corresponde lo decide el dominio. Se vuelven a pedir sólo
+	/// cuando cambia el ciclo, porque el listado también se refresca tras una baja o un traslado.
+	/// </remarks>
+	private async Task CargarMateriasDelCicloAsync()
+	{
+		if (_periodoMaterias == _periodoListado)
+		{
+			return;
+		}
+
+		Materias = new ObservableCollection<MateriaViewModel>();
+		_periodoMaterias = null;
+
+		try
+		{
+			var curricula = await _servicioCurricula.BuscarCurriculaDelCicloAsync(new CurriculaDelCicloRequest(_curso.CursoID, _periodoListado));
+			if (curricula is null)
+			{
+				_dialogService.MostrarAdvertencia($"El curso no tiene una currícula para el ciclo lectivo {_periodoListado}: no se pueden cargar calificaciones.", "Sin currícula");
+				return;
+			}
+
+			var materias = await _servicioMateria.ListarMateriasSegunCurriculaAsync(new ListarMateriasSegunCurriculaRequest(curricula.CursoID, curricula.CurriculaID));
+			Materias = new ObservableCollection<MateriaViewModel>(materias.Select(x => new MateriaViewModel(x)));
+			_periodoMaterias = _periodoListado;
+		}
+		catch (Exception ex)
+		{
+			_dialogService.MostrarError(ex.Message, "Error al cargar las materias");
+		}
+	}
+
 	/// <summary>
-	/// Las divisiones del curso que pueden recibir un traslado. Va en su propio <c>try</c> y
-	/// después de las materias: que falle no tiene que impedir cargar calificaciones, que es el
-	/// trabajo principal de esta pantalla.
+	/// Las divisiones del curso que pueden recibir un traslado. Va en su propio <c>try</c>: que falle
+	/// no tiene que impedir cargar calificaciones, que es el trabajo principal de esta pantalla.
 	/// </summary>
 	private async Task CargarDivisionesDestinoAsync()
 	{
@@ -443,7 +452,10 @@ internal partial class GestionCursantesViewModel : ObservableValidator, IUbicaci
 		catch (Exception ex)
 		{
 			_dialogService.MostrarError(ex.Message, "Error al buscar el listado");
+			return;
 		}
+
+		await CargarMateriasDelCicloAsync();
 	}
 
 	private async Task CargarCalificacionesAsync()

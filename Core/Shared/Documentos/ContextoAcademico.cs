@@ -5,6 +5,7 @@ using Core.ServicioAlumnos.Exceptions;
 using System.ComponentModel;
 using System.Reflection;
 using Domain.Alumnos;
+using Domain.Curriculas;
 using Domain.Cursantes;
 using Domain.Cursantes.Calificaciones;
 using Domain.Cursos;
@@ -32,11 +33,11 @@ internal sealed record ContextoCursante(
 
 /// <summary>
 /// Resuelve el contexto académico que necesitan los documentos y los reportes: la inscripción de
-/// un alumno en un ciclo lectivo y las materias de la currícula vigente de su curso.
+/// un alumno en un ciclo lectivo y las materias de la currícula con la que se cursó.
 /// </summary>
 /// <remarks>
 /// Está acá, y no duplicado en cada servicio, porque emitir un certificado y armar un reporte
-/// parten del mismo recorrido —cursante → división → curso → currícula vigente → materias— y
+/// parten del mismo recorrido —cursante → división → curso → currícula del ciclo → materias— y
 /// tienen que coincidir: un boletín y el reporte de calificaciones del mismo alumno no pueden
 /// discrepar en qué materias le corresponden.
 /// </remarks>
@@ -97,24 +98,24 @@ internal sealed class ContextoAcademico
 	}
 
 	/// <summary>
-	/// Materias de la currícula vigente del curso: la que no tiene fecha de finalización.
+	/// Materias de la currícula con la que se cursó el ciclo lectivo, que elige <see cref="CurriculaDelCiclo"/>.
 	/// </summary>
 	/// <remarks>
-	/// Devuelve vacío si el curso no tiene currícula vigente, en lugar de fallar: un documento
+	/// Devuelve vacío si el curso no tiene currícula para ese ciclo, en lugar de fallar: un documento
 	/// de materias sin currícula es un documento con la tabla vacía, que es informativo, y no un
 	/// error de operación.
 	/// </remarks>
-	public async Task<IReadOnlyCollection<Materia>> MateriasVigentesDelCursoAsync(Guid cursoID)
+	public async Task<IReadOnlyCollection<Materia>> MateriasDelCicloAsync(Guid cursoID, string periodo)
 	{
 		var curriculas = await _unitOfWork.Curriculas.CurriculasSegunCursoAsync(cursoID);
-		var vigente = curriculas.FirstOrDefault(x => x.Periodo.FechaFin is null);
+		var delCiclo = CurriculaDelCiclo.Elegir(curriculas, CicloLectivo.Crear(periodo));
 
-		if (vigente is null)
+		if (delCiclo is null)
 		{
 			return Array.Empty<Materia>();
 		}
 
-		return await _unitOfWork.Materias.BuscarMateriasSegunCurriculaAsync(vigente.Id);
+		return await _unitOfWork.Materias.BuscarMateriasSegunCurriculaAsync(delCiclo.Id);
 	}
 
 	/// <summary>Curso y división en el formato en que se leen en un documento: "3° Año B".</summary>

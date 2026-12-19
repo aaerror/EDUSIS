@@ -159,7 +159,7 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 		GenerarConstanciaMateriasAsync(request, TipoConstanciaMaterias.Pendientes);
 
 	/// <summary>
-	/// Las dos constancias recorren lo mismo —las materias de la currícula vigente contra las
+	/// Las dos constancias recorren lo mismo —las materias de la currícula del ciclo contra las
 	/// calificaciones del cursante— y se diferencian sólo en qué mitad del resultado informan.
 	/// </summary>
 	private async Task<DocumentoGenerado> GenerarConstanciaMateriasAsync(EmitirDocumentoAlumnoRequest request, TipoConstanciaMaterias tipo)
@@ -169,7 +169,7 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 			_sesion.Exigir(Permiso.GenerarDocumentosAcademicos);
 
 			var cursante = await ResolverAsync(request.AlumnoID, request.Periodo);
-			var materias = await _contexto.MateriasVigentesDelCursoAsync(cursante.Curso.Id);
+			var materias = await _contexto.MateriasDelCicloAsync(cursante.Curso.Id, request.Periodo);
 
 			var informadas = materias
 				.Select(materia => new
@@ -214,7 +214,7 @@ internal class ServicioDocumento : IServicio, IServicioDocumento
 			_sesion.Exigir(Permiso.GenerarDocumentosAcademicos);
 
 			var cursante = await ResolverAsync(request.AlumnoID, request.Periodo);
-			var materias = await _contexto.MateriasVigentesDelCursoAsync(cursante.Curso.Id);
+			var materias = await _contexto.MateriasDelCicloAsync(cursante.Curso.Id, request.Periodo);
 
 			var filas = materias
 				.OrderBy(materia => materia.Descripcion)
