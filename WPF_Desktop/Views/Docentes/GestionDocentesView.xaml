@@ -169,6 +169,7 @@
 				<Grid Grid.Column="0">
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto"/>
+						<RowDefinition Height="Auto"/>
 						<RowDefinition Height="*"/>
 					</Grid.RowDefinitions>
 
@@ -194,49 +195,77 @@
 										  VerticalAlignment="Center"/>
 						</Grid>
 						<!--
-							Los desafectados se cargan siempre y se filtran acá: antes desaparecían
-							de la pantalla y no había cómo consultarlos ni reactivarlos.
+							Posición y estado se cumplen en un mismo puesto. El rótulo va adentro del
+							combo, como la lupa en el buscador: arriba costaba una línea de lista.
 						-->
-						<!-- Posición y estado se cumplen en un mismo puesto. -->
 						<Grid Margin="0 10 0 0">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="*"/>
 								<ColumnDefinition Width="12"/>
 								<ColumnDefinition Width="*"/>
 							</Grid.ColumnDefinitions>
-							<StackPanel Grid.Column="0">
-								<Label Content="Posición"
-									   Style="{ StaticResource ResourceKey=Lbl.Campo }"
-									   Target="{ Binding ElementName=FiltroPosicion }"/>
-								<ComboBox x:Name="FiltroPosicion"
+							<Grid Grid.Column="0">
+								<ComboBox AutomationProperties.Name="Posición"
 										  ItemsSource="{ Binding Path=OpcionesDePosicion, Mode=OneTime }"
+										  Padding="68 0 32 0"
 										  SelectedItem="{ Binding Path=PosicionFiltrada, Mode=TwoWay }"
-										  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
-							</StackPanel>
-							<StackPanel Grid.Column="2">
-								<Label Content="Estado del puesto"
-									   Style="{ StaticResource ResourceKey=Lbl.Campo }"
-									   Target="{ Binding ElementName=FiltroEstado }"/>
-								<ComboBox x:Name="FiltroEstado"
+										  Style="{ StaticResource ResourceKey=Cmb.Campo }"
+										  IsEnabled="{ Binding Path=PuedeFiltrarPorPosicion, Mode=OneWay }"/>
+								<TextBlock IsHitTestVisible="False"
+										   Margin="12 0 0 0"
+										   Style="{ StaticResource ResourceKey=Txt.Detalle }"
+										   Text="Posición"
+										   VerticalAlignment="Center"/>
+							</Grid>
+							<Grid Grid.Column="2">
+								<ComboBox AutomationProperties.Name="Estado"
 										  ItemsSource="{ Binding Path=OpcionesDeEstado, Mode=OneTime }"
+										  Padding="62 0 32 0"
 										  SelectedItem="{ Binding Path=EstadoFiltrado, Mode=TwoWay }"
 										  Style="{ StaticResource ResourceKey=Cmb.Campo }"/>
-							</StackPanel>
+								<TextBlock IsHitTestVisible="False"
+										   Margin="12 0 0 0"
+										   Style="{ StaticResource ResourceKey=Txt.Detalle }"
+										   Text="Estado"
+										   VerticalAlignment="Center"/>
+							</Grid>
 						</Grid>
-						<CheckBox Content="Mostrar desafectados"
-								  IsChecked="{ Binding Path=MostrarDesafectados, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged }"
-								  Margin="2 10 0 0"
-								  Style="{ StaticResource ResourceKey=Chk.Campo }"/>
-						<TextBlock Margin="2 10 0 0"
-								   Style="{ StaticResource ResourceKey=Txt.Seccion }"
-								   Text="{ Binding Path=Resumen }"/>
 					</StackPanel>
+
+					<!-- Barra de la lista: cuántos se ven y en qué orden. No filtra. -->
+					<Border Grid.Row="1"
+							BorderBrush="{ StaticResource ResourceKey=Linea }"
+							BorderThickness="0 1"
+							Padding="16 4 8 4">
+						<DockPanel>
+							<ComboBox AutomationProperties.Name="Ordenar por"
+									  DockPanel.Dock="Right"
+									  ItemsSource="{ Binding Path=OpcionesDeOrden, Mode=OneTime }"
+									  SelectedItem="{ Binding Path=OrdenElegido, Mode=TwoWay }"
+									  Style="{ StaticResource ResourceKey=Cmb.Barra }"
+									  ToolTip="Ordenar por"/>
+							<StackPanel Orientation="Horizontal">
+								<TextBlock Margin="0"
+										   Style="{ StaticResource ResourceKey=Txt.Seccion }"
+										   Text="{ Binding Path=Resumen }"
+										   VerticalAlignment="Center"/>
+								<Button Command="{ Binding Path=QuitarFiltrosCommand }"
+										Content="Limpiar"
+										Height="28"
+										Margin="4 0 0 0"
+										Style="{ StaticResource ResourceKey=Btn.Terciario }"
+										ToolTip="Quitar todos los filtros"
+										shared:Habilitacion.OcultarSiDeshabilitado="True"/>
+							</StackPanel>
+						</DockPanel>
+					</Border>
 
 					<!--
 						Enter o doble clic abren el perfil del elegido, como el botón "Perfil" de
-						la ficha. Los encabezados ordenan: otro clic invierte el sentido.
+						la ficha. Los Header no se dibujan (la plantilla Lista.Indice no los tiene): el
+						orden se elige en la barra de arriba.
 					-->
-					<ListView Grid.Row="1"
+					<ListView Grid.Row="2"
 							  AutomationProperties.Name="Docentes"
 							  ItemsSource="{ Binding Path=DocentesFiltrados }"
 							  SelectedItem="{ Binding Path=LegajoDocenteSeleccionado, Mode=TwoWay }"
@@ -253,13 +282,7 @@
 						<ListView.View>
 							<GridView AllowsColumnReorder="False">
 								<GridView.Columns>
-									<GridViewColumn Width="80">
-										<GridViewColumn.Header>
-											<GridViewColumnHeader Command="{ Binding Path=OrdenarCommand }"
-																  CommandParameter="Legajo"
-																  Content="{ Binding Path=EncabezadoLegajo }"
-																  ToolTip="Ordenar por legajo"/>
-										</GridViewColumn.Header>
+									<GridViewColumn Header="LEGAJO" Width="80">
 										<GridViewColumn.CellTemplate>
 											<DataTemplate>
 												<TextBlock Style="{ StaticResource ResourceKey=Txt.Dato }"
@@ -267,13 +290,7 @@
 											</DataTemplate>
 										</GridViewColumn.CellTemplate>
 									</GridViewColumn>
-									<GridViewColumn Width="200">
-										<GridViewColumn.Header>
-											<GridViewColumnHeader Command="{ Binding Path=OrdenarCommand }"
-																  CommandParameter="Docente"
-																  Content="{ Binding Path=EncabezadoDocente }"
-																  ToolTip="Ordenar por apellido"/>
-										</GridViewColumn.Header>
+									<GridViewColumn Header="DOCENTE" Width="200">
 										<GridViewColumn.CellTemplate>
 											<DataTemplate>
 												<StackPanel>

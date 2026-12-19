@@ -67,8 +67,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public bool HayAlertas => Alertas.Count > 0;
 
 	/// <summary>
-	/// La alerta que filtra el índice, o ninguna. Sólo cubre docentes activos, así que con una
-	/// alerta aplicada los desafectados no aparecen aunque se pidan.
+	/// La alerta que filtra el índice, o ninguna. Sólo cubre docentes activos: aplicarla sale de
+	/// "Desafectados", y elegir "Desafectados" la quita.
 	/// </summary>
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HayAlertaAplicada))]
@@ -94,12 +94,18 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	private string _termino = string.Empty;
 
 	public const string TODAS = "Todas";
-	public const string TODOS = "Todos";
+	public const string ACTIVOS = "Activos";
 	public const string EN_EJERCICIO = "En ejercicio";
 	public const string PENDIENTE = "Pendiente";
+	public const string DESAFECTADOS = "Desafectados";
 
 	public IReadOnlyList<string> OpcionesDePosicion { get; } = new[] { TODAS }.Concat(Catalogo.Posiciones).ToList();
-	public IReadOnlyList<string> OpcionesDeEstado { get; } = new[] { TODOS, EN_EJERCICIO, PENDIENTE };
+
+	/// <summary>
+	/// "Desafectados" es el único que sale del personal activo. Se cargan siempre y se filtran en
+	/// memoria: antes el listado traía sólo activos y un desafectado no tenía cómo encontrarse.
+	/// </summary>
+	public IReadOnlyList<string> OpcionesDeEstado { get; } = new[] { ACTIVOS, EN_EJERCICIO, PENDIENTE, DESAFECTADOS };
 
 	/// <summary>
 	/// Posición y estado se cumplen en el MISMO puesto: "Preceptor pendiente" no trae al profesor en
@@ -109,36 +115,36 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	private string _posicionFiltrada = TODAS;
 
 	[ObservableProperty]
-	private string _estadoFiltrado = TODOS;
+	[NotifyPropertyChangedFor(nameof(PuedeFiltrarPorPosicion))]
+	private string _estadoFiltrado = ACTIVOS;
 
-	public const string ORDEN_LEGAJO = "Legajo";
-	public const string ORDEN_DOCENTE = "Docente";
+	private bool VeDesafectados => EstadoFiltrado == DESAFECTADOS;
 
+	/// <summary>La baja cierra los puestos: por posición, los desafectados darían siempre vacío.</summary>
+	public bool PuedeFiltrarPorPosicion => !VeDesafectados;
+
+	public const string ORDEN_APELLIDO_ASCENDENTE = "Apellido (A a Z)";
+	public const string ORDEN_APELLIDO_DESCENDENTE = "Apellido (Z a A)";
+	public const string ORDEN_LEGAJO_ASCENDENTE = "Legajo (menor a mayor)";
+	public const string ORDEN_LEGAJO_DESCENDENTE = "Legajo (mayor a menor)";
+
+	public IReadOnlyList<string> OpcionesDeOrden { get; } = new[]
+	{
+		ORDEN_APELLIDO_ASCENDENTE,
+		ORDEN_APELLIDO_DESCENDENTE,
+		ORDEN_LEGAJO_ASCENDENTE,
+		ORDEN_LEGAJO_DESCENDENTE
+	};
+
+	/// <summary>
+	/// Criterio y sentido del índice en un solo valor. Va en un selector y no en los encabezados de
+	/// las columnas porque la plantilla <c>Lista.Indice</c> no los dibuja.
+	/// </summary>
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(EncabezadoLegajo))]
-	[NotifyPropertyChangedFor(nameof(EncabezadoDocente))]
-	private string _ordenadoPor = ORDEN_DOCENTE;
-
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(EncabezadoLegajo))]
-	[NotifyPropertyChangedFor(nameof(EncabezadoDocente))]
-	private bool _ordenDescendente;
-
-	public string EncabezadoLegajo => Encabezado("LEGAJO", ORDEN_LEGAJO);
-	public string EncabezadoDocente => Encabezado("DOCENTE", ORDEN_DOCENTE);
-
-	private string Encabezado(string texto, string columna) =>
-		OrdenadoPor != columna ? texto : $"{texto} {(OrdenDescendente ? "▼" : "▲")}";
+	private string _ordenElegido = ORDEN_APELLIDO_ASCENDENTE;
 
 	[ObservableProperty]
 	private bool _cargando;
-
-	/// <summary>
-	/// Incluye en el índice a los desafectados. Se cargan siempre y se filtran en memoria, como el
-	/// texto: antes el listado traía sólo activos y un desafectado no tenía cómo encontrarse.
-	/// </summary>
-	[ObservableProperty]
-	private bool _mostrarDesafectados;
 
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(DesafectarCommand))]
@@ -161,13 +167,15 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	{
 		get
 		{
-			// El total es el del alcance elegido: con los desafectados ocultos, contarlos haría leer
-			// "3 de 30" sin ningún filtro de texto escrito.
-			int total = LegajosDocentes.Count(x => MostrarDesafectados || x.EstaActivo);
+			// El total es el del alcance elegido: contar a los desafectados entre los activos haría
+			// leer "3 de 30" sin ningún filtro puesto.
+			int total = LegajosDocentes.Count(x => x.EstaActivo != VeDesafectados);
 			if (total is 0)
 			{
-				return Cargando ? "Cargando…" : (MostrarDesafectados ? "Sin docentes" : "Sin docentes activos");
+				return Cargando ? "Cargando…" : (VeDesafectados ? "Sin desafectados" : "Sin docentes activos");
 			}
+
+			string unidad = VeDesafectados ? "desafectado" : "docente";
 
 			int visibles = 0;
 			foreach (var _ in DocentesFiltrados)
@@ -176,7 +184,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			}
 
 			return visibles == total
-				? $"{total} {(total is 1 ? "docente" : "docentes")}"
+				? $"{total} {unidad}{(total is 1 ? string.Empty : "s")}"
 				: $"{visibles} de {total}";
 		}
 	}
@@ -191,8 +199,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public IRelayCommand VerCatedrasSinDocenteCommand { get; }
 	public IRelayCommand<AlertaDocentesViewModel> AplicarAlertaCommand { get; }
 	public IRelayCommand QuitarAlertaCommand { get; }
-	public IRelayCommand<string> OrdenarCommand { get; }
 	public IRelayCommand LimpiarFiltroCommand { get; }
+	public IRelayCommand QuitarFiltrosCommand { get; }
 	#endregion
 
 
@@ -225,8 +233,8 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		DocentesFiltrados.Filter = CoincideConFiltro;
 		AplicarOrden();
 
-		OrdenarCommand = new RelayCommand<string>(ExecuteOrdenarCommand);
 		LimpiarFiltroCommand = new RelayCommand(() => Termino = string.Empty, () => !string.IsNullOrEmpty(Termino));
+		QuitarFiltrosCommand = new RelayCommand(ExecuteQuitarFiltrosCommand, () => HayFiltros);
 
 		RegistrarCommand = new RelayCommand<string>(_ => _registrarDocenteNavigationService.Navigate(), _sesion.Permite<string>(Permiso.GestionarDocentes));
 		CargarCommandAsync = new AsyncRelayCommand(ExecuteCargarCommandAsync);
@@ -249,7 +257,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 			return false;
 		}
 
-		if (!MostrarDesafectados && !docente.EstaActivo)
+		if (docente.EstaActivo == VeDesafectados)
 		{
 			return false;
 		}
@@ -281,7 +289,7 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 
 	private bool TienePuestoFiltrado(LegajoDocenteViewModel docente)
 	{
-		if (PosicionFiltrada == TODAS && EstadoFiltrado == TODOS)
+		if (PosicionFiltrada == TODAS && EstadoFiltrado is (ACTIVOS or DESAFECTADOS))
 		{
 			return true;
 		}
@@ -304,15 +312,30 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	public string MensajeListaVacia =>
 		LegajosDocentes.Count == 0
 			? "Todavía no hay docentes registrados."
-			: !MostrarDesafectados && LegajosDocentes.All(x => !x.EstaActivo)
-				? "No hay docentes activos: los desafectados se ven con «Mostrar desafectados»."
-				: "Ningún docente coincide con el filtro.";
+			: LegajosDocentes.Any(x => x.EstaActivo != VeDesafectados)
+				? "Ningún docente coincide con el filtro."
+				: VeDesafectados
+					? "No hay docentes desafectados."
+					: "No hay docentes activos: los desafectados se ven eligiendo ese estado.";
+
+	private bool HayFiltros =>
+		!string.IsNullOrEmpty(Termino) || PosicionFiltrada != TODAS || EstadoFiltrado != ACTIVOS || HayAlertaAplicada;
+
+	/// <summary>Vuelve al índice completo. El orden no es un filtro y se conserva.</summary>
+	private void ExecuteQuitarFiltrosCommand()
+	{
+		Termino = string.Empty;
+		PosicionFiltrada = TODAS;
+		EstadoFiltrado = ACTIVOS;
+		AlertaAplicada = null;
+	}
 
 	private void Refiltrar()
 	{
 		DocentesFiltrados.Refresh();
 		OnPropertyChanged(nameof(Resumen));
 		OnPropertyChanged(nameof(MensajeListaVacia));
+		QuitarFiltrosCommand.NotifyCanExecuteChanged();
 	}
 
 	partial void OnTerminoChanged(string value) =>
@@ -321,16 +344,16 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	partial void OnPosicionFiltradaChanged(string value) =>
 		Refiltrar();
 
-	partial void OnEstadoFiltradoChanged(string value) =>
-		Refiltrar();
-
-	partial void OnCargandoChanged(bool value) =>
-		OnPropertyChanged(nameof(Resumen));
-
-	partial void OnMostrarDesafectadosChanged(bool value)
+	partial void OnEstadoFiltradoChanged(string value)
 	{
-		// Un desafectado elegido que se oculta no puede seguir siendo el sujeto de la ficha.
-		if (!value && LegajoDocenteSeleccionado is { EstaActivo: false })
+		if (VeDesafectados)
+		{
+			PosicionFiltrada = TODAS;
+			AlertaAplicada = null;
+		}
+
+		// El elegido que sale del alcance no puede seguir siendo el sujeto de la ficha.
+		if (LegajoDocenteSeleccionado is { } elegido && elegido.EstaActivo == VeDesafectados)
 		{
 			LegajoDocenteSeleccionado = null;
 		}
@@ -338,8 +361,16 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 		Refiltrar();
 	}
 
+	partial void OnCargandoChanged(bool value) =>
+		OnPropertyChanged(nameof(Resumen));
+
 	partial void OnAlertaAplicadaChanged(AlertaDocentesViewModel? value)
 	{
+		if (value is not null && VeDesafectados)
+		{
+			EstadoFiltrado = ACTIVOS;
+		}
+
 		// El seleccionado que la alerta oculta no puede seguir siendo el sujeto de la ficha.
 		if (value is not null && LegajoDocenteSeleccionado is not null && !value.Docentes.Contains(LegajoDocenteSeleccionado.DocenteID))
 		{
@@ -351,33 +382,23 @@ internal partial class GestionDocentesViewModel : ObservableValidator
 	#endregion
 
 	#region Orden
-	/// <summary>
-	/// Clic en el encabezado: la misma columna invierte el sentido, otra ordena ascendente por ella.
-	/// El apellido desempata siempre, así dos legajos iguales no saltan de lugar entre recargas.
-	/// </summary>
-	private void ExecuteOrdenarCommand(string? columna)
-	{
-		if (columna is not (ORDEN_LEGAJO or ORDEN_DOCENTE))
-		{
-			return;
-		}
+	partial void OnOrdenElegidoChanged(string value) => AplicarOrden();
 
-		OrdenDescendente = columna == OrdenadoPor && !OrdenDescendente;
-		OrdenadoPor = columna;
-		AplicarOrden();
-	}
-
+	/// <summary>El apellido desempata: dos legajos iguales no saltan de lugar entre recargas.</summary>
 	private void AplicarOrden()
 	{
-		var sentido = OrdenDescendente ? ListSortDirection.Descending : ListSortDirection.Ascending;
+		var porLegajo = OrdenElegido is ORDEN_LEGAJO_ASCENDENTE or ORDEN_LEGAJO_DESCENDENTE;
+		var sentido = OrdenElegido is ORDEN_APELLIDO_DESCENDENTE or ORDEN_LEGAJO_DESCENDENTE
+			? ListSortDirection.Descending
+			: ListSortDirection.Ascending;
 
 		using (DocentesFiltrados.DeferRefresh())
 		{
 			DocentesFiltrados.SortDescriptions.Clear();
 			DocentesFiltrados.SortDescriptions.Add(new SortDescription(
-				OrdenadoPor == ORDEN_LEGAJO ? nameof(LegajoDocenteViewModel.Legajo) : nameof(LegajoDocenteViewModel.NombreCompleto), sentido));
+				porLegajo ? nameof(LegajoDocenteViewModel.Legajo) : nameof(LegajoDocenteViewModel.NombreCompleto), sentido));
 
-			if (OrdenadoPor == ORDEN_LEGAJO)
+			if (porLegajo)
 			{
 				DocentesFiltrados.SortDescriptions.Add(new SortDescription(nameof(LegajoDocenteViewModel.NombreCompleto), ListSortDirection.Ascending));
 			}

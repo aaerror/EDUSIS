@@ -110,7 +110,7 @@ public class GestionDocentesViewModelTests
 	}
 
 	[Fact]
-	public async Task El_encabezado_ordena_y_un_segundo_clic_invierte_el_sentido()
+	public async Task El_selector_ordena_por_apellido_o_legajo_en_los_dos_sentidos()
 	{
 		var contexto = new Contexto();
 		await contexto.CargarAsync(
@@ -118,16 +118,15 @@ public class GestionDocentesViewModelTests
 			ConPuestos("100001", "Zárate, Juan", "20288877763", false));
 
 		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002", "100001" });
-		contexto.ViewModel.EncabezadoDocente.ShouldBe("DOCENTE ▲");
 
-		contexto.ViewModel.OrdenarCommand.Execute(GestionDocentesViewModel.ORDEN_LEGAJO);
+		contexto.ViewModel.OrdenElegido = GestionDocentesViewModel.ORDEN_APELLIDO_DESCENDENTE;
 		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001", "100002" });
-		contexto.ViewModel.EncabezadoLegajo.ShouldBe("LEGAJO ▲");
-		contexto.ViewModel.EncabezadoDocente.ShouldBe("DOCENTE");
 
-		contexto.ViewModel.OrdenarCommand.Execute(GestionDocentesViewModel.ORDEN_LEGAJO);
+		contexto.ViewModel.OrdenElegido = GestionDocentesViewModel.ORDEN_LEGAJO_DESCENDENTE;
 		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002", "100001" });
-		contexto.ViewModel.EncabezadoLegajo.ShouldBe("LEGAJO ▼");
+
+		contexto.ViewModel.OrdenElegido = GestionDocentesViewModel.ORDEN_LEGAJO_ASCENDENTE;
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001", "100002" });
 	}
 
 	/// <remarks>
@@ -200,11 +199,56 @@ public class GestionDocentesViewModelTests
 		var contexto = new Contexto();
 		await contexto.CargarAsync(Legajo("100001", activo: true), Legajo("100002", activo: false));
 
-		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Count().ShouldBe(1);
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001" });
 
-		contexto.ViewModel.MostrarDesafectados = true;
+		contexto.ViewModel.EstadoFiltrado = GestionDocentesViewModel.DESAFECTADOS;
 
-		contexto.ViewModel.DocentesFiltrados.Cast<LegajoDocenteViewModel>().Count().ShouldBe(2);
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002" });
+		contexto.ViewModel.Resumen.ShouldBe("1 desafectado");
+	}
+
+	/// <summary>
+	/// La baja cierra los puestos y las alertas sólo cubren activos: combinados con "Desafectados"
+	/// darían siempre una lista vacía.
+	/// </summary>
+	[Fact]
+	public async Task Desafectados_excluye_la_posicion_y_la_alerta()
+	{
+		var contexto = new Contexto();
+		var activo = Legajo("100001", activo: true);
+		contexto.Servicio.ConsultarAlertasDocentesAsync().Returns(Task.FromResult(Alertas(sinPuesto: new[] { activo.DocenteID })));
+		await contexto.CargarAsync(activo, Legajo("100002", activo: false));
+		contexto.ViewModel.PosicionFiltrada = "Profesor";
+		contexto.ViewModel.AplicarAlertaCommand.Execute(contexto.ViewModel.Alertas.Single());
+
+		contexto.ViewModel.EstadoFiltrado = GestionDocentesViewModel.DESAFECTADOS;
+
+		contexto.ViewModel.PuedeFiltrarPorPosicion.ShouldBeFalse();
+		contexto.ViewModel.HayAlertaAplicada.ShouldBeFalse();
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100002" });
+
+		contexto.ViewModel.AplicarAlertaCommand.Execute(contexto.ViewModel.Alertas.Single());
+
+		contexto.ViewModel.EstadoFiltrado.ShouldBe(GestionDocentesViewModel.ACTIVOS);
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001" });
+	}
+
+	[Fact]
+	public async Task Quitar_los_filtros_vuelve_al_indice_completo_y_conserva_el_orden()
+	{
+		var contexto = new Contexto();
+		await contexto.CargarAsync(Legajo("100001", activo: true), Legajo("100002", activo: false));
+		contexto.ViewModel.OrdenElegido = GestionDocentesViewModel.ORDEN_LEGAJO_DESCENDENTE;
+		contexto.ViewModel.QuitarFiltrosCommand.CanExecute(null).ShouldBeFalse();
+
+		contexto.ViewModel.EstadoFiltrado = GestionDocentesViewModel.DESAFECTADOS;
+		contexto.ViewModel.Termino = "zzz";
+		contexto.ViewModel.QuitarFiltrosCommand.CanExecute(null).ShouldBeTrue();
+		contexto.ViewModel.QuitarFiltrosCommand.Execute(null);
+
+		Visibles(contexto.ViewModel).ShouldBe(new[] { "100001" });
+		contexto.ViewModel.QuitarFiltrosCommand.CanExecute(null).ShouldBeFalse();
+		contexto.ViewModel.OrdenElegido.ShouldBe(GestionDocentesViewModel.ORDEN_LEGAJO_DESCENDENTE);
 	}
 
 	[Fact]
@@ -212,12 +256,14 @@ public class GestionDocentesViewModelTests
 	{
 		var contexto = new Contexto();
 		await contexto.CargarAsync(Legajo("100001", activo: true), Legajo("100002", activo: false));
-		contexto.ViewModel.MostrarDesafectados = true;
 		var legajos = contexto.ViewModel.LegajosDocentes;
 
 		contexto.ViewModel.LegajoDocenteSeleccionado = legajos.Single(x => x.EstaActivo);
 		contexto.ViewModel.DesafectarCommand.CanExecute(null).ShouldBeTrue();
 		contexto.ViewModel.ReactivarCommand.CanExecute(null).ShouldBeFalse();
+
+		contexto.ViewModel.EstadoFiltrado = GestionDocentesViewModel.DESAFECTADOS;
+		contexto.ViewModel.LegajoDocenteSeleccionado.ShouldBeNull();
 
 		contexto.ViewModel.LegajoDocenteSeleccionado = legajos.Single(x => !x.EstaActivo);
 		contexto.ViewModel.DesafectarCommand.CanExecute(null).ShouldBeFalse();

@@ -60,7 +60,6 @@
 		abre la lista, no sólo en la flechita de 16px.
 	-->
 	<Style x:Key="ComboBoxToggleButton" TargetType="{ x:Type ToggleButton }">
-		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="ClickMode" Value="Press"/>
 		<Setter Property="Cursor" Value="Hand"/>
 		<Setter Property="Focusable" Value="False"/>
@@ -69,8 +68,8 @@
 			<Setter.Value>
 				<ControlTemplate TargetType="{ x:Type ToggleButton }">
 					<Border x:Name="Caja"
-							Background="{ StaticResource ResourceKey=Papel }"
-							BorderBrush="{ StaticResource ResourceKey=LineaFuerte }"
+							Background="{ TemplateBinding Background }"
+							BorderBrush="{ TemplateBinding BorderBrush }"
 							BorderThickness="1"
 							CornerRadius="3"
 							SnapsToDevicePixels="True">
@@ -107,6 +106,8 @@
 
 	<!--#region SELECTOR-->
 	<Style x:Key="Cmb.Campo" TargetType="{ x:Type ComboBox }">
+		<Setter Property="Background" Value="{ StaticResource ResourceKey=Papel }"/>
+		<Setter Property="BorderBrush" Value="{ StaticResource ResourceKey=LineaFuerte }"/>
 		<Setter Property="FocusVisualStyle" Value="{ StaticResource ResourceKey=Foco.Visual }"/>
 		<Setter Property="FontFamily" Value="{ StaticResource ResourceKey=Fuente.Cuerpo }"/>
 		<Setter Property="FontSize" Value="13.5"/>
@@ -121,6 +122,8 @@
 				<ControlTemplate TargetType="{ x:Type ComboBox }">
 					<Grid>
 						<ToggleButton x:Name="Desplegar"
+									  Background="{ TemplateBinding Background }"
+									  BorderBrush="{ TemplateBinding BorderBrush }"
 									  IsChecked="{ Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={ RelativeSource TemplatedParent } }"
 									  Style="{ StaticResource ResourceKey=ComboBoxToggleButton }"/>
 
@@ -253,6 +256,18 @@
 				</Setter>
 			</Trigger>
 		</Style.Triggers>
+	</Style>
+	<!--#endregion-->
+
+	<!--#region SELECTOR DE BARRA
+		Para la barra de una lista (el orden): sin caja en reposo, así no compite con los filtros.
+		La caja aparece al apuntarlo.
+	-->
+	<Style x:Key="Cmb.Barra" TargetType="{ x:Type ComboBox }" BasedOn="{ StaticResource ResourceKey=Cmb.Campo }">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="BorderBrush" Value="Transparent"/>
+		<Setter Property="FontSize" Value="12.5"/>
+		<Setter Property="Height" Value="28"/>
 	</Style>
 	<!--#endregion-->
 
